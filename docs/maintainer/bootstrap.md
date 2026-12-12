@@ -90,15 +90,12 @@ Use the following proposed initial brand direction unless the repository already
 | --- | --- |
 | Display name | NautaCode |
 | CLI / slug | `nautacode` |
-| Wordmark | `nautacode_` (lowercase, terminal cursor) |
+| Wordmark | `nautacode` (terminal fallback `nautacode_`) |
 | Tagline | Built to keep going. |
-| Primary dark | `#101418` |
-| Signal mint | `#5EEAD4` |
-| Light background | `#F4F7F7` |
-| Recovery amber | `#FBBF24` (warning/status only) |
+| Palette | Blue and white with small red details. See [the brand guide](../BRAND.md). |
 | Typography | Existing terminal monospace stack; no extra font dependency |
 
-Design a simple geometric N/terminal-cursor mark, readable at small sizes, with light, dark and monochrome versions. Use native SVG assets where appropriate, and ASCII or plain text fallback in terminals. Reuse the upstream theme system; do not redesign the entire interaction model. Ensure contrast in both light and dark mode and do not rely on color alone for state. Respect NO_COLOR and terminal capability detection where supported.
+Use the approved logos in `assets/branding/` and plain text in terminals. Reuse the upstream theme system; do not redesign the entire interaction model. Ensure contrast in both light and dark mode and do not rely on color alone for state. Respect NO_COLOR and terminal capability detection where supported.
 
 ### Rebranding work to complete now
 
@@ -107,7 +104,7 @@ Design a simple geometric N/terminal-cursor mark, readable at small sizes, with 
 - Expose the `nautacode` command through the actual package/binary entrypoints and development/build scripts. Use a distinct NautaCode version (proposed `0.1.0-dev` or the repository's approved equivalent), clearly separate from the upstream version. Verify command names, help and version output after building.
 - Isolate NautaCode-owned config, cache, state, database, log, data and snapshot directories, environment variables, app identifiers and local server discovery/ports wherever collision is possible. Respect platform conventions and test with isolated temporary homes. Do not read, migrate, overwrite or delete an existing OpenCode profile without explicit opt-in. Keep intentional compatibility formats where safe and document them.
 - Update user-facing metadata, repo links and package/binary distribution names where necessary to avoid collisions or accidentally publishing upstream artifacts. Keep upstream internal package identifiers/import paths if changing them would cause unnecessary churn; document deliberate exceptions. Audit desktop/web app branding and metadata if those surfaces exist; do not ship them in the initial CLI-only release unless explicitly approved. Mark unbranded/unvalidated surfaces unsupported for now.
-- Replace repository README hero/logo and product description. Add an original SVG logo and wordmark to a suitable existing asset directory or `assets/branding/`, plus a short brand guide in `docs/BRAND.md`.
+- Replace repository README hero/logo and product description. Follow `docs/BRAND.md`.
 - Provide real screenshots of the running TUI if feasible using the existing capture/test tooling. Do not fabricate screenshots or claim unsupported features in the UI. Do not display fake credit balances, connectivity metrics or working resilience controls before implementation.
 
 ### Proposed public metadata

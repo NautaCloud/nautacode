@@ -4,7 +4,7 @@
 
 NautaCode is a free MIT-licensed AI coding agent forked from [OpenCode](https://github.com/anomalyco/opencode), designed for developers in Cuba and other environments with unreliable internet, expensive bandwidth and power interruptions.
 
-- Product name: **NautaCode**; CLI: `nautacode`; wordmark: `nautacode_`.
+- Product name: **NautaCode**; CLI: `nautacode`; wordmark: `nautacode`; terminal fallback: `nautacode_`.
 - Tagline: **Built to keep going.**
 - NautaCode has its own identity and release lifecycle, while retaining upstream attribution and license notices.
 - NautaCloud AI is an optional remote inference provider integrated into NautaCloud's Plus and Pro subscriptions. Other compatible remote providers remain supported. NautaCode itself is free and does not require a subscription.
@@ -38,7 +38,7 @@ Create public issues only in the verified NautaCode repository; avoid duplicates
 
 ## Branding direction
 
-Use approved assets if present. Otherwise start with original flat geometric N/cursor artwork, `nautacode_`, deep black `#101418`, signal mint `#5EEAD4`, soft white `#F4F7F7` and recovery amber `#FBBF24` for warnings only. Use the existing terminal monospace stack and theme system. Preserve keyboard interactions and accessible contrast. No OpenCode logo reuse, flags or implied AWS endorsement.
+Follow [the brand guide](docs/BRAND.md) and the approved logos in `assets/branding/`. Use blue and white with small red details. Use the existing terminal monospace stack and theme system. Preserve keyboard interactions and accessible contrast. No OpenCode logo reuse, flags or implied AWS endorsement.
 
 ## Verification
 
