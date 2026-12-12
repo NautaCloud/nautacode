@@ -19,6 +19,9 @@ import { Heap } from "./heap"
 import { CpuProfile } from "./cpu-profile"
 import { ShutdownDeadline } from "./shutdown-deadline"
 
+// NautaCode does not use OpenCode's hosted free models; the provider catalog hides them unless the user opts back in.
+process.env.OPENCODE_DISABLE_FREE_MODELS ??= "true"
+
 // Keep requests to the local service off any proxy. Bun reads lowercase `no_proxy` alone whenever it is set, so both
 // spellings get the same merged list.
 const noProxy = [

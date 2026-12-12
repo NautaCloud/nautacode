@@ -4,7 +4,7 @@ NautaCode is in initial development. Its agent can run local tools with the user
 
 ## Report a vulnerability
 
-Please do not post vulnerabilities, credentials, private code, sensitive prompts, or personal information in public issues. Maintainers need to establish and verify a private reporting route for the NautaCode repository before release. Until then, do not send reports to the upstream project's security contacts, because they do not maintain this fork.
+Please do not post vulnerabilities, credentials, private code, sensitive prompts, or personal information in public issues. Report privately through the repository's [Security tab](https://github.com/NautaCloud/nautacode/security/advisories/new) (GitHub private vulnerability reporting). Do not send reports to the upstream project's security contacts, because they do not maintain this fork.
 
 ## Current limits
 

@@ -1,30 +1,68 @@
-# nautacode_
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/logo-white.png">
+    <img src="assets/branding/logo-dark.png" width="560" alt="NautaCode">
+  </picture>
+</h1>
 
-![NautaCode mark](assets/branding/mark-dark.svg)
+<p align="center"><strong>Built to keep going.</strong></p>
 
-**Built to keep going.**
+<p align="center">
+  <a href="ROADMAP.md"><img src="assets/branding/version.svg" alt="NautaCode in development"></a>
+  <a href="package.json"><img src="assets/branding/bun.svg" alt="Bun 1.4.4"></a>
+  <a href="LICENSE"><img src="assets/branding/license.svg" alt="License MIT"></a>
+</p>
 
-NautaCode is a free AI coding agent for developers in Cuba and anywhere internet access is unreliable or expensive. It is in early development and has no published release yet.
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-[Español](README.es.md) · [Contribute](CONTRIBUTING.md) · [License](LICENSE)
+**NautaCode** is a free, open-source AI coding agent for your terminal. We’re building it for developers in Cuba and anywhere a dropped connection, expensive data or a power outage can interrupt a coding session.
 
-## Development checkout
+## What works today
 
-The current code is an [OpenCode](https://github.com/anomalyco/opencode) fork. It still uses upstream command names, data paths, and update settings. Use an isolated test home so this build does not access an existing profile. A separate `nautacode` executable and profile are being prepared.
+Ask the agent to explore a repository, propose edits and run tests with the permissions you grant. NautaCode is in early development. There’s no published release yet.
 
-The agent and tools run locally. Model inference needs a compatible remote provider and a connection. Connection recovery, an offline prompt queue, budget controls, and NautaCloud AI integration are planned; they are not available today. Desktop and web builds are not validated for NautaCode.
+| On your machine | Over the network |
+| --- | --- |
+| The agent reads and edits files, runs commands and stores session history. | A remote model receives your request and the context it needs to decide what to do next. |
 
-## Run from source
+**If the connection drops**, you can keep working on your files. The agent needs connectivity for new model responses. Before retrying, check `git diff` and verify whether the last command finished. Sending a request again may incur another charge.
 
-Use Bun `1.4.4`, as specified in [package.json](package.json). From the repository root:
+## Try it from source
+
+You’ll need Git and [Bun 1.4.4](package.json). The first install needs a connection to download dependencies.
+
+> [!IMPORTANT]
+> Use a separate test account on your machine with no existing OpenCode data. This build may still share configuration and storage paths with OpenCode.
+
+From the root of your checkout, run these commands to open NautaCode on its own repository.
 
 ```sh
 bun install --frozen-lockfile
-bun run dev
+bun run dev "$PWD"
 ```
 
-These source commands use the inherited development entry point. See [CONTRIBUTING.md](CONTRIBUTING.md) for package-level checks. The proposed work is recorded in the [bootstrap brief](docs/maintainer/bootstrap.md); its issue backlog is published in [the roadmap](ROADMAP.md).
+Choose a compatible remote provider you have access to. Start with a read-only task like this one.
 
-## Attribution
+> Find the development command and explain how it launches the terminal interface. Leave all files unchanged.
 
-NautaCode is an independent fork of OpenCode. Original copyright notices and the [MIT license](LICENSE) remain in place. The upstream maintainers do not endorse this project.
+## Privacy and costs
+
+Your provider may receive code snippets and command output. Keep credentials and sensitive information out of the context you share. Check your provider’s rates and access terms before sending a request.
+
+NautaCode requires no subscription. The planned **NautaCloud AI** integration will be optional and included in NautaCloud’s Plus and Pro plans. Other compatible providers will remain supported.
+
+## Planned work
+
+These features are planned and unavailable today. Track individual issues in the [roadmap](ROADMAP.md).
+
+- **Unstable connections** — queue instructions offline and control when to retry requests.
+- **Power outages** — verify which operations finished before resuming a session.
+- **Data and spending** — reduce the context sent to the model and set per-task spending limits.
+
+## Get involved
+
+We welcome contributions in English and Spanish. See the [contributing guide](CONTRIBUTING.md) for package-level tests. When reporting an interruption, describe what you were doing, what finished and what you found when you returned. For security concerns, follow the [security policy](SECURITY.md).
+
+NautaCode is an independent fork of [OpenCode](https://github.com/anomalyco/opencode). It retains the original copyright notices and [MIT license](LICENSE).
