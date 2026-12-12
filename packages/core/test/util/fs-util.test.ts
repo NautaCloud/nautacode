@@ -35,7 +35,7 @@ describe("FSUtil", () => {
       Effect.gen(function* () {
         const fs = yield* FSUtil.Service
         expect(yield* fs.resolve("/denied/.agents")).toBe(path.resolve("/denied/.agents"))
-        expect(yield* fs.readFileStringSafe("/denied/AGENTS.md")).toBeUndefined()
+        expect(yield* fs.readFileStringSafe("/denied/CLAUDE.md")).toBeUndefined()
       }).pipe(Effect.provide(denied(input.tag, input.code))),
     )
   }

@@ -18,7 +18,7 @@ import { NativeArch } from "../../../script/native-arch"
 import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
 
 const dir = path.resolve(import.meta.dirname, "..")
-const binary = "opencode"
+const binary = "nautacode"
 const outdir = path.resolve(
   dir,
   process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist",
@@ -231,7 +231,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       outfile: path.join(outdir, name, "bin", binary),
       execArgv: [
         "--smol",
-        `--user-agent=opencode/${Script.channel}/${Script.version}/cli`,
+        `--user-agent=nautacode/local/0.1.0-dev/cli`,
         "--use-system-ca",
         "--no-warnings",
         "--",
@@ -239,9 +239,9 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       windows: {},
     },
     define: {
-      OPENCODE_VERSION: `'${Script.version}'`,
-      OPENCODE_CLI_NAME: "'opencode'",
-      OPENCODE_CHANNEL: `'${Script.channel}'`,
+      OPENCODE_VERSION: "'0.1.0-dev'",
+      OPENCODE_CLI_NAME: "'nautacode'",
+      OPENCODE_CHANNEL: "'local'",
       OPENCODE_ARTIFACT: `'cli'`,
       ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
       OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
@@ -262,10 +262,10 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     path.join(outdir, name, "package.json"),
     JSON.stringify(
       {
-        name: `@opencode/${name}`,
-        version: Script.version,
+        name: `@nautacode/${name}`,
+        version: "0.1.0-dev",
         license: "MIT",
-        repository: { type: "git", url: "git+https://github.com/anomalyco/opencode.git" },
+        repository: { type: "git", url: "git+https://github.com/NautaCloud/nautacode.git" },
         os: [item.os],
         cpu: [item.arch],
       },

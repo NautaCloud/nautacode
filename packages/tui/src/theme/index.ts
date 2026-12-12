@@ -9,6 +9,7 @@ import { resolveThemeColors } from "./resolve"
 import { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 import opencodeClassic from "./assets/v2/opencode-classic.json" with { type: "json" }
 import opencode from "./assets/v2/opencode.json" with { type: "json" }
+import nautacode from "./assets/v2/nautacode.json" with { type: "json" }
 
 export { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 
@@ -23,12 +24,18 @@ type BothModes = ThemeDocument & {
   readonly dark: ModeDefinition
 }
 let opencodeTheme: BothModes | undefined
+let nautacodeTheme: BothModes | undefined
 let opencodeClassicTheme: BothModes | undefined
 
 /** The default "opencode" theme. */
 export function getOpenCodeTheme() {
   opencodeTheme ??= parseThemeDocument(opencode, "opencode") as BothModes
   return opencodeTheme
+}
+
+export function getNautaCodeTheme() {
+  nautacodeTheme ??= parseThemeDocument(nautacode, "nautacode") as BothModes
+  return nautacodeTheme
 }
 
 /** The previous "opencode" theme, offered as "opencode-classic". */
@@ -42,12 +49,13 @@ function listThemes(): Record<string, ThemeDocumentSource> {
   const themes: Record<string, ThemeDocumentSource> = {
     ...DEFAULT_THEMES,
     opencode: getOpenCodeTheme(),
+    nautacode: getNautaCodeTheme(),
     "opencode-classic": getOpenCodeClassicTheme(),
     ...customThemes,
   }
   return {
     ...themes,
-    system: systemTheme ?? themes.system ?? themes.opencode,
+    system: systemTheme ?? themes.system ?? themes.nautacode,
   }
 }
 

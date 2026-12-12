@@ -1,9 +1,10 @@
+// Plain text stays legible in terminals without color or special glyph support.
 export const logo = {
-  left: ["                   ", "█▀▀█ █▀▀█ █▀▀█ █▀▀▄", "█__█ █__█ █^^^ █__█", "▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀~~▀"],
-  right: ["             ▄     ", "█▀▀▀ █▀▀█ █▀▀█ █▀▀█", "█___ █__█ █__█ █^^^", "▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"],
+  left: ["N\\   N", "N \\  N", "N  \\ N", "N   \\N"],
+  right: ["           ", "nautacode_", "           ", "           "],
 }
 
 export const go = {
-  left: ["    ", "█▀▀▀", "█_^█", "▀▀▀▀"],
-  right: ["    ", "█▀▀█", "█__█", "▀▀▀▀"],
+  left: ["N\\ N", "N \\N", "N  N", "N  N"],
+  right: [" ", " ", " ", " "],
 }

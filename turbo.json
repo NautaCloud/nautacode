@@ -4,8 +4,6 @@
     "patches/**",
     "bunfig.toml",
     ".npmrc",
-    ".github/actions/setup-bun/**",
-    ".github/workflows/check-test.yml",
     "package.json"
   ],
   "globalEnv": ["CI", "OPENCODE_DISABLE_SHARE"],
@@ -26,9 +24,6 @@
     "@opencode/cli#typecheck:tsc": {
       "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
     },
-    "@opencode/sdk#typecheck:tsc": {
-      "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
-    },
     "@opencode/server#typecheck:tsc": {
       "dependsOn": ["transit", "@opencode/core#typecheck:tsc"]
     },
@@ -47,7 +42,6 @@
       "outputs": ["dist/**"]
     },
     // Workspace packages export their sources, so tests never wait for a dependency's build; the build job in
-    // check-test.yml checks the library builds. No package has a transit script: it runs nothing and only folds every
     // workspace dependency into the test hash.
     "transit": {
       "dependsOn": ["^transit"]
@@ -60,13 +54,6 @@
     // Model-based tests (tear), on a fixed seed budget. See packages/core/test/instructions/cache/README.md.
     "test:tear": {
       "dependsOn": ["transit"],
-      "outputs": []
-    },
-    "@opencode/desktop#test": {
-      "outputs": [],
-      "cache": false
-    },
-    "@opencode/sdk#verify:package": {
       "outputs": []
     }
   }

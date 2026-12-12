@@ -493,7 +493,7 @@ describe("Environments", () => {
     }),
   )
 
-  it.live("skips AGENTS.md probe on a cold lazy sandbox and loads it once connected", () =>
+  it.live("skips CLAUDE.md probe on a cold lazy sandbox and loads it once connected", () =>
     Effect.gen(function* () {
       const tmp = yield* tmpdirScoped()
       const calls: string[] = []
@@ -530,12 +530,12 @@ describe("Environments", () => {
         expect(coldObs.current["core/cwd-instructions"]).toBeUndefined()
         expect(calls).toEqual([])
 
-        // First tool wakes the sandbox and writes AGENTS.md.
+        // First tool wakes the sandbox and writes CLAUDE.md.
         yield* sandbox.files.mkdir("/workspace")
-        yield* sandbox.files.write("/workspace/AGENTS.md", bytes("Sandbox rules"))
+        yield* sandbox.files.write("/workspace/CLAUDE.md", bytes("Sandbox rules"))
         expect(calls).toEqual(["create", "connect"])
 
-        // Step 2: sandbox is now ready -> AGENTS.md loads automatically.
+        // Step 2: sandbox is now ready -> CLAUDE.md loads automatically.
         const warmList = yield* cwdInstructions.load(cwd, sessionID)
         const warmObs = yield* InstructionState.observe(db, warmList, sessionID)
         expect(warmObs.current["core/cwd-instructions"]).toBeDefined()

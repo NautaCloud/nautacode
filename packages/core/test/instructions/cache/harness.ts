@@ -123,7 +123,7 @@ const model = languageModel({
 })
 
 const directory = AbsolutePath.make("/project")
-const projectFile = "/project/AGENTS.md"
+const projectFile = "/project/CLAUDE.md"
 const fixedGlobal = Global.make({
   home: "/home/tear",
   data: "/home/tear/.local/share/opencode",
@@ -260,7 +260,7 @@ export class App {
     )
   }
 
-  /** Runs a turn whose first model call asks for the `note` tool, which edits AGENTS.md before the next call. */
+  /** Runs a turn whose first model call asks for the `note` tool, which edits CLAUDE.md before the next call. */
   async stepWithNote(sessionID: Session.ID, text: string, note: string) {
     await this.sync()
     this.kind = "step"
@@ -598,14 +598,14 @@ export class App {
               output: Schema.Struct({ text: Schema.String }),
               execute: ({ text }) => Effect.succeed({ output: { text } }),
             })
-          // A direct tool whose call edits AGENTS.md, so instructions change in the middle of a turn.
+          // A direct tool whose call edits CLAUDE.md, so instructions change in the middle of a turn.
           editor.add({
             name: "note",
-            description: "Write a note into AGENTS.md.",
+            description: "Write a note into CLAUDE.md.",
             input: Schema.Struct({ text: Schema.String }),
             output: Schema.Struct({ text: Schema.String }),
             options: { codemode: false },
-            // A file watcher reloads discovery when AGENTS.md changes.
+            // A file watcher reloads discovery when CLAUDE.md changes.
             execute: ({ text }) =>
               Effect.sync(() => {
                 world.agentsMd = text

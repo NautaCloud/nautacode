@@ -47,11 +47,11 @@ export const Plugin = define({
       const project = environment.local && discovery.project && containsDirectory(root, start)
       const stop = home !== undefined && containsDirectory(home, start) ? home : root
       const names = InstructionDiscovery.filenames(discovery)
-      // ~/.claude/CLAUDE.md stands in for the global AGENTS.md when it is missing.
+      // ~/.claude/CLAUDE.md stands in for the global CLAUDE.md when it is missing.
       const globalFiles =
         home !== undefined
           ? [
-              yield* fs.resolve(path.join(global.config, "AGENTS.md")),
+              yield* fs.resolve(path.join(global.config, "CLAUDE.md")),
               ...(discovery.claude ? [yield* fs.resolve(path.join(home, ".claude", "CLAUDE.md"))] : []),
             ]
           : []

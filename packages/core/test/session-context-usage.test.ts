@@ -124,10 +124,10 @@ describe("SessionContextUsage", () => {
         const sessionID = sid("slim_core")
         yield* seedSession(db, sessionID)
 
-        // Cold persisted instruction baseline with global + local AGENTS.md files + codemode catalog
+        // Cold persisted instruction baseline with global + local CLAUDE.md files + codemode catalog
         const instFiles = [
-          { path: "/home/dev/.config/opencode/AGENTS.md", content: "Global rules: be concise." },
-          { path: "/project/AGENTS.md", content: "Local rules: keep PRs small." },
+          { path: "/home/dev/.config/opencode/CLAUDE.md", content: "Global rules: be concise." },
+          { path: "/project/CLAUDE.md", content: "Local rules: keep PRs small." },
         ]
         const hInst = Instructions.hash(instFiles)
         const hCm = Instructions.hash({ catalog: "execute(code)" })
@@ -241,7 +241,7 @@ describe("SessionContextUsage", () => {
         expect(usage.steps[0]!.seq).toBe(3)
         expect(usage.steps[1]!.delta).toBe(900)
 
-        // Global vs local AGENTS.md split in cold mode
+        // Global vs local CLAUDE.md split in cold mode
         expect(usage.buckets.find((b) => b.id === "agents_global")?.tokens).toBeGreaterThan(0)
         expect(usage.buckets.find((b) => b.id === "agents_local")?.tokens).toBeGreaterThan(0)
 
@@ -394,7 +394,7 @@ describe("SessionContextUsage", () => {
           key: Instructions.Key.make("core/instructions"),
           codec: Schema.toCodecJson(Schema.String),
           read: Effect.succeed(
-            "Instructions from: /home/dev/.config/opencode/AGENTS.md\nGlobal\n\nInstructions from: /project/AGENTS.md\nLocal",
+            "Instructions from: /home/dev/.config/opencode/CLAUDE.md\nGlobal\n\nInstructions from: /project/CLAUDE.md\nLocal",
           ),
           render: { initial: (v) => v, changed: (_p, v) => v },
         })

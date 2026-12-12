@@ -40,7 +40,7 @@ export interface Interface extends State.Transformable<Editor> {
   // Move it into plugin config once plugins can consume their own options.
   readonly project: boolean
   readonly global: boolean
-  // Read CLAUDE.md where no AGENTS.md exists, and ~/.claude/CLAUDE.md when the global AGENTS.md is missing.
+  // Read CLAUDE.md where no CLAUDE.md exists, and ~/.claude/CLAUDE.md when the global CLAUDE.md is missing.
   readonly claude: boolean
   readonly list: () => Effect.Effect<File[] | Instructions.Unavailable>
   readonly load: () => Effect.Effect<Instructions.List>
@@ -124,9 +124,9 @@ export function configured(options?: Options) {
 
 export const node = configured()
 
-// CLAUDE.md stands in for AGENTS.md in a directory that has none.
+// CLAUDE.md stands in for CLAUDE.md in a directory that has none.
 export function filenames(discovery: Pick<Interface, "claude">) {
-  return discovery.claude ? ["AGENTS.md", "CLAUDE.md"] : ["AGENTS.md"]
+  return discovery.claude ? ["CLAUDE.md", "CLAUDE.md"] : ["CLAUDE.md"]
 }
 
 export function render(files: ReadonlyArray<File>) {

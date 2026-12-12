@@ -21,7 +21,7 @@ type Value = typeof Value.Type
 
 export interface Interface {
   /**
-   * Loads the working directory's own instruction file(s): AGENTS.md, or the CLAUDE.md that stands in
+   * Loads the working directory's own instruction file(s): CLAUDE.md, or the CLAUDE.md that stands in
    * for it. On non-local locations, walks ancestors up to `location.project.directory`. Skips when
    * project discovery is off or when local InstructionDiscovery already covers the directory.
    */
@@ -107,7 +107,7 @@ const layer = Layer.effect(
         const effective = cwd ?? (environment.local ? undefined : { absolute: location.directory, environment })
         if (!effective || !discovery.project || coveredByDiscovery(effective) || !effective.environment.available)
           return source(Effect.succeed(Instructions.removed))
-        // Do not wake a cold or lazy sandbox just to probe for AGENTS.md before the model calls a tool.
+        // Do not wake a cold or lazy sandbox just to probe for CLAUDE.md before the model calls a tool.
         if ((yield* environments.availability(effective.environment.id))._tag !== "Ready")
           return source(
             hasStoredInstructions(sessionID).pipe(

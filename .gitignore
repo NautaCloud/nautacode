@@ -3,9 +3,10 @@ node_modules
 .worktrees
 .env
 .env.local
-.idea
-.vscode
-.codex
+/.idea/
+/.vscode/
+/.zed/
+/.codex/
 *~
 playground
 tmp

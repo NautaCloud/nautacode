@@ -159,7 +159,7 @@ test("retains nested expansion state and registers exact headers and parts", asy
 test("expanded instructions stay adjacent to their summary and each other", async () => {
   const anchors = createTimelineAnchors()
   const [expanded, setExpanded] = createStore<Record<string, boolean>>({})
-  const messages: SessionMessageInfo[] = ["AGENTS.md", "packages/tui/AGENTS.md"].map((path) => ({
+  const messages: SessionMessageInfo[] = ["CLAUDE.md", "packages/tui/CLAUDE.md"].map((path) => ({
     type: "synthetic",
     id: path,
     text: "Instructions",
@@ -190,7 +190,7 @@ test("expanded instructions stay adjacent to their summary and each other", asyn
   try {
     app.renderer.start()
     await app.waitForFrame((frame) => frame.includes("Instructions: 2 files"))
-    expect(app.captureCharFrame()).not.toContain("Loaded AGENTS.md")
+    expect(app.captureCharFrame()).not.toContain("Loaded CLAUDE.md")
     await app.mockMouse.click(4, anchors.get({ type: "group", groupID: groupID(row, 0)! })?.node.y ?? -1)
     await app.renderOnce()
     expect(
@@ -199,7 +199,7 @@ test("expanded instructions stay adjacent to their summary and each other", asyn
         .split("\n")
         .map((line) => line.trim())
         .join("\n"),
-    ).toContain("◈ Instructions: 2 files\nLoaded AGENTS.md\nLoaded packages/tui/AGENTS.md")
+    ).toContain("◈ Instructions: 2 files\nLoaded CLAUDE.md\nLoaded packages/tui/CLAUDE.md")
   } finally {
     app.renderer.destroy()
   }

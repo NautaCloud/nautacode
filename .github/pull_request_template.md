@@ -1,29 +1,13 @@
-### Issue for this PR
+## What does this PR do?
 
-Closes #
+<!-- Describe the change and why it works. Link the issue it closes, if any: Closes # -->
 
-### Type of change
+## How did you verify it?
 
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactor / code improvement
-- [ ] Documentation
+<!-- Commands run (typecheck, tests) and, for TUI changes, a short recording or screenshot. -->
 
-### What does this PR do?
+## Checklist
 
-Please provide a description of the issue, the changes you made to fix it, and why they work. It is expected that you understand why your changes work and if you do not understand why at least say as much so a maintainer knows how much to value the PR.
-
-**If you paste a large clearly AI generated description here your PR may be IGNORED or CLOSED!**
-
-### How did you verify your code works?
-
-### Screenshots / recordings
-
-_If this is a UI change, please include a screenshot or recording._
-
-### Checklist
-
-- [ ] I have tested my changes locally
-- [ ] I have not included unrelated changes in this PR
-
-_If you do not follow this template your PR will be automatically rejected._
+- [ ] Tested locally
+- [ ] No unrelated changes
+- [ ] No claims of features that are not implemented yet

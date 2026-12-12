@@ -103,7 +103,7 @@ class Model {
         const text = `prompt ${++this.prompts}`
         const before = (await this.app.notices(session.id)).length
         if (action.op === "noteStep") {
-          // The tool call edits AGENTS.md between the turn's two model calls.
+          // The tool call edits CLAUDE.md between the turn's two model calls.
           this.touch(["core/instructions"])
           await this.app.stepWithNote(session.id, text, `Noted in turn ${this.prompts}.`)
         } else await this.app.step(session.id, text)

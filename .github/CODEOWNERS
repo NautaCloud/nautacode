@@ -1,3 +1,3 @@
-# CI and releases. Release jobs that hold secrets run only .github/workflows/release.yml and .github/release/,
-# which makes this path the release security boundary. It is the only path that needs a code owner review.
-/.github/ @thdxr
+# Inherited upstream owner (@thdxr) removed: they do not maintain this fork.
+# Add NautaCode maintainers here, e.g.:
+# /.github/ @NautaCloud/maintainers

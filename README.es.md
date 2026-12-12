@@ -1,114 +1,30 @@
-<p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
-</p>
-<p align="center">El agente de programación con IA de código abierto.</p>
-<p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
-</p>
+# nautacode_
 
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="README.zh.md">简体中文</a> |
-  <a href="README.zht.md">繁體中文</a> |
-  <a href="README.ko.md">한국어</a> |
-  <a href="README.de.md">Deutsch</a> |
-  <a href="README.es.md">Español</a> |
-  <a href="README.fr.md">Français</a> |
-  <a href="README.it.md">Italiano</a> |
-  <a href="README.da.md">Dansk</a> |
-  <a href="README.ja.md">日本語</a> |
-  <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.bs.md">Bosanski</a> |
-  <a href="README.ar.md">العربية</a> |
-  <a href="README.no.md">Norsk</a> |
-  <a href="README.br.md">Português (Brasil)</a> |
-  <a href="README.th.md">ไทย</a> |
-  <a href="README.tr.md">Türkçe</a> |
-  <a href="README.uk.md">Українська</a> |
-  <a href="README.bn.md">বাংলা</a> |
-  <a href="README.gr.md">Ελληνικά</a> |
-  <a href="README.vi.md">Tiếng Việt</a>
-</p>
+![Marca de NautaCode](assets/branding/mark-dark.svg)
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+**Built to keep going.**
 
----
+NautaCode es un agente de programación con IA, gratuito y pensado para desarrolladores en Cuba y en cualquier lugar donde internet sea inestable o costoso. Está en desarrollo inicial y todavía no tiene una versión publicada.
 
-### Instalación
+[English](README.md) · [Contribuir](CONTRIBUTING.md) · [Licencia](LICENSE)
 
-```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
+## Estado del código
 
-# Gestores de paquetes
-npm i -g @opencode/cli@latest      # o bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS y Linux (recomendado, siempre al día)
-brew install opencode              # macOS y Linux (fórmula oficial de brew, se actualiza menos)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # cualquier sistema
-nix run github:anomalyco/opencode  # Nix
+El código actual es un fork de [OpenCode](https://github.com/anomalyco/opencode). Todavía usa nombres de comandos, rutas de datos y ajustes de actualización heredados. Usa un directorio personal de prueba separado para no acceder a un perfil existente. El ejecutable `nautacode` y su perfil independiente están en preparación.
+
+El agente y sus herramientas se ejecutan localmente. La inferencia requiere un proveedor remoto compatible y conexión. La recuperación de conexión, la cola de instrucciones sin conexión, los controles de presupuesto y la integración con NautaCloud AI están planificados; aún no funcionan. Las aplicaciones de escritorio y web no están validadas para NautaCode.
+
+## Ejecutar desde el código fuente
+
+Usa Bun `1.4.4`, indicado en [package.json](package.json). Desde la raíz:
+
+```sh
+bun install --frozen-lockfile
+bun run dev
 ```
 
-> [!TIP]
-> Elimina versiones anteriores a 0.1.x antes de instalar.
+Estos comandos usan el punto de entrada de desarrollo heredado. [CONTRIBUTING.md](CONTRIBUTING.md) explica las verificaciones por paquete. El [brief de bootstrap](docs/maintainer/bootstrap.md) contiene el trabajo propuesto; sus issues están publicados en el [roadmap](ROADMAP.md).
 
-### App de escritorio (BETA)
+## Atribución
 
-OpenCode también está disponible como aplicación de escritorio. Descárgala desde [opencode.ai/download](https://opencode.ai/download).
-
-| Plataforma            | Descarga                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, o AppImage         |
-
-```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
-```
-
-#### Directorio de instalación
-
-El script de instalación instala OpenCode en `$HOME/.opencode/bin`.
-
-### Agentes
-
-OpenCode incluye dos agentes integrados que puedes alternar con la tecla `Tab`.
-
-- **build** - Por defecto, agente con acceso completo para tareas de desarrollo
-- **plan** - Agente de solo lectura para análisis y exploración de código
-  - Deniega ediciones de archivos por defecto
-  - Pide permiso antes de ejecutar comandos bash
-  - Ideal para explorar codebases desconocidas o planificar cambios
-
-Además, incluye un subagente **general** para búsquedas complejas y tareas de varios pasos.
-Se usa internamente y se puede invocar con `@general` en los mensajes.
-
-Más información sobre [agentes](https://opencode.ai/docs/agents).
-
-### Documentación
-
-Para más información sobre cómo configurar OpenCode, [**ve a nuestra documentación**](https://opencode.ai/docs).
-
-### Contribuir
-
-Si te interesa contribuir a OpenCode, lee nuestras [docs de contribución](./CONTRIBUTING.md) antes de enviar un pull request.
-
-### Proyectos basados en OpenCode
-
-Si estás trabajando en un proyecto basado en OpenCode y usas "opencode" como parte del nombre, por ejemplo, "opencode-dashboard" u "opencode-mobile", agrega una nota en tu README para aclarar que no está hecho por el equipo de OpenCode y que no está afiliado con nosotros de ninguna manera.
-
----
-
-**Únete a nuestra comunidad** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+NautaCode es un fork independiente de OpenCode. Conservamos los avisos de copyright y la [licencia MIT](LICENSE). Sus mantenedores originales no avalan este proyecto.

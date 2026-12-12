@@ -231,7 +231,7 @@ export const buildPrompt = (update: boolean, legacy = false, jobs = false) => {
   return [
     "Update the existing checkpoint in the conversation above into one consolidated summary.",
     // Before #48058 (Sep 2026), summaries kept nearly everything: every file touched, per-edit changelogs,
-    // restated AGENTS.md conventions, and an "Additional Context" section that grew on every update. The
+    // restated CLAUDE.md conventions, and an "Additional Context" section that grew on every update. The
     // preserve-first update prompt would carry that detail forward indefinitely, so a checkpoint from that
     // template is rewritten once at the current level of detail. The rewrite uses the new headings, so later
     // updates skip this. Remove once no session still in use has a latest checkpoint older than #48058.

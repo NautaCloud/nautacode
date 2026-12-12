@@ -134,10 +134,10 @@ describe("InstructionDiscovery", () => {
     Effect.gen(function* () {
       const discovery = yield* InstructionDiscovery.Service
       yield* discovery.transform((editor) => {
-        editor.add(file("/repo/AGENTS.md", "first"))
-        editor.add(file("/repo/packages/AGENTS.md", "package"))
-        editor.add(file("/repo/AGENTS.md", "last"))
-        editor.update("/repo/packages/AGENTS.md", (current) => {
+        editor.add(file("/repo/CLAUDE.md", "first"))
+        editor.add(file("/repo/packages/CLAUDE.md", "package"))
+        editor.add(file("/repo/CLAUDE.md", "last"))
+        editor.update("/repo/packages/CLAUDE.md", (current) => {
           current.content = "updated"
           current.path = AbsolutePath.make("/ignored")
         })
@@ -145,8 +145,8 @@ describe("InstructionDiscovery", () => {
       })
 
       expect(yield* discovery.list()).toEqual([
-        file("/repo/AGENTS.md", "last"),
-        file("/repo/packages/AGENTS.md", "updated"),
+        file("/repo/CLAUDE.md", "last"),
+        file("/repo/packages/CLAUDE.md", "updated"),
       ])
     }).pipe(Effect.provide(AppNodeBuilder.build(LayerNode.group([InstructionDiscovery.node, Bus.node])))),
   )
@@ -158,7 +158,7 @@ describe("InstructionDiscovery", () => {
       expect(
         (yield* readUpdate(
           yield* discovery.load(),
-          state({ "core/instructions": [{ path: "/repo/AGENTS.md", content: "old" }] }),
+          state({ "core/instructions": [{ path: "/repo/CLAUDE.md", content: "old" }] }),
         )).changed,
       ).toBe(false)
     }).pipe(Effect.provide(AppNodeBuilder.build(LayerNode.group([InstructionDiscovery.node, Bus.node])))),
@@ -168,43 +168,43 @@ describe("InstructionDiscovery", () => {
     Effect.gen(function* () {
       const discovery = yield* InstructionDiscovery.Service
       yield* discovery.transform((editor) => {
-        editor.add(file("/global/AGENTS.md", "global"))
+        editor.add(file("/global/CLAUDE.md", "global"))
         editor.add(
-          file("/repo/AGENTS.md", ["old", ...Array.from({ length: 20 }, (_, index) => `keep ${index}`)].join("\n")),
+          file("/repo/CLAUDE.md", ["old", ...Array.from({ length: 20 }, (_, index) => `keep ${index}`)].join("\n")),
         )
       })
       const initial = yield* readInitial(yield* discovery.load())
 
       yield* discovery.transform((editor) => {
-        editor.update("/repo/AGENTS.md", (current) => {
+        editor.update("/repo/CLAUDE.md", (current) => {
           current.content = ["new", ...Array.from({ length: 20 }, (_, index) => `keep ${index}`)].join("\n")
         })
       })
       const modified = (yield* readUpdate(yield* discovery.load(), initial)).text
-      expect(modified).toContain("The instructions from /repo/AGENTS.md changed. Here's the diff:")
+      expect(modified).toContain("The instructions from /repo/CLAUDE.md changed. Here's the diff:")
       expect(modified).toContain("-old\n+new")
       expect(modified).not.toContain("global")
 
       const rewritten = state({
-        "core/instructions": [{ path: "/repo/AGENTS.md", content: "old one\nold two\nold three\nold four" }],
+        "core/instructions": [{ path: "/repo/CLAUDE.md", content: "old one\nold two\nold three\nold four" }],
       })
       yield* discovery.transform((editor) => {
         editor.remove("/global/AGENTS.md")
-        editor.update("/repo/AGENTS.md", (current) => {
+        editor.update("/repo/CLAUDE.md", (current) => {
           current.content = "new"
         })
       })
       expect((yield* readUpdate(yield* discovery.load(), rewritten)).text).toBe(
-        "The instructions changed:\nInstructions from: /repo/AGENTS.md\nnew",
+        "The instructions changed:\nInstructions from: /repo/CLAUDE.md\nnew",
       )
 
       yield* discovery.transform((editor) => {
-        editor.add(file("/repo/packages/AGENTS.md", "package"))
+        editor.add(file("/repo/packages/CLAUDE.md", "package"))
       })
       const structural = (yield* readUpdate(yield* discovery.load(), initial)).text
-      expect(structural).toContain("The instructions from /global/AGENTS.md no longer apply.")
-      expect(structural).toContain("New instructions apply from:\nInstructions from: /repo/packages/AGENTS.md\npackage")
-      expect(structural).not.toContain("Instructions from: /global/AGENTS.md\nglobal")
+      expect(structural).toContain("The instructions from /global/CLAUDE.md no longer apply.")
+      expect(structural).toContain("New instructions apply from:\nInstructions from: /repo/packages/CLAUDE.md\npackage")
+      expect(structural).not.toContain("Instructions from: /global/CLAUDE.md\nglobal")
     }).pipe(Effect.provide(AppNodeBuilder.build(LayerNode.group([InstructionDiscovery.node, Bus.node])))),
   )
 })
@@ -307,7 +307,7 @@ describe("ConfigInstructionPlugin.Plugin", () => {
     ),
   )
 
-  it.live("loads configured files, globs, home paths, and URLs alongside AGENTS.md", () =>
+  it.live("loads configured files, globs, home paths, and URLs alongside CLAUDE.md", () =>
     tmpdirScoped().pipe(
       Effect.flatMap((tmp) => {
         const project = path.join(tmp.path, "repo")
@@ -339,7 +339,7 @@ describe("ConfigInstructionPlugin.Plugin", () => {
 
           const discovery = yield* start()
           const initialized = yield* readInitial(yield* discovery.load())
-          // The unreachable URL and missing file are skipped without making AGENTS.md unavailable.
+          // The unreachable URL and missing file are skipped without making CLAUDE.md unavailable.
           expect(initialized.text).toBe(
             [
               `Instructions from: ${agents}\nagents`,
@@ -436,7 +436,7 @@ describe("ConfigInstructionPlugin.Plugin", () => {
     ),
   )
 
-  it.live("falls back to CLAUDE.md where no AGENTS.md exists", () =>
+  it.live("falls back to CLAUDE.md where no CLAUDE.md exists", () =>
     tmpdirScoped().pipe(
       Effect.flatMap((tmp) => {
         const global = path.join(tmp.path, "global")
@@ -497,7 +497,7 @@ describe("ConfigInstructionPlugin.Plugin", () => {
     ),
   )
 
-  it.live("keeps an empty AGENTS.md as available context", () =>
+  it.live("keeps an empty CLAUDE.md as available context", () =>
     tmpdirScoped().pipe(
       Effect.flatMap((tmp) =>
         Effect.gen(function* () {
@@ -658,7 +658,7 @@ describe("ConfigInstructionPlugin.Plugin", () => {
       expect(
         (yield* readUpdate(
           yield* discovery.load(),
-          state({ "core/instructions": [{ path: "/repo/AGENTS.md", content: "old" }] }),
+          state({ "core/instructions": [{ path: "/repo/CLAUDE.md", content: "old" }] }),
         )).changed,
       ).toBe(false)
     }).pipe(
@@ -889,7 +889,7 @@ describe("ConfigInstructionPlugin.Plugin", () => {
           // Oversized host configured file is skipped on a wrk_ workspace instead of read unboundedly.
           expect((yield* readInitial(yield* runWith({ global: false, instructions: [oversizedFile] }))).text).toBe("")
 
-          // Transient host stat error on global AGENTS.md marks discovery unavailable, preserving prior state.
+          // Transient host stat error on global CLAUDE.md marks discovery unavailable, preserving prior state.
           const globalUpdate = yield* readUpdate(
             yield* runWith({ failTarget: globalFile }),
             state({ "core/instructions": [{ path: globalFile, content: "old" }] }),

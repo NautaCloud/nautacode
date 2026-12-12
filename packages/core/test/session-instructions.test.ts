@@ -144,7 +144,7 @@ const seedSynthetic = (sessionID: Session.ID, paths: string[]) =>
   })
 
 describe("SessionInstructions", () => {
-  it.live("injects AGENTS.md files above a read, excludes the Location root, and dedups across reads", () =>
+  it.live("injects CLAUDE.md files above a read, excludes the Location root, and dedups across reads", () =>
     Effect.gen(function* () {
       const location = yield* Location.Service
       const dir = location.directory
@@ -165,7 +165,7 @@ describe("SessionInstructions", () => {
       const registry = yield* Tool.Service
       const sessionID = (yield* session.create({ location: Location.Ref.make({ directory: dir }) })).id
 
-      // A read deep under sub/ discovers deep and sub AGENTS.md, walking up to but
+      // A read deep under sub/ discovers deep and sub CLAUDE.md, walking up to but
       // excluding the Location root (already supplied by core initial instructions).
       yield* executeTool(registry, readCall(sessionID, "call-deep", "sub/deep/file.txt"))
 
@@ -182,16 +182,16 @@ describe("SessionInstructions", () => {
       expect(firstInjected[0]!.text).not.toContain("root-instructions")
 
       // Neither a full nor a partial read adds an automatic copy of the file itself.
-      const read = yield* executeTool(registry, readCall(sessionID, "call-direct", "sub/other/AGENTS.md"))
+      const read = yield* executeTool(registry, readCall(sessionID, "call-direct", "sub/other/CLAUDE.md"))
       expect(read.content?.[0]).toMatchObject({ type: "text", text: expect.stringContaining("more rules") })
       const partial = yield* executeTool(
         registry,
-        readCall(sessionID, "call-partial", "sub/other/AGENTS.md", { limit: 1 }),
+        readCall(sessionID, "call-partial", "sub/other/CLAUDE.md", { limit: 1 }),
       )
       expect(partial.metadata).toEqual({ truncated: true })
       expect(yield* synthetics(sessionID)).toHaveLength(1)
 
-      // A sibling read under sub/other discovers only the new AGENTS.md; sub is already
+      // A sibling read under sub/other discovers only the new CLAUDE.md; sub is already
       // injected for this session so it is not re-emitted, and the root is still excluded.
       yield* executeTool(registry, readCall(sessionID, "call-other", "sub/other/file2.txt"))
 
@@ -204,7 +204,7 @@ describe("SessionInstructions", () => {
     }),
   )
 
-  it.live("falls back to CLAUDE.md above a read where a directory has no AGENTS.md", () =>
+  it.live("falls back to CLAUDE.md above a read where a directory has no CLAUDE.md", () =>
     Effect.gen(function* () {
       const location = yield* Location.Service
       const dir = location.directory
@@ -229,7 +229,7 @@ describe("SessionInstructions", () => {
     }),
   )
 
-  it.live("injects a newly created AGENTS.md in a directory where CLAUDE.md was previously injected", () =>
+  it.live("injects a newly created CLAUDE.md in a directory where CLAUDE.md was previously injected", () =>
     Effect.gen(function* () {
       const location = yield* Location.Service
       const dir = location.directory
@@ -257,7 +257,7 @@ describe("SessionInstructions", () => {
       expect(second[1]!.text).toBe(`Instructions from: ${subAgents}\nsub-agents`)
       expect(second[1]!.metadata).toEqual({ instruction: { paths: [subAgents] } })
 
-      // Once AGENTS.md (index 0) is injected, later reads in sub/ skip probing cleanly.
+      // Once CLAUDE.md (index 0) is injected, later reads in sub/ skip probing cleanly.
       yield* executeTool(registry, readCall(sessionID, "call-again", "sub/c.txt"))
       expect(yield* synthetics(sessionID)).toHaveLength(2)
     }),
@@ -278,7 +278,7 @@ describe("SessionInstructions", () => {
       const registry = yield* Tool.Service
       const sessionID = (yield* session.create({ location: Location.Ref.make({ directory: dir }) })).id
 
-      // Seed the durable history with a prior synthetic that already claims sub's AGENTS.md
+      // Seed the durable history with a prior synthetic that already claims sub's CLAUDE.md
       // via the instruction metadata ledger.
       yield* seedSynthetic(sessionID, [subPath])
       expect(yield* synthetics(sessionID)).toHaveLength(1)
@@ -291,7 +291,7 @@ describe("SessionInstructions", () => {
   )
 
   it.live(
-    "discovers AGENTS.md on a directory listing, including the listed directory's own, and dedups with a later file read",
+    "discovers CLAUDE.md on a directory listing, including the listed directory's own, and dedups with a later file read",
     () =>
       Effect.gen(function* () {
         const location = yield* Location.Service
@@ -307,7 +307,7 @@ describe("SessionInstructions", () => {
         const registry = yield* Tool.Service
         const sessionID = (yield* session.create({ location: Location.Ref.make({ directory: dir }) })).id
 
-        // Listing packages/foo/ discovers its own AGENTS.md, walking up to but excluding
+        // Listing packages/foo/ discovers its own CLAUDE.md, walking up to but excluding
         // the Location root (already supplied by core initial instructions).
         yield* executeTool(registry, readCall(sessionID, "call-list", "packages/foo"))
 
@@ -318,7 +318,7 @@ describe("SessionInstructions", () => {
         expect(firstInjected[0]!.metadata).toEqual({ instruction: { paths: [pkgPath] } })
         expect(firstInjected[0]!.text).not.toContain("root-instructions")
 
-        // A subsequent file read under the listed directory is a dedup: pkg's AGENTS.md is
+        // A subsequent file read under the listed directory is a dedup: pkg's CLAUDE.md is
         // already injected for this session, so nothing new is emitted.
         yield* executeTool(registry, readCall(sessionID, "call-file", "packages/foo/file.txt"))
 
@@ -371,7 +371,7 @@ describe("SessionInstructions", () => {
       const registry = yield* Tool.Service
       const sessionID = (yield* session.create({ location: Location.Ref.make({ directory: dir }) })).id
 
-      // The walk starts and stops at the Location root: the root AGENTS.md is searched but
+      // The walk starts and stops at the Location root: the root CLAUDE.md is searched but
       // dropped by the dirname filter, and up() only walks upward so nested dirs are unseen.
       yield* executeTool(registry, readCall(sessionID, "call-root-list", "."))
 
@@ -385,18 +385,18 @@ describe("SessionInstructions", () => {
     const synthetic = SessionMessage.Synthetic.make({
       id: SessionMessage.ID.make("msg_synthetic"),
       type: "synthetic",
-      text: "Instructions from: /repo/sub/AGENTS.md\ncontent",
-      description: "Loaded /repo/sub/AGENTS.md",
-      metadata: { instruction: { paths: ["/repo/sub/AGENTS.md"] } },
+      text: "Instructions from: /repo/sub/CLAUDE.md\ncontent",
+      description: "Loaded /repo/sub/CLAUDE.md",
+      metadata: { instruction: { paths: ["/repo/sub/CLAUDE.md"] } },
       time: { created },
     })
     const messages = toLLMMessages([synthetic], model)
     expect(messages).toHaveLength(1)
     expect(messages[0]!.role).toBe("user")
-    expect(messages[0]!.content).toEqual([{ type: "text", text: "Instructions from: /repo/sub/AGENTS.md\ncontent" }])
+    expect(messages[0]!.content).toEqual([{ type: "text", text: "Instructions from: /repo/sub/CLAUDE.md\ncontent" }])
   })
 
-  it.live("discovers and injects AGENTS.md walking upward on a paired Windows machine", () =>
+  it.live("discovers and injects CLAUDE.md walking upward on a paired Windows machine", () =>
     Effect.gen(function* () {
       const locationService = yield* Location.Service
       const machines = yield* Machines.Service
@@ -408,12 +408,12 @@ describe("SessionInstructions", () => {
       })
       yield* worker.restore
       const machine = yield* machines.get(id)
-      yield* machine.files.write("C:\\AGENTS.md", bytes("drive-root"))
-      yield* machine.files.write("C:\\repo\\AGENTS.md", bytes("repo-rules"))
-      yield* machine.files.write("C:\\repo\\sub\\AGENTS.md", bytes("sub-rules"))
+      yield* machine.files.write("C:\\CLAUDE.md", bytes("drive-root"))
+      yield* machine.files.write("C:\\repo\\CLAUDE.md", bytes("repo-rules"))
+      yield* machine.files.write("C:\\repo\\sub\\CLAUDE.md", bytes("sub-rules"))
       yield* machine.files.write("C:\\repo\\sub\\CLAUDE.md", bytes("sub-claude"))
       yield* machine.files.write("C:\\repo\\sub\\file.ts", bytes("export const ok = true\n"))
-      yield* machine.files.write("C:\\repo\\other\\AGENTS.md", bytes("other-rules"))
+      yield* machine.files.write("C:\\repo\\other\\CLAUDE.md", bytes("other-rules"))
       yield* machine.files.write("C:\\repo\\other\\file2.ts", bytes("export const two = 2\n"))
 
       const session = yield* Session.Service
@@ -429,32 +429,32 @@ describe("SessionInstructions", () => {
       expect(first).toHaveLength(1)
       expect(first[0]!.text).toBe(
         [
-          "Instructions from: win:C:\\repo\\sub\\AGENTS.md\nsub-rules",
-          "Instructions from: win:C:\\repo\\AGENTS.md\nrepo-rules",
-          "Instructions from: win:C:\\AGENTS.md\ndrive-root",
+          "Instructions from: win:C:\\repo\\sub\\CLAUDE.md\nsub-rules",
+          "Instructions from: win:C:\\repo\\CLAUDE.md\nrepo-rules",
+          "Instructions from: win:C:\\CLAUDE.md\ndrive-root",
         ].join("\n\n"),
       )
       expect(first[0]!.metadata).toEqual({
         instruction: {
-          paths: ["win:C:\\repo\\sub\\AGENTS.md", "win:C:\\repo\\AGENTS.md", "win:C:\\AGENTS.md"],
+          paths: ["win:C:\\repo\\sub\\CLAUDE.md", "win:C:\\repo\\CLAUDE.md", "win:C:\\CLAUDE.md"],
         },
       })
       expect(first[0]!.text).not.toContain("sub-claude")
 
-      // Direct read of AGENTS.md on the Windows machine does not re-inject itself.
-      yield* executeTool(registry, readCall(sessionID, "call-win-self", "win:C:\\repo\\other\\AGENTS.md"))
+      // Direct read of CLAUDE.md on the Windows machine does not re-inject itself.
+      yield* executeTool(registry, readCall(sessionID, "call-win-self", "win:C:\\repo\\other\\CLAUDE.md"))
       expect(yield* synthetics(sessionID)).toHaveLength(1)
 
-      // Sibling read injects only the new other/AGENTS.md; already-injected repo and drive-root dirs are
+      // Sibling read injects only the new other/CLAUDE.md; already-injected repo and drive-root dirs are
       // skipped before issuing any WAN read RPCs.
       worker.received.length = 0
       yield* executeTool(registry, readCall(sessionID, "call-win-other", "win:C:\\repo\\other\\file2.ts"))
       const second = yield* synthetics(sessionID)
       expect(second).toHaveLength(2)
-      expect(second[1]!.text).toBe("Instructions from: win:C:\\repo\\other\\AGENTS.md\nother-rules")
+      expect(second[1]!.text).toBe("Instructions from: win:C:\\repo\\other\\CLAUDE.md\nother-rules")
       const probed = worker.received.flatMap((msg) => (msg.type === "fs" && msg.call === "read" ? [msg.path] : []))
-      expect(probed).not.toContain("C:\\repo\\AGENTS.md")
-      expect(probed).not.toContain("C:\\AGENTS.md")
+      expect(probed).not.toContain("C:\\repo\\CLAUDE.md")
+      expect(probed).not.toContain("C:\\CLAUDE.md")
     }),
   )
 
@@ -471,12 +471,12 @@ describe("SessionInstructions", () => {
       yield* worker.restore
       const machine = yield* machines.get(id)
       // Seed both drive spellings (modeling case-insensitive NTFS) and a UNC share tree.
-      yield* machine.files.write("c:\\repo\\AGENTS.md", bytes("repo-rules"))
-      yield* machine.files.write("C:\\repo\\AGENTS.md", bytes("repo-rules"))
+      yield* machine.files.write("c:\\repo\\CLAUDE.md", bytes("repo-rules"))
+      yield* machine.files.write("C:\\repo\\CLAUDE.md", bytes("repo-rules"))
       yield* machine.files.write("c:\\repo\\sub\\file.ts", bytes("a\n"))
       yield* machine.files.write("C:\\repo\\other\\file2.ts", bytes("b\n"))
-      yield* machine.files.write("\\\\server\\share\\AGENTS.md", bytes("share-root"))
-      yield* machine.files.write("\\\\server\\share\\repo\\AGENTS.md", bytes("share-repo"))
+      yield* machine.files.write("\\\\server\\share\\CLAUDE.md", bytes("share-root"))
+      yield* machine.files.write("\\\\server\\share\\repo\\CLAUDE.md", bytes("share-repo"))
       yield* machine.files.write("\\\\server\\share\\repo\\sub\\file.ts", bytes("c\n"))
 
       const session = yield* Session.Service
@@ -493,7 +493,7 @@ describe("SessionInstructions", () => {
       yield* executeTool(registry, readCall(sessionID, "call-upper", "win-case:C:\\repo\\other\\file2.ts"))
       expect(yield* synthetics(sessionID)).toHaveLength(1)
       const probed = worker.received.flatMap((msg) => (msg.type === "fs" && msg.call === "read" ? [msg.path] : []))
-      expect(probed).not.toContain("C:\\repo\\AGENTS.md")
+      expect(probed).not.toContain("C:\\repo\\CLAUDE.md")
 
       // UNC share path walks up to \\server\share\ cleanly.
       yield* executeTool(registry, readCall(sessionID, "call-unc", "win-case:\\\\server\\share\\repo\\sub\\file.ts"))
@@ -501,15 +501,15 @@ describe("SessionInstructions", () => {
       expect(afterUnc).toHaveLength(2)
       expect(afterUnc[1]!.text).toBe(
         [
-          "Instructions from: win-case:\\\\server\\share\\repo\\AGENTS.md\nshare-repo",
-          "Instructions from: win-case:\\\\server\\share\\AGENTS.md\nshare-root",
+          "Instructions from: win-case:\\\\server\\share\\repo\\CLAUDE.md\nshare-repo",
+          "Instructions from: win-case:\\\\server\\share\\CLAUDE.md\nshare-root",
         ].join("\n\n"),
       )
     }),
   )
 
   it.live(
-    "does not re-inject the Location root AGENTS.md when reading a local file while cwd is on a paired machine",
+    "does not re-inject the Location root CLAUDE.md when reading a local file while cwd is on a paired machine",
     () =>
       Effect.gen(function* () {
         const locationService = yield* Location.Service
@@ -551,7 +551,7 @@ describe("SessionInstructions", () => {
       }),
   )
 
-  it.live("discovers AGENTS.md on a paired POSIX machine and stops exclusive of a matching machine cwd", () =>
+  it.live("discovers CLAUDE.md on a paired POSIX machine and stops exclusive of a matching machine cwd", () =>
     Effect.gen(function* () {
       const locationService = yield* Location.Service
       const machines = yield* Machines.Service
@@ -562,14 +562,14 @@ describe("SessionInstructions", () => {
       })
       yield* worker.restore
       const machine = yield* machines.get(id)
-      yield* machine.files.write("/home/worker/code/opencode/AGENTS.md", bytes("opencode-root"))
+      yield* machine.files.write("/home/worker/code/opencode/CLAUDE.md", bytes("opencode-root"))
       yield* machine.files.write("/home/worker/code/opencode/packages/app/CLAUDE.md", bytes("app-claude"))
       yield* machine.files.write("/home/worker/code/opencode/packages/app/src/foo.tsx", bytes("export const x = 1\n"))
 
       const session = yield* Session.Service
       const registry = yield* Tool.Service
 
-      // Without a cwd on pro, walks all ancestors on pro and injects both app/CLAUDE.md and opencode/AGENTS.md.
+      // Without a cwd on pro, walks all ancestors on pro and injects both app/CLAUDE.md and opencode/CLAUDE.md.
       const s1 = (yield* session.create({ location: Location.Ref.make({ directory: locationService.directory }) })).id
       yield* executeTool(registry, readCall(s1, "call-pro", "pro:~/code/opencode/packages/app/src/foo.tsx"))
       const injected1 = yield* synthetics(s1)
@@ -577,7 +577,7 @@ describe("SessionInstructions", () => {
       expect(injected1[0]!.text).toBe(
         [
           "Instructions from: pro:/home/worker/code/opencode/packages/app/CLAUDE.md\napp-claude",
-          "Instructions from: pro:/home/worker/code/opencode/AGENTS.md\nopencode-root",
+          "Instructions from: pro:/home/worker/code/opencode/CLAUDE.md\nopencode-root",
         ].join("\n\n"),
       )
 
@@ -597,7 +597,7 @@ describe("SessionInstructions", () => {
     }),
   )
 
-  it.live("stops at the paired machine's home directory and never loads /AGENTS.md outside home", () =>
+  it.live("stops at the paired machine's home directory and never loads /CLAUDE.md outside home", () =>
     Effect.gen(function* () {
       const locationService = yield* Location.Service
       const machines = yield* Machines.Service
@@ -608,10 +608,10 @@ describe("SessionInstructions", () => {
       })
       yield* worker.restore
       const machine = yield* machines.get(id)
-      yield* machine.files.write("/AGENTS.md", bytes("root-outside-home"))
-      yield* machine.files.write("/home/AGENTS.md", bytes("parent-outside-home"))
-      yield* machine.files.write("/home/worker/AGENTS.md", bytes("home-rules"))
-      yield* machine.files.write("/home/worker/code/app/AGENTS.md", bytes("app-rules"))
+      yield* machine.files.write("/CLAUDE.md", bytes("root-outside-home"))
+      yield* machine.files.write("/home/CLAUDE.md", bytes("parent-outside-home"))
+      yield* machine.files.write("/home/worker/CLAUDE.md", bytes("home-rules"))
+      yield* machine.files.write("/home/worker/code/app/CLAUDE.md", bytes("app-rules"))
       yield* machine.files.write("/home/worker/code/app/file.ts", bytes("export const x = 1\n"))
 
       const session = yield* Session.Service
@@ -627,15 +627,15 @@ describe("SessionInstructions", () => {
       expect(injected).toHaveLength(1)
       expect(injected[0]!.text).toBe(
         [
-          "Instructions from: home-bound:/home/worker/code/app/AGENTS.md\napp-rules",
-          "Instructions from: home-bound:/home/worker/AGENTS.md\nhome-rules",
+          "Instructions from: home-bound:/home/worker/code/app/CLAUDE.md\napp-rules",
+          "Instructions from: home-bound:/home/worker/CLAUDE.md\nhome-rules",
         ].join("\n\n"),
       )
       expect(injected[0]!.text).not.toContain("root-outside-home")
       expect(injected[0]!.text).not.toContain("parent-outside-home")
       const probed = worker.received.flatMap((msg) => (msg.type === "fs" && msg.call === "read" ? [msg.path] : []))
-      expect(probed).not.toContain("/AGENTS.md")
-      expect(probed).not.toContain("/home/AGENTS.md")
+      expect(probed).not.toContain("/CLAUDE.md")
+      expect(probed).not.toContain("/home/CLAUDE.md")
     }),
   )
 
@@ -650,12 +650,12 @@ describe("SessionInstructions", () => {
       })
       yield* worker.restore
       const machine = yield* machines.get(id)
-      yield* machine.files.write("/AGENTS.md", bytes("root-outside-home"))
-      yield* machine.files.write("/home/AGENTS.md", bytes("parent-outside-home"))
-      yield* machine.files.write("/home/worker/AGENTS.md", bytes("home-rules"))
-      yield* machine.files.write("/home/worker/code/other/AGENTS.md", bytes("other-rules"))
+      yield* machine.files.write("/CLAUDE.md", bytes("root-outside-home"))
+      yield* machine.files.write("/home/CLAUDE.md", bytes("parent-outside-home"))
+      yield* machine.files.write("/home/worker/CLAUDE.md", bytes("home-rules"))
+      yield* machine.files.write("/home/worker/code/other/CLAUDE.md", bytes("other-rules"))
       yield* machine.files.write("/home/worker/code/other/file.ts", bytes("export const x = 1\n"))
-      yield* machine.files.write("/srv/work/app/AGENTS.md", bytes("cwd-rules"))
+      yield* machine.files.write("/srv/work/app/CLAUDE.md", bytes("cwd-rules"))
 
       const session = yield* Session.Service
       const registry = yield* Tool.Service
@@ -678,15 +678,15 @@ describe("SessionInstructions", () => {
       expect(injected).toHaveLength(1)
       expect(injected[0]!.text).toBe(
         [
-          "Instructions from: home-cwd-bound:/home/worker/code/other/AGENTS.md\nother-rules",
-          "Instructions from: home-cwd-bound:/home/worker/AGENTS.md\nhome-rules",
+          "Instructions from: home-cwd-bound:/home/worker/code/other/CLAUDE.md\nother-rules",
+          "Instructions from: home-cwd-bound:/home/worker/CLAUDE.md\nhome-rules",
         ].join("\n\n"),
       )
       expect(injected[0]!.text).not.toContain("root-outside-home")
       expect(injected[0]!.text).not.toContain("parent-outside-home")
       const probed = worker.received.flatMap((msg) => (msg.type === "fs" && msg.call === "read" ? [msg.path] : []))
-      expect(probed).not.toContain("/AGENTS.md")
-      expect(probed).not.toContain("/home/AGENTS.md")
+      expect(probed).not.toContain("/CLAUDE.md")
+      expect(probed).not.toContain("/home/CLAUDE.md")
     }),
   )
 
@@ -766,7 +766,7 @@ describe("SessionInstructions", () => {
   )
 
   testEffect(Layer.empty).live(
-    "discovers subdirectory AGENTS.md on a wrk_ workspace Location without touching host disk",
+    "discovers subdirectory CLAUDE.md on a wrk_ workspace Location without touching host disk",
     () => {
       const workspaceID = Workspace.ID.make("wrk_read_instr")
       const workspaceEnv = Environment.workspace(workspaceID, Environment.makeMemoryDriver())
@@ -805,8 +805,8 @@ describe("SessionInstructions", () => {
         ],
       )
       return Effect.gen(function* () {
-        yield* workspaceEnv.files.write("/workspace/AGENTS.md", bytes("workspace-root"))
-        yield* workspaceEnv.files.write("/workspace/sub/AGENTS.md", bytes("workspace-sub"))
+        yield* workspaceEnv.files.write("/workspace/CLAUDE.md", bytes("workspace-root"))
+        yield* workspaceEnv.files.write("/workspace/sub/CLAUDE.md", bytes("workspace-sub"))
         yield* workspaceEnv.files.write("/workspace/sub/file.ts", bytes("export const ok = true\n"))
 
         const session = yield* Session.Service
@@ -818,8 +818,8 @@ describe("SessionInstructions", () => {
         yield* executeTool(registry, readCall(sessionID, "call-wrk", "sub/file.ts"))
         const injected = yield* synthetics(sessionID)
         expect(injected).toHaveLength(1)
-        expect(injected[0]!.text).toBe("Instructions from: /workspace/sub/AGENTS.md\nworkspace-sub")
-        expect(injected[0]!.description).toBe("Loaded sub/AGENTS.md")
+        expect(injected[0]!.text).toBe("Instructions from: /workspace/sub/CLAUDE.md\nworkspace-sub")
+        expect(injected[0]!.description).toBe("Loaded sub/CLAUDE.md")
       }).pipe(Effect.provide(wrkLayer))
     },
   )
