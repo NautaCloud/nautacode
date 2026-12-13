@@ -218,7 +218,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     external: ["node-gyp"],
     format: "esm",
     minify: true,
-    bytecode: true,
+    // Bytecode adds ~60 MB (~19 MB compressed) to the binary for ~80 ms faster startup, so it stays off to keep the download small.
+    bytecode: false,
     sourcemap: Script.channel === "dev" || Script.channel === "local" ? "inline" : "none",
     splitting: true,
     compile: {
