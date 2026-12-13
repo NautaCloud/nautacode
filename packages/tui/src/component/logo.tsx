@@ -5,14 +5,32 @@ import { useTheme } from "../context/theme"
 import { tint } from "../theme/color"
 import { go, logo } from "../logo"
 
+// Brand red from docs/BRAND.md: the drop in the logo, used here for the cursor.
+const BRAND_RED = RGBA.fromHex("#FF442B")
+
 export function Logo() {
   const theme = useTheme()
   const dimensions = useTerminalDimensions()
 
-  const renderLine = (line: string, fg: RGBA, bold: boolean): JSX.Element[] => {
-    const shadow = tint(theme.background.base, fg, 0.25)
+  // The wordmark follows the README logo: "nauta" in the base text color, "code" in the brand blue,
+  // and a red cursor standing in for the drop. Other lines keep a single color.
+  const brandLine = (line: string) => {
+    const start = line.indexOf("nautacode")
+    if (start < 0) return undefined
+    return (index: number) => {
+      if (index >= start + 5 && index < start + 9) return { fg: theme.text.action.primary.selected }
+      if (index === start + 9) return { fg: BRAND_RED, bg: BRAND_RED }
+      return undefined
+    }
+  }
+
+  const renderLine = (line: string, base: RGBA, bold: boolean): JSX.Element[] => {
     const attrs = bold ? TextAttributes.BOLD : undefined
-    return Array.from(line).map((char) => {
+    const colors = bold ? brandLine(line) : undefined
+    return Array.from(line).map((char, index) => {
+      const override = colors?.(index)
+      const fg = override?.fg ?? base
+      const shadow = override?.bg ?? tint(theme.background.base, fg, 0.25)
       if (char === "_") {
         return (
           <text fg={fg} bg={shadow} attributes={attrs} selectable={false}>
