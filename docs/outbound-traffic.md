@@ -53,6 +53,8 @@ nautacode doctor                       # local checks, makes no network request
 nautacode doctor --url https://your-provider.example
 ```
 
+**Automated check.** `packages/cli/test/no-unexpected-hosts.test.ts` starts the real CLI with every proxy variable pointing at a local recorder and fails if anything reaches it: `--version`, `--help` and `doctor` without a URL, and a server that starts, answers locally and then idles for 8 seconds. A control test proves the recorder does see an outgoing request, so a pass is not vacuous. What it does **not** see: raw sockets and direct DNS lookups (only traffic through the proxy-aware `fetch`), the terminal UI's own start-up (which runs the updater check, inert today, see above), and anything that only happens after you connect a provider or use a tool. It runs the real server for about 15 seconds.
+
 To see real traffic, run NautaCode through a local proxy you control (`HTTPS_PROXY`, see `docs/network.md`) and read its log. A test that fails on unexpected hosts in a full session is still to do; this document does not replace it.
 
 Para ver el trafico real, ejecuta NautaCode a traves de un proxy local tuyo (`HTTPS_PROXY`, ver `docs/network.md`) y lee su registro. Falta una prueba que falle ante hosts inesperados en una sesion completa.
