@@ -3,43 +3,35 @@ import { $ } from "bun"
 import pkg from "../package.json"
 import { Script } from "@opencode/script"
 import { archiveDir, npmDir } from "@opencode/script/pack"
-import { existsSync } from "fs"
+import { createHash } from "node:crypto"
+import { readdir } from "node:fs/promises"
 import { chmod, mkdir, rm, utimes } from "node:fs/promises"
 import path from "node:path"
 
 // Packs the built CLI (dist/) into npm tarballs in dist/npm and standalone archives in dist/archives at
-// the repository root. The release workflow signs the macOS and Windows packages and archives afterwards.
+// the repository root, then writes SHA-256 checksums for both. Packages are not code-signed in the first release.
 const dir = path.resolve(import.meta.dir, "..")
 const root = path.join(dir, "dist")
 process.chdir(dir)
 await mkdir(npmDir, { recursive: true })
 await mkdir(archiveDir, { recursive: true })
 
+// NautaCode publishes one npm package, `nautacode`, plus one binary package per platform. Workspace packages are
+// compiled into the binary and are not published. The node-based variant is not part of the first release.
 await packDistribution({
   root,
-  name: pkg.name,
-  command: "opencode",
-  legacyCommand: "opencode2",
-  binary: "opencode",
-  packagePrefix: "@opencode/cli-",
-  archive: (target) => target.startsWith("linux-"),
+  name: "nautacode",
+  command: "nautacode",
+  binary: "nautacode",
+  packagePrefix: "@nautacode/cli-",
+  archive: () => true,
 })
-if (existsSync(path.join(root, "node"))) {
-  await packDistribution({
-    root: path.join(root, "node"),
-    name: "@opencode/cli-node",
-    command: "opencode2-node",
-    binary: "opencode2-node",
-    packagePrefix: "@opencode/cli-node-",
-    archive: () => true,
-  })
-}
+await writeChecksums()
 
 async function packDistribution(input: {
   root: string
   name: string
   command: string
-  legacyCommand?: string
   binary: string
   packagePrefix: string
   archive: (target: string) => boolean
@@ -59,6 +51,7 @@ async function packDistribution(input: {
 
   await $`mkdir -p ${input.root}/${input.name}/bin`
   await $`cp ./script/postinstall.mjs ${input.root}/${input.name}/postinstall.mjs`
+  await $`cp ../../LICENSE ${input.root}/${input.name}/LICENSE`
   await Bun.file(`${input.root}/${input.name}/bin/${input.command}.exe`).write(
     [
       `echo "Error: ${input.name}'s postinstall script was not run." >&2`,
@@ -75,13 +68,14 @@ async function packDistribution(input: {
         name: input.name,
         bin: {
           [input.command]: `./bin/${input.command}.exe`,
-          ...(input.legacyCommand ? { [input.legacyCommand]: `./bin/${input.command}.exe` } : {}),
         },
-        ...(input.command !== input.binary ? { opencodeSourceBinary: input.binary } : {}),
         scripts: { postinstall: "node ./postinstall.mjs" },
         version,
         license: pkg.license,
-        repository: { type: "git", url: "git+https://github.com/anomalyco/opencode.git" },
+        description: "NautaCode: a free, MIT-licensed AI coding agent built to keep going on slow and unreliable connections.",
+        homepage: "https://github.com/NautaCloud/nautacode#readme",
+        bugs: { url: "https://github.com/NautaCloud/nautacode/issues" },
+        repository: { type: "git", url: "git+https://github.com/NautaCloud/nautacode.git" },
         os: ["darwin", "linux", "win32"],
         cpu: ["arm64", "x64"],
         optionalDependencies: binaries,
@@ -91,7 +85,7 @@ async function packDistribution(input: {
     ),
   )
 
-  await Promise.all(Object.keys(binaries).map((name) => pack(`${input.root}/${name.replace("@opencode/", "")}`)))
+  await Promise.all(Object.keys(binaries).map((name) => pack(`${input.root}/${name.replace("@nautacode/", "")}`)))
   await pack(`${input.root}/${input.name}`)
   await Promise.all(
     Object.keys(binaries)
@@ -99,7 +93,7 @@ async function packDistribution(input: {
       .filter(input.archive)
       .map((target) =>
         archive(
-          path.join(input.root, `${input.packagePrefix.replace("@opencode/", "")}${target}`, "bin"),
+          path.join(input.root, `${input.packagePrefix.replace("@nautacode/", "")}${target}`, "bin"),
           target,
           input.binary,
         ),
@@ -119,12 +113,32 @@ async function archive(bin: string, target: string, binary: string) {
   // GitHub artifact downloads lose execute bits. Fixed timestamps make retries reproducible.
   await chmod(source, 0o755)
   await utimes(source, new Date("1980-01-01T00:00:00Z"), new Date("1980-01-01T00:00:00Z"))
-  const extension = target.startsWith("linux-") ? "tar.gz" : "zip"
+  const extension = target.startsWith("windows-") ? "zip" : "tar.gz"
   const output = path.join(archiveDir, `${binary}-${target}.${extension}`)
   await rm(output, { force: true })
   if (extension === "tar.gz") {
-    await $`tar --mtime=@0 --owner=0 --group=0 --numeric-owner -czf ${output} -C ${bin} ${executable}`
+    // GNU tar and bsdtar (macOS) spell the reproducibility flags differently; gzip -n drops the name and timestamp.
+    const gnu = (await $`tar --version`.text()).includes("GNU")
+    const flags = gnu ? ["--mtime=@0", "--owner=0", "--group=0", "--numeric-owner"] : ["--uid", "0", "--gid", "0", "--numeric-owner"]
+    await $`tar ${flags} -cf - -C ${bin} ${executable} | gzip -n -9 > ${output}`
   }
   if (extension === "zip") await $`zip -X -q ${output} ${executable}`.cwd(bin)
   return output
+}
+
+/** `sha256sum`-compatible file covering every npm tarball and archive, so downloads can be verified offline. */
+async function writeChecksums() {
+  const lines: string[] = []
+  for (const [label, directory] of [
+    ["npm", npmDir],
+    ["archives", archiveDir],
+  ] as const) {
+    for (const name of (await readdir(directory)).sort()) {
+      const hash = createHash("sha256").update(new Uint8Array(await Bun.file(path.join(directory, name)).arrayBuffer()))
+      lines.push(`${hash.digest("hex")}  ${label}/${name}`)
+    }
+  }
+  const output = path.join(path.dirname(npmDir), "SHA256SUMS")
+  await Bun.write(output, lines.join("\n") + "\n")
+  console.log(`wrote ${output} (${lines.length} files)`)
 }
