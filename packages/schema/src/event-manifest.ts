@@ -19,6 +19,7 @@ import { LegacyEventV1 } from "./legacy-event.js"
 import { LspEvent } from "./lsp-event.js"
 import { LocationEvent } from "./location-event.js"
 import { ConnectionEvent } from "./connection-event.js"
+import { TransferEvent } from "./transfer-event.js"
 import { McpEvent } from "./mcp-event.js"
 import { Model } from "./model.js"
 import { ModelsDev } from "./models-dev.js"
@@ -88,6 +89,7 @@ export const ServerDefinitions = Event.inventory(
   McpEvent.ResourcesChanged,
   McpEvent.ExperimentalEvent,
   ConnectionEvent.StateChanged,
+  TransferEvent.Updated,
 )
 export const Server = Event.latest(ServerDefinitions)
 export type ServerEvent = Schema.Schema.Type<(typeof ServerDefinitions)[number]>
@@ -101,6 +103,7 @@ export const Definitions = Event.inventory(
   ...TuiEvent.Definitions,
   ...McpEvent.Definitions,
   ...ConnectionEvent.Definitions,
+  ...TransferEvent.Definitions,
   ...LegacyEventV1.Definitions,
   ...FileSystemV1.Event.Definitions,
   ...SessionStatusEvent.Definitions,

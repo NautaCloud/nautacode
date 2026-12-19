@@ -2538,6 +2538,15 @@ export type ConnectionStateChanged = {
   }
 }
 
+export type TransferUpdated = {
+  id: EventID
+  created: number
+  metadata?: { [x: string]: any }
+  type: "transfer.updated"
+  location?: LocationRef
+  data: { sessionID: string; requests: number; sent: number; received: number; unmeasured: number }
+}
+
 export type ExperimentalSpaceResync = {
   id: EventID
   created: number
@@ -3577,6 +3586,7 @@ export type V2Event =
   | McpResourcesChanged
   | ExperimentalMcpEvent
   | ConnectionStateChanged
+  | TransferUpdated
   | ExperimentalSpaceResync
   | ExperimentalSpaceUpdated
   | ExperimentalSpaceDeleted
@@ -5208,6 +5218,7 @@ export type EventSubscribeInput = {
         | "mcp.resources.changed"
         | "experimental.mcp.event"
         | "connection.state.changed"
+        | "transfer.updated"
         | `${"rpc."}${string}`
       >
     | undefined
