@@ -1,8 +1,8 @@
 # Releasing NautaCode to npm / Publicar NautaCode en npm
 
-Status: the pipeline is built and was verified locally on macOS arm64 (build, pack, install from the tarballs, run). The multi-platform run in CI and the first real publish have **not** happened yet. Nothing is published.
+Status (2026-12-19): the pipeline is built and a full dry run passed in CI ([run 50450656326](https://github.com/NautaCloud/nautacode/actions/runs/50450656326), version `0.1.0-rc.0`, `publish` off). It cross-compiled all 12 targets on Linux, wrote 25 checksums, then on **Ubuntu (linux-x64), macOS (darwin-arm64) and Windows (windows-x64)** runners verified the checksums, installed the tarballs with npm and ran `nautacode --version`, `--help` and `doctor`. The first real publish has **not** happened. Nothing is published.
 
-Estado: el pipeline esta construido y se verifico en local en macOS arm64 (build, empaquetado, instalacion desde los tarballs y ejecucion). La corrida multiplataforma en CI y la primera publicacion real **no** han ocurrido. No se ha publicado nada.
+Estado (2026-12-19): el pipeline esta construido y una corrida completa de prueba paso en CI (version `0.1.0-rc.0`, `publish` apagado): compilo los 12 targets, escribio 25 checksums y en runners de Ubuntu, macOS y Windows verifico los checksums, instalo los tarballs con npm y ejecuto `nautacode --version`, `--help` y `doctor`. La primera publicacion real **no** ha ocurrido. No se ha publicado nada.
 
 ## What is published
 
@@ -57,6 +57,6 @@ Do not list features marked `[PLANNED]` in the draft.
 ## What is not covered
 
 - **Code signing.** macOS Gatekeeper and Windows SmartScreen may warn on first run. Only SHA-256 checksums are provided (`dist/SHA256SUMS`, and the archives); document the warning in the release notes.
-- **Linux arm64, macOS Intel, musl and baseline targets** are built but not installed and run in CI (no runner configured). Treat them as untested.
+- **Linux arm64, Windows arm64, macOS Intel, musl and baseline targets** are built (and listed in `SHA256SUMS`) but not installed and run in CI (no runner configured). Treat them as untested. The dry-run artifact was about 1.5 GB for all targets.
 - **Updates.** The updater is inert until there is a verified channel (see `docs/outbound-traffic.md`). Users update by installing the new version from npm.
 - The first real `npm publish` is irreversible for that version number: npm does not allow reusing a version.
