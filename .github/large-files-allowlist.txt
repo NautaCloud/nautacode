@@ -1,0 +1,13 @@
+# Paths (globs) that may exceed the size limit or use a binary extension (NC-041).
+# One per line. Keep this list short and explain additions in the PR.
+
+# Approved brand assets.
+assets/branding/**
+
+# Generated files that upstream tooling updates in place.
+packages/core/src/models-dev/snapshot.txt
+packages/protocol/openapi.json
+bun.lock
+
+# Recorded provider fixtures used by deterministic tests.
+packages/ai/test/fixtures/recordings/**
