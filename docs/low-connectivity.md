@@ -12,7 +12,7 @@ NautaCode runs on your machine, but the **model runs remotely**. Without a conne
 
 | Situation | What NautaCode does | Details |
 |---|---|---|
-| The link drops during a request | Retries with backoff; if the host cannot be reached (DNS, no route) it keeps trying for up to **1 hour** | [`docs/retries.md`](retries.md) |
+| The link drops during a request | Retries with backoff; if the host cannot be reached (DNS, no route) it keeps trying for up to **1 hour** (configurable up to a day) | [`docs/retries.md`](retries.md), [`docs/offline-queue.md`](offline-queue.md) |
 | A retry could bill you twice | The error shown with the retry says retrying can be charged again | [`docs/retries.md`](retries.md) |
 | You want to know if the provider is reachable | `nautacode doctor --url <provider>` tells DNS, refused connection, timeout, TLS, proxy, rate limit and clock problems apart | [`docs/network.md`](network.md) |
 | You are behind a proxy or a company certificate | `HTTP(S)_PROXY`, `NO_PROXY` and `NODE_EXTRA_CA_CERTS` work | [`docs/network.md`](network.md) |
@@ -45,4 +45,4 @@ The `doctor` report reduces URLs to protocol and host and never reads credential
 
 ## Planned, not available / Planificado, no disponible
 
-Do not rely on these yet; each has an open issue: an offline instruction queue (#8), resuming an interrupted model response (#7), running already-approved local tools while offline (#11), a low-bandwidth mode (#12) and a data-usage meter (#27), task budgets and credit display (#4, #3), prompt caching accounting (#15), a Spanish interface (#17, #32), and a confirmation before repeating an interrupted command (#10).
+Do not rely on these yet; each has an open issue: a hold mode and a staleness check for messages sent offline (#8), resuming an interrupted model response (#7), running already-approved local tools while offline (#11), a low-bandwidth mode (#12) and a data-usage meter (#27), task budgets and credit display (#4, #3), prompt caching accounting (#15), a Spanish interface (#17, #32), and a confirmation before repeating an interrupted command (#10).
