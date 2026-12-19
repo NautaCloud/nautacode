@@ -719,7 +719,12 @@ export function Session(props: {
   onCleanup(
     data.on("transfer.updated", (event) => {
       if (event.data.sessionID !== route.sessionID) return
-      setTransfer({ sent: event.data.sent, received: event.data.received, unmeasured: event.data.unmeasured })
+      setTransfer({
+        sent: event.data.sent,
+        received: event.data.received,
+        unmeasured: event.data.unmeasured,
+        redacted: event.data.redacted,
+      })
     }),
   )
   const transferNotice = createMemo(() => describeTransfer(transfer(), detectLang()))
@@ -1812,7 +1817,8 @@ export function Session(props: {
                   <Show when={transferNotice()}>
                     {(notice) => (
                       <box paddingLeft={3} flexDirection="column">
-                        <text fg={theme.text.muted}>{notice().line}</text>
+                        <Show when={notice().line}>{(line) => <text fg={theme.text.muted}>{line()}</text>}</Show>
+                        <Show when={notice().redaction}>{(line) => <text fg={theme.text.muted}>{line()}</text>}</Show>
                         <Show when={notice().warning}>
                           {(warning) => <text fg={theme.text.feedback.warning.base}>{warning()}</text>}
                         </Show>

@@ -44,9 +44,9 @@ describe("measure", () => {
       headers: { [Transfer.SESSION_HEADER]: "ses_1" },
     })
     expect(await response.text()).toBe("echo:hello")
-    expect(meter.total()).toEqual({ requests: 1, sent: 5, received: 10, unmeasured: 0 })
-    expect(meter.byHost().get(server.host)).toEqual({ requests: 1, sent: 5, received: 10, unmeasured: 0 })
-    expect(meter.bySession().get("ses_1")).toEqual({ requests: 1, sent: 5, received: 10, unmeasured: 0 })
+    expect(meter.total()).toEqual({ requests: 1, sent: 5, received: 10, unmeasured: 0, redacted: 0 })
+    expect(meter.byHost().get(server.host)).toEqual({ requests: 1, sent: 5, received: 10, unmeasured: 0, redacted: 0 })
+    expect(meter.bySession().get("ses_1")).toEqual({ requests: 1, sent: 5, received: 10, unmeasured: 0, redacted: 0 })
   })
 
   test("requests without the session header are counted for the host only", async () => {
@@ -54,7 +54,7 @@ describe("measure", () => {
     const { meter, fetch } = metered()
     await (await fetch(server.url)).text()
     expect(meter.bySession().size).toBe(0)
-    expect(meter.total()).toEqual({ requests: 1, sent: 0, received: 2, unmeasured: 0 })
+    expect(meter.total()).toEqual({ requests: 1, sent: 0, received: 2, unmeasured: 0, redacted: 0 })
   })
 
   test("returns the response untouched: status, headers, body and url", async () => {
@@ -74,7 +74,7 @@ describe("measure", () => {
     const { meter, fetch } = metered()
     const response = await fetch(server.url)
     expect(response.status).toBe(204)
-    expect(meter.total()).toEqual({ requests: 1, sent: 0, received: 0, unmeasured: 0 })
+    expect(meter.total()).toEqual({ requests: 1, sent: 0, received: 0, unmeasured: 0, redacted: 0 })
   })
 
   test("a streamed body is counted as it arrives, including what arrived before a cut", async () => {
@@ -147,13 +147,13 @@ describe("measure", () => {
     })
     const response = await fetch(server.url, { method: "POST", body, duplex: "half" } as RequestInit)
     expect(await response.text()).toBe("8")
-    expect(meter.total()).toMatchObject({ requests: 1, sent: 0, unmeasured: 1 })
+    expect(meter.total()).toMatchObject({ requests: 1, sent: 0, unmeasured: 1, redacted: 0 })
   })
 
   test("a failed request still counts as a request and receives nothing", async () => {
     const { meter, fetch } = metered()
     await expect(fetch("http://127.0.0.1:1/")).rejects.toThrow()
-    expect(meter.total()).toEqual({ requests: 1, sent: 0, received: 0, unmeasured: 0 })
+    expect(meter.total()).toEqual({ requests: 1, sent: 0, received: 0, unmeasured: 0, redacted: 0 })
   })
 
   test("an aborted request rejects like the original fetch", async () => {

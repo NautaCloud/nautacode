@@ -34,7 +34,7 @@ describe("TransferReporter", () => {
       expect(events.filter((event) => event.data.sessionID === "ses_a")).toEqual([
         {
           type: TransferEvent.Updated.type,
-          data: { sessionID: "ses_a", requests: 1, sent: 100, received: 100, unmeasured: 0 },
+          data: { sessionID: "ses_a", requests: 1, sent: 100, received: 100, unmeasured: 0, redacted: 0 },
         },
       ])
     }).pipe(Effect.provide(layer))

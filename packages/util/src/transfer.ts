@@ -20,9 +20,11 @@ export type Totals = {
   readonly received: number
   /** Requests whose body size could not be known up front (streams, form data). Their bytes are not in `sent`. */
   readonly unmeasured: number
+  /** Possible secrets hidden from requests before they left the machine (see `secrets.ts`). */
+  readonly redacted: number
 }
 
-export const empty: Totals = { requests: 0, sent: 0, received: 0, unmeasured: 0 }
+export const empty: Totals = { requests: 0, sent: 0, received: 0, unmeasured: 0, redacted: 0 }
 
 export type Key = { readonly host: string; readonly session?: string }
 
@@ -41,6 +43,7 @@ const sum = (left: Totals, delta: Partial<Totals>): Totals => ({
   sent: left.sent + (delta.sent ?? 0),
   received: left.received + (delta.received ?? 0),
   unmeasured: left.unmeasured + (delta.unmeasured ?? 0),
+  redacted: left.redacted + (delta.redacted ?? 0),
 })
 
 export function make(): Meter {

@@ -1,6 +1,6 @@
 import { translate, type Lang } from "./i18n"
 
-export type Totals = { readonly sent: number; readonly received: number; readonly unmeasured?: number }
+export type Totals = { readonly sent: number; readonly received: number; readonly unmeasured?: number; readonly redacted?: number }
 
 const truthy = (value: string | undefined) => ["1", "true", "yes", "on"].includes((value ?? "").trim().toLowerCase())
 
@@ -9,7 +9,8 @@ export function settings(env: Readonly<Record<string, string | undefined>> = pro
   const raw = env.NAUTACODE_DATA_WARN_MB?.trim()
   const megabytes = raw === undefined || raw === "" ? undefined : Number(raw)
   const thresholdBytes = megabytes !== undefined && Number.isFinite(megabytes) && megabytes > 0 ? megabytes * 1024 * 1024 : undefined
-  return { show: truthy(env.NAUTACODE_LOW_BANDWIDTH) || thresholdBytes !== undefined, thresholdBytes }
+  const redacting = truthy(env.NAUTACODE_REDACT_SECRETS)
+  return { show: truthy(env.NAUTACODE_LOW_BANDWIDTH) || thresholdBytes !== undefined, thresholdBytes, redacting }
 }
 
 /** 1024-based sizes, one decimal above kilobytes: `0 B`, `340 KB`, `1.2 MB`. */
@@ -26,7 +27,7 @@ export function bytes(value: number): string {
   return `${size >= 100 || unit === 0 ? Math.round(size) : size.toFixed(1)} ${units[unit]}`
 }
 
-export type Notice = { readonly line: string; readonly warning?: string }
+export type Notice = { readonly line?: string; readonly warning?: string; readonly redaction?: string }
 
 /** The data line, and a warning once the session passed the threshold. Nothing when the feature is off. */
 export function describe(
@@ -35,12 +36,16 @@ export function describe(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Notice | undefined {
   const config = settings(env)
-  if (!config.show || totals === undefined) return undefined
+  if ((!config.show && !config.redacting) || totals === undefined) return undefined
   const used = totals.sent + totals.received
   return {
-    line: translate(lang, "transfer.line", { sent: bytes(totals.sent), received: bytes(totals.received) }),
-    ...(config.thresholdBytes !== undefined && used >= config.thresholdBytes
+    ...(config.show
+      ? { line: translate(lang, "transfer.line", { sent: bytes(totals.sent), received: bytes(totals.received) }) }
+      : {}),
+    ...(config.show && config.thresholdBytes !== undefined && used >= config.thresholdBytes
       ? { warning: translate(lang, "transfer.warn", { used: bytes(used), limit: bytes(config.thresholdBytes) }) }
       : {}),
+    // Shown whenever hiding is on, even at zero, so the user can see it is active.
+    ...(config.redacting ? { redaction: translate(lang, "transfer.redacted", { count: totals.redacted ?? 0 }) } : {}),
   }
 }

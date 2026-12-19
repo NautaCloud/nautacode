@@ -2353,7 +2353,7 @@ test("the data line and threshold warning follow transfer.updated for this sessi
           id,
           created: 1,
           type: "transfer.updated",
-          data: { sessionID, requests: 2, sent, received, unmeasured: 0 },
+          data: { sessionID, requests: 2, sent, received, unmeasured: 0, redacted: 0 },
         })
       expect(setup.captureCharFrame()).not.toContain("Data this session")
       // Another session's traffic is not shown here.
@@ -2375,5 +2375,37 @@ test("the data line and threshold warning follow transfer.updated for this sessi
       if (value === undefined) delete process.env[name]
       else process.env[name] = value
     }
+  }
+})
+
+test("secret hiding shows that it is on, with the count, and only for this session", async () => {
+  const before = process.env.NAUTACODE_REDACT_SECRETS
+  process.env.NAUTACODE_REDACT_SECRETS = "1"
+  try {
+    await withLanguage("en", async () => {
+      const { state, setup } = await connectivityFixture(140)
+      await using _state = state
+      await using _setup = setup
+      await setup.ready
+      const emit = (id: string, sessionID: string, redacted: number) =>
+        setup.events.emit({
+          id,
+          created: 1,
+          type: "transfer.updated",
+          data: { sessionID, requests: 1, sent: 10, received: 10, unmeasured: 0, redacted },
+        })
+      emit("evt_redact_other", "ses_other", 9)
+      await Bun.sleep(50)
+      expect(setup.captureCharFrame()).not.toContain("Secret hiding is on")
+      emit("evt_redact_1", "ses_connectivity", 0)
+      await setup.waitForFrame((frame) => frame.includes("Secret hiding is on: 0 possible secrets hidden"))
+      // No data line: the data line stays off unless low bandwidth or a threshold is set.
+      expect(setup.captureCharFrame()).not.toContain("Data this session")
+      emit("evt_redact_2", "ses_connectivity", 3)
+      await setup.waitForFrame((frame) => frame.includes("Secret hiding is on: 3 possible secrets hidden"))
+    })
+  } finally {
+    if (before === undefined) delete process.env.NAUTACODE_REDACT_SECRETS
+    else process.env.NAUTACODE_REDACT_SECRETS = before
   }
 })
