@@ -107,6 +107,16 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         ),
       },
     }),
+    Spec.make("doctor", {
+      description: "Diagnose connection, proxy, certificate, clock, disk and permission problems",
+      params: {
+        url: Flag.String("url").pipe(
+          Flag.withDescription("Provider URL to test; repeat to test several. No other host is contacted"),
+          Flag.atMost(20),
+        ),
+        json: Flag.Boolean("json").pipe(Flag.withDescription("Output the report as JSON"), Flag.withDefault(false)),
+      },
+    }),
     Spec.make("uninstall", {
       description: "Uninstall is unavailable until NautaCode has an independent installer",
       params: {
