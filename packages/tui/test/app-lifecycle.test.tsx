@@ -2235,3 +2235,106 @@ test.each([100])(
   15_000,
 )
 
+
+// NC-017: connectivity text follows the language, and the connection state shows without polling.
+const connectivityFixture = async (width: number, retryAt?: number) => {
+  const state = await tmpdir()
+  const session = {
+    id: "ses_connectivity",
+    projectID: "proj_test",
+    location: { directory },
+    title: "Connectivity",
+    cost: 0,
+    tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
+    time: { created: 1, updated: 1 },
+  }
+  const model = { id: "model", providerID: "provider" }
+  const error = { type: "provider.transport" as const, message: "Provider unavailable" }
+  const setup = await createAppFixture({
+    width,
+    state: state.path,
+    args: { sessionID: session.id },
+    config: { animations: false, tabs: { mode: "off" } },
+    fetch: (url) => {
+      if (url.pathname === "/api/session") return json({ data: [session], cursor: {} })
+      if (url.pathname === `/api/session/${session.id}`) return json({ data: session })
+      if (url.pathname === `/api/session/${session.id}/message`)
+        return json({
+          data:
+            retryAt === undefined
+              ? []
+              : [
+                  {
+                    id: "msg_connectivity",
+                    type: "assistant",
+                    agent: "build",
+                    model,
+                    content: [],
+                    error,
+                    retry: { attempt: 2, at: retryAt, error },
+                    time: { created: 1 },
+                  },
+                ],
+          cursor: {},
+        })
+      if ([`/api/session/${session.id}/inbox`, `/api/session/${session.id}/permission`].includes(url.pathname))
+        return json({ data: [] })
+      return undefined
+    },
+  })
+  return { state, setup, session }
+}
+
+const withLanguage = async (lang: string, run: () => Promise<void>) => {
+  const before = process.env.NAUTACODE_LANG
+  process.env.NAUTACODE_LANG = lang
+  try {
+    await run()
+  } finally {
+    if (before === undefined) delete process.env.NAUTACODE_LANG
+    else process.env.NAUTACODE_LANG = before
+  }
+}
+
+test("the retry line and its hint are shown in Spanish when NAUTACODE_LANG=es", async () => {
+  await withLanguage("es", async () => {
+    const { state, setup } = await connectivityFixture(100, Date.now() + 600_000)
+    await using _state = state
+    await using _setup = setup
+    await setup.ready
+    await setup.waitForFrame((frame) => frame.includes("Reintentando en"))
+    const frame = setup.captureCharFrame()
+    expect(frame).toContain("intento 2")
+    expect(frame).toContain("Provider unavailable")
+    expect(frame).toContain("Revisa tu red. NautaCode reintenta por su cuenta.")
+    expect(frame).not.toContain("Retrying in")
+  })
+})
+
+test("the connection notice shows for a degraded, disconnected or recovering provider and clears when healthy", async () => {
+  await withLanguage("en", async () => {
+    const { state, setup, session } = await connectivityFixture(120)
+    await using _state = state
+    await using _setup = setup
+    await setup.ready
+    type Name = "healthy" | "degraded" | "disconnected" | "recovering"
+    const emit = (id: string, seq: number, stateName: Name, previous: Name) =>
+      setup.events.emit({
+        id,
+        created: seq,
+        type: "connection.state.changed",
+        data: { provider: "acme", state: stateName, previous, consecutiveFailures: stateName === "healthy" ? 0 : 3 },
+      })
+    expect(setup.captureCharFrame()).not.toContain("acme")
+    emit("evt_conn_1", 1, "degraded", "healthy")
+    await setup.waitForFrame((frame) => frame.includes("Trouble reaching acme. Trying again."))
+    emit("evt_conn_2", 2, "disconnected", "degraded")
+    await setup.waitForFrame((frame) => frame.includes("No connection to acme. Your session is saved on this computer"))
+    expect(setup.captureCharFrame()).toContain("✖")
+    emit("evt_conn_3", 3, "recovering", "disconnected")
+    await setup.waitForFrame((frame) => frame.includes("acme answered again"))
+    emit("evt_conn_4", 4, "healthy", "recovering")
+    await setup.waitForFrame((frame) => !frame.includes("acme"))
+    expect(session.id).toBe("ses_connectivity")
+  })
+})

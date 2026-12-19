@@ -1,0 +1,74 @@
+// A small message catalog for the terminal UI (NC-017). It covers the connectivity and recovery messages only; the rest
+// of the interface is still English (NC-029). English is the source and the fallback: a missing Spanish key shows the
+// English text, never a blank or a key name.
+
+export type Lang = "en" | "es"
+
+export function detect(env: Readonly<Record<string, string | undefined>> = process.env): Lang {
+  const value = env.NAUTACODE_LANG ?? env.LC_ALL ?? env.LC_MESSAGES ?? env.LANG ?? ""
+  return value.toLowerCase().startsWith("es") ? "es" : "en"
+}
+
+const en = {
+  "retry.in": "Retrying in {seconds}s",
+  "retry.due": "Retry due",
+  "retry.attempt": "attempt {attempt}",
+  "connection.degraded": "Trouble reaching {provider}. Trying again.",
+  "connection.disconnected": "No connection to {provider}. Your session is saved on this computer; NautaCode keeps trying.",
+  "connection.recovering": "{provider} answered again. Confirming the connection.",
+  "hint.transport": "Check your network. NautaCode retries on its own.",
+  "hint.rateLimit": "The provider is limiting requests. Wait a moment.",
+  "hint.auth": "The provider rejected the credential. Reconnect with /connect.",
+  "hint.quota": "The provider reports no quota or credit left.",
+  "hint.charge": "Retrying may be charged again by the provider.",
+} as const
+
+export type Key = keyof typeof en
+
+const es: Record<Key, string> = {
+  "retry.in": "Reintentando en {seconds} s",
+  "retry.due": "Reintento pendiente",
+  "retry.attempt": "intento {attempt}",
+  "connection.degraded": "Hay problemas para conectar con {provider}. Reintentando.",
+  "connection.disconnected":
+    "Sin conexión con {provider}. Tu sesión está guardada en esta computadora; NautaCode sigue intentando.",
+  "connection.recovering": "{provider} volvió a responder. Confirmando la conexión.",
+  "hint.transport": "Revisa tu red. NautaCode reintenta por su cuenta.",
+  "hint.rateLimit": "El proveedor está limitando las solicitudes. Espera un momento.",
+  "hint.auth": "El proveedor rechazó la credencial. Vuelve a conectar con /connect.",
+  "hint.quota": "El proveedor indica que no queda cuota o crédito.",
+  "hint.charge": "Reintentar puede volver a cobrarse en el proveedor.",
+}
+
+export const catalogs: Record<Lang, Record<Key, string>> = { en, es }
+
+/** The `{name}` placeholders of a message. */
+export const placeholders = (message: string) => [...message.matchAll(/\{(\w+)\}/g)].map((match) => match[1]!).sort()
+
+export function translate(lang: Lang, key: Key, params: Readonly<Record<string, string | number>> = {}): string {
+  const template = catalogs[lang][key] ?? catalogs.en[key]
+  return template.replace(/\{(\w+)\}/g, (whole, name: string) => (name in params ? String(params[name]) : whole))
+}
+
+export const t = (key: Key, params?: Readonly<Record<string, string | number>>) => translate(detect(), key, params)
+
+const hintKeys: Record<string, Key> = {
+  "provider.transport": "hint.transport",
+  "provider.rate-limit": "hint.rateLimit",
+  "provider.auth": "hint.auth",
+  "provider.quota": "hint.quota",
+}
+
+/**
+ * Extra lines for an error, in `lang`, keyed on the error's stable `type`. The server's own message stays in English and
+ * is shown as is. English adds nothing, since the message already says it. Returns an empty list when nothing applies.
+ */
+export function errorHints(lang: Lang, error: { readonly type: string; readonly message: string }): string[] {
+  if (lang === "en") return []
+  const hints: string[] = []
+  const key = hintKeys[error.type]
+  if (key) hints.push(translate(lang, key))
+  // core appends this sentence when a retry could be billed twice (see docs/retries.md).
+  if (error.message.includes("retrying can be charged again")) hints.push(translate(lang, "hint.charge"))
+  return hints
+}

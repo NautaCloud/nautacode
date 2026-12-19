@@ -1,5 +1,8 @@
 import { NativeError, NativeStatus, OptimizedBuffer } from "@opentui/core"
 
+// Pin the interface language so a developer's LANG, such as es_CU, does not change the English text tests expect.
+process.env.NAUTACODE_LANG = "en"
+
 // Tests set feature flags through the TUI config; a developer's OPENCODE_FLAGS, such as `all`, would override them.
 delete process.env.OPENCODE_FLAGS
 
