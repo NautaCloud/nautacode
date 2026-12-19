@@ -68,7 +68,7 @@ export const localFiles: Files = {
   write: (value, bytes) =>
     attempt(value, async () => {
       await fs.mkdir(path.dirname(value), { recursive: true })
-      await fs.writeFile(value, bytes)
+      await writeAtomically(value, bytes)
     }),
   remove: (value) => attempt(value, () => fs.rm(value, { recursive: true, force: true })),
   move: (from, to) =>
@@ -153,6 +153,47 @@ export const closeStagedFile = (file: Pick<fs.FileHandle, "close">, temporary: s
       moved ? Effect.void : Effect.tryPromise(() => fs.rm(temporary, { force: true })).pipe(Effect.ignore),
     ),
   )
+
+/**
+ * Replaces a file's contents so a crash or power cut leaves either the old file or the new one, never a truncated mix.
+ * `fs.writeFile` truncates first, so an interruption halfway left the user's file empty or cut short. This writes a
+ * private temporary file in the same directory, flushes it to disk, renames it over the original and then flushes the
+ * directory so the rename itself survives. The existing permission bits are kept; a symlink is written through, like
+ * `writeFile` did, so the link stays and its target is replaced; anything that is not a regular file keeps the old
+ * behavior and its error.
+ */
+export const writeAtomically = async (value: string, bytes: Uint8Array) => {
+  const existing = await fs.lstat(value).catch(() => undefined)
+  const target = existing?.isSymbolicLink() ? await fs.realpath(value).catch(() => undefined) : value
+  if (target === undefined) return fs.writeFile(value, bytes)
+  const info = target === value ? existing : await fs.lstat(target).catch(() => undefined)
+  if (info !== undefined && !info.isFile()) return fs.writeFile(target, bytes)
+
+  const temporary = path.join(path.dirname(target), `.nautacode-write-${randomUUID()}.tmp`)
+  // A replacement is staged privately (0600) so a restricted file never briefly widens; a new file uses the umask.
+  const handle = await fs.open(temporary, "wx", info ? 0o600 : 0o666)
+  try {
+    await writeAll(handle, bytes)
+    // Permission bits only: setuid, setgid and sticky bits of the replaced file are never carried over.
+    if (info && process.platform !== "win32") await handle.chmod(info.mode & 0o777)
+    await handle.sync()
+    await handle.close()
+    await fs.rename(temporary, target)
+  } catch (error) {
+    await handle.close().catch(() => undefined)
+    await fs.rm(temporary, { force: true }).catch(() => undefined)
+    throw error
+  }
+  await syncDirectory(path.dirname(target))
+}
+
+/** Flushes a directory entry so a rename survives a power cut. Best effort: some platforms cannot open directories. */
+const syncDirectory = async (directory: string) => {
+  const handle = await fs.open(directory, "r").catch(() => undefined)
+  if (handle === undefined) return
+  await handle.sync().catch(() => undefined)
+  await handle.close().catch(() => undefined)
+}
 
 const writeAll = async (handle: fs.FileHandle, bytes: Uint8Array) => {
   let offset = 0
