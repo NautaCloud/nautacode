@@ -2298,6 +2298,7 @@ export type EventSubscribeInput = {
         | "mcp.status.changed"
         | "mcp.resources.changed"
         | "experimental.mcp.event"
+        | "connection.state.changed"
         | `${"rpc."}${string}`
       >
     | undefined
