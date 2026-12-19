@@ -486,6 +486,32 @@ describe("toSessionError", () => {
     expect(ineligible.map((error) => error.isRetryable)).toEqual([false, false])
   })
 
+  describe("retry charge warning", () => {
+    const network = (delivery: "not-sent" | "rejected" | "ambiguous" | "accepted" | undefined, operation: "read" | "write" | "request") =>
+      toSessionError(
+        llm(new AIError.Network({ message: "link dropped", transport: "websocket", operation, ...(delivery ? { delivery } : {}) })),
+      )
+
+    test("warns that a retry may be charged again when the provider may have processed the request", () => {
+      expect(network("ambiguous", "write").message).toContain("retrying can be charged again")
+      expect(network("accepted", "read").message).toContain("retrying can be charged again")
+    })
+
+    test("does not warn when the request never reached the provider or will not be retried", () => {
+      expect(network("not-sent", "request").message).not.toContain("charged")
+      expect(network(undefined, "request").message).not.toContain("charged")
+      expect(network("rejected", "read").message).not.toContain("charged")
+      // An accepted write is not retried, so a retry warning would be wrong.
+      expect(network("accepted", "write").message).not.toContain("charged")
+    })
+
+    test("keeps the original failure text and does not warn for errors that are not about delivery", () => {
+      expect(network("ambiguous", "write").message.startsWith("link dropped")).toBe(true)
+      expect(toSessionError(llm(new AIError.RateLimit({ message: "rate" }))).message).toBe("rate")
+      expect(toSessionError(llm(new AIError.Timeout({ message: "slow", operation: "request" }))).message).toBe("slow")
+    })
+  })
+
   test("honors provider retry header overrides", () => {
     const http = (headers: Record<string, string>) =>
       new HttpContext({

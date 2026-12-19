@@ -39,8 +39,11 @@ const FREE_USAGE_LIMIT_MESSAGE =
   "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
 const BUDGET_LIMIT_MESSAGE = "Workspace usage limit reached. Model use is paused until the limit resets."
 const MODEL_BUDGET_LIMIT_MESSAGE = "You've reached the spend limit for this model. Switch models to keep going."
+// The provider may have received the request before the connection dropped, so sending it again can bill it twice.
+const RETRY_CHARGE_NOTE =
+  "\n\nThe provider may already have processed this request, so retrying can be charged again."
 const CERTIFICATE_HINT =
-  "\n\nIf this certificate is trusted elsewhere, the OpenCode background service may have started before it changed. " +
+  "\n\nIf this certificate is trusted elsewhere, the NautaCode background service may have started before it changed. " +
   "Set the CA with `nautacode service set env NODE_EXTRA_CA_CERTS <pem>`, then run `nautacode service restart`."
 
 export function toSessionError(cause: unknown): SessionError.Error {
@@ -197,13 +200,21 @@ function unreachable(reason: AIError["reason"]): SessionError.Error {
   }
 }
 
+/** A retry would resend a request the provider may already have accepted: delivery is ambiguous or already accepted. */
+export const mayChargeAgain = (reason: AIError["reason"]) =>
+  reason._tag === "Network" &&
+  reason.isRetryable &&
+  (reason.delivery === "ambiguous" || reason.delivery === "accepted")
+
 function providerError(type: string, reason: AIError["reason"]): SessionError.Error {
   const status = reason.http?.status
   const retryAfterMs = "retryAfterMs" in reason ? reason.retryAfterMs : undefined
   const message = Object.entries(tokenSharingMessages).find(([code]) => reason.body?.includes(code))?.[1] ?? reason.message
   return {
     type,
-    message: ModelRetry.isCertificateFailure(reason) ? message + CERTIFICATE_HINT : message,
+    message:
+      (ModelRetry.isCertificateFailure(reason) ? message + CERTIFICATE_HINT : message) +
+      (mayChargeAgain(reason) ? RETRY_CHARGE_NOTE : ""),
     ...(status === undefined ? {} : { status }),
     ...(reason.body === undefined ? {} : { response: { body: reason.body } }),
     ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
