@@ -42,6 +42,8 @@ import {
 } from "@opencode/client"
 import { useLocal } from "../../context/local"
 import { Locale } from "../../util/locale"
+import { detect as detectLang, errorHints, t as translate } from "../../util/i18n"
+import { pick as pickConnectionNotice, type ConnectionState } from "../../util/connection-notice"
 import { FilePath } from "../../ui/file-path"
 import {
   canonicalToolName,
@@ -703,6 +705,14 @@ export function Session(props: {
   })
   const dialog = useDialog()
   const handledLimits = new Set<string>()
+  // The connection state per provider, from the server's `connection.state.changed` events (no polling).
+  const [connections, setConnections] = createSignal<Record<string, ConnectionState>>({})
+  onCleanup(
+    data.on("connection.state.changed", (event) =>
+      setConnections((current) => ({ ...current, [event.data.provider]: event.data.state })),
+    ),
+  )
+  const connectionNotice = createMemo(() => pickConnectionNotice(connections(), detectLang()))
   useUsageAlerts(() => route.sessionID)
   let sessionDisposed = false
   onCleanup(() => {
@@ -1789,6 +1799,13 @@ export function Session(props: {
                   />
                 </Match>
                 <Match when={!disabled()}>
+                  <Show when={connectionNotice()}>
+                    {(notice) => (
+                      <box paddingLeft={3}>
+                        <text fg={theme.text.feedback.warning.base}>{notice().text}</text>
+                      </box>
+                    )}
+                  </Show>
                   <Show when={findOpen()}>
                     <FindBar
                       query={findQuery()}
@@ -2744,11 +2761,14 @@ function AssistantRetry(props: { retry: SessionMessageAssistant["retry"] }) {
   return (
     <Show when={props.retry}>
       {(retry) => (
-        <box paddingLeft={3}>
+        <box paddingLeft={3} flexDirection="column">
           <text fg={theme.text.feedback.warning.base}>
-            ⚠ {seconds() > 0 ? `Retrying in ${seconds()}s` : "Retry due"} · attempt {retry().attempt} ·{" "}
-            {retry().error.message}
+            ⚠ {seconds() > 0 ? translate("retry.in", { seconds: seconds() }) : translate("retry.due")} ·{" "}
+            {translate("retry.attempt", { attempt: retry().attempt })} · {retry().error.message}
           </text>
+          <For each={errorHints(detectLang(), retry().error)}>
+            {(hint) => <text fg={theme.text.muted}>{hint}</text>}
+          </For>
         </box>
       )}
     </Show>
