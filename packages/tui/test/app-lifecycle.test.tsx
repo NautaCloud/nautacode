@@ -2409,3 +2409,55 @@ test("secret hiding shows that it is on, with the count, and only for this sessi
     else process.env.NAUTACODE_REDACT_SECRETS = before
   }
 })
+
+// NC-030: before any model is chosen the home screen explains the two steps, in the person's language.
+const homeFixture = async (models: boolean) => {
+  const cwd = process.cwd()
+  const location = { directory: cwd, project: { id: "project", directory: cwd } }
+  return createAppFixture({
+    width: 100,
+    height: 30,
+    fetch: (url) => {
+      if (url.pathname === "/api/fs/list") return json({ location, data: [] })
+      if (url.pathname === "/api/location") return json(location)
+      if (url.pathname === "/api/session") return json({ data: [], cursor: {} })
+      if (url.pathname === "/api/agent")
+        return json({ location, data: [{ id: "build", mode: "primary", hidden: false, permissions: [] }] })
+      if (url.pathname === "/api/provider")
+        return json({ location, data: models ? [{ id: "provider", name: "Provider" }] : [] })
+      if (url.pathname === "/api/model")
+        return json({
+          location,
+          data: models ? [{ id: "only-model", providerID: "provider", name: "Only Model", variants: [] }] : [],
+        })
+      return undefined
+    },
+  })
+}
+
+test("the first-run guide shows on the home screen when no model is chosen, in English and Spanish", async () => {
+  await withLanguage("en", async () => {
+    await using setup = await homeFixture(false)
+    await setup.ready
+    await setup.waitForFrame((frame) => frame.includes("First time here? Two steps:"))
+    const frame = setup.captureCharFrame()
+    expect(frame).toContain("1. Type /connect and choose your model provider.")
+    expect(frame).toContain("2. Type /models to pick a model")
+    expect(frame).toContain("Your code and sessions stay on this computer.")
+  })
+  await withLanguage("es", async () => {
+    await using setup = await homeFixture(false)
+    await setup.ready
+    await setup.waitForFrame((frame) => frame.includes("¿Primera vez? Dos pasos:"))
+    expect(setup.captureCharFrame()).toContain("1. Escribe /connect y elige tu proveedor de modelos.")
+  })
+})
+
+test("the first-run guide is not shown once a model is available", async () => {
+  await withLanguage("en", async () => {
+    await using setup = await homeFixture(true)
+    await setup.ready
+    await setup.waitForFrame((frame) => frame.includes("Only Model"))
+    expect(setup.captureCharFrame()).not.toContain("First time here?")
+  })
+})

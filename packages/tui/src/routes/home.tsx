@@ -1,4 +1,6 @@
 import { Prompt, type PromptRef } from "../component/prompt"
+import { detect as detectLang } from "../util/i18n"
+import * as FirstRun from "../util/first-run"
 import { createEffect, createMemo, createSignal, onMount, Show, untrack } from "solid-js"
 import { Logo } from "../component/logo"
 import { useArgs } from "../context/args"
@@ -28,6 +30,7 @@ export function Home() {
   const [startup, setStartup] = createSignal<string>()
   const args = useArgs()
   const local = useLocal()
+  const theme = useTheme()
   const editor = useEditorContext()
   const data = useData()
   const location = useLocation()
@@ -104,6 +107,13 @@ export function Home() {
         <box width="100%" maxWidth={75} zIndex={1000} paddingTop={1} flexShrink={0} position="relative">
           <Prompt ref={bind} placeholders={placeholder} disabled={forms().length > 0} />
         </box>
+        <Show when={FirstRun.visible({ catalogReady: local.model.catalogReady, selected: !!local.model.current() })}>
+          <box width="100%" maxWidth={75} paddingTop={1} paddingLeft={1} paddingRight={1} flexShrink={0} flexDirection="column">
+            {FirstRun.lines(detectLang()).map((line, index) => (
+              <text fg={index === 0 ? theme.text.base : theme.text.muted}>{line}</text>
+            ))}
+          </box>
+        </Show>
         <box flexGrow={1} minHeight={0} />
       </box>
       <box width="100%" flexShrink={0}>
