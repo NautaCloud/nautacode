@@ -15,6 +15,8 @@ export const Updated = Event.ephemeral({
     received: Schema.Number,
     /** Requests whose body size was unknown, so their bytes are missing from `sent`. */
     unmeasured: Schema.Int,
+    /** Possible secrets hidden from requests before they left the machine (NC-027); zero unless redaction is on. */
+    redacted: Schema.Int,
   },
 })
 

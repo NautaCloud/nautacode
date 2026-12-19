@@ -45,6 +45,7 @@ export const layer = (meter: Transfer.Meter = Transfer.meter) =>
                   sent: value.sent,
                   received: value.received,
                   unmeasured: value.unmeasured,
+                  redacted: value.redacted,
                 })
           },
           { discard: true },

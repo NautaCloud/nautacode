@@ -23,17 +23,17 @@ describe("bytes", () => {
 
 describe("settings", () => {
   test("is off by default", () => {
-    expect(settings({})).toEqual({ show: false, thresholdBytes: undefined })
+    expect(settings({})).toEqual({ show: false, thresholdBytes: undefined, redacting: false })
   })
 
   test("low bandwidth shows the line; a threshold shows it too and is read in megabytes", () => {
-    expect(settings({ NAUTACODE_LOW_BANDWIDTH: "1" })).toEqual({ show: true, thresholdBytes: undefined })
-    expect(settings({ NAUTACODE_DATA_WARN_MB: "50" })).toEqual({ show: true, thresholdBytes: 50 * MB })
+    expect(settings({ NAUTACODE_LOW_BANDWIDTH: "1" })).toEqual({ show: true, thresholdBytes: undefined, redacting: false })
+    expect(settings({ NAUTACODE_DATA_WARN_MB: "50" })).toEqual({ show: true, thresholdBytes: 50 * MB, redacting: false })
     expect(settings({ NAUTACODE_DATA_WARN_MB: "0.5" }).thresholdBytes).toBe(0.5 * MB)
   })
 
   test("an invalid threshold is ignored, never a zero or negative one", () => {
-    for (const value of ["", "abc", "0", "-3", "NaN"]) expect(settings({ NAUTACODE_DATA_WARN_MB: value })).toEqual({ show: false, thresholdBytes: undefined })
+    for (const value of ["", "abc", "0", "-3", "NaN"]) expect(settings({ NAUTACODE_DATA_WARN_MB: value })).toEqual({ show: false, thresholdBytes: undefined, redacting: false })
   })
 })
 
@@ -63,5 +63,26 @@ describe("describe", () => {
 
   test("a total exactly at the threshold warns", () => {
     expect(notice({ sent: 0, received: MB }, "en", { NAUTACODE_DATA_WARN_MB: "1" })?.warning).toBeDefined()
+  })
+})
+
+describe("redaction line", () => {
+  test("shows whenever hiding is on, even with nothing hidden, in both languages", () => {
+    const env = { NAUTACODE_REDACT_SECRETS: "1" }
+    expect(notice({ sent: 1, received: 1, redacted: 0 }, "en", env)).toEqual({
+      redaction: "Secret hiding is on: 0 possible secrets hidden from the provider so far (best effort).",
+    })
+    expect(notice({ sent: 1, received: 1, redacted: 4 }, "es", env)?.redaction).toContain("4 posibles secretos ocultados")
+  })
+
+  test("is absent when hiding is off, and does not turn the data line on", () => {
+    expect(notice({ sent: 1, received: 1, redacted: 4 }, "en", {})).toBeUndefined()
+    expect(notice({ sent: 1, received: 1, redacted: 4 }, "en", { NAUTACODE_REDACT_SECRETS: "1" })?.line).toBeUndefined()
+  })
+
+  test("sits next to the data line when both are on", () => {
+    const both = notice({ sent: 1024, received: 1024, redacted: 2 }, "en", { NAUTACODE_REDACT_SECRETS: "1", NAUTACODE_LOW_BANDWIDTH: "1" })
+    expect(both?.line).toContain("↑ 1 KB")
+    expect(both?.redaction).toContain("2 possible secrets")
   })
 })

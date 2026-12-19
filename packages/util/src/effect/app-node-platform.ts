@@ -4,6 +4,7 @@ import * as NodeFileSystem from "@effect/platform-node/NodeFileSystem"
 import * as NodePath from "@effect/platform-node/NodePath"
 import { Effect, FileSystem, Layer, Path } from "effect"
 import { FetchHttpClient, HttpClient } from "effect/http"
+import { Secrets } from "../secrets.js"
 import { Transfer } from "../transfer.js"
 import { makeGlobalNode } from "./app-node.js"
 
@@ -21,7 +22,15 @@ export const fetchLayer = (fetch?: Fetch) =>
     Effect.gen(function* () {
       // Bun's `typeof fetch` adds `preconnect`, which nothing here calls.
       // Every provider, MCP and identity request goes through here, so this is where payload bytes are counted.
-      return Transfer.measure(fetch ?? (yield* FetchHttpClient.Fetch)) as typeof globalThis.fetch
+      const base = fetch ?? (yield* FetchHttpClient.Fetch)
+      // Opt-in (NC-027): hide recognizable credentials from model requests. Counted after redaction, so `sent` is what left.
+      const guarded = Secrets.enabled()
+        ? Secrets.wrap(base as never, {
+            onRedacted: (info) =>
+              Transfer.meter.add({ host: info.host, ...(info.session ? { session: info.session } : {}) }, { redacted: Secrets.count(info.found) }),
+          })
+        : (base as never)
+      return Transfer.measure(guarded) as typeof globalThis.fetch
     }),
   )
 export const httpFetch = makeGlobalNode({ service: FetchHttpClient.Fetch, layer: fetchLayer(), deps: [] })
