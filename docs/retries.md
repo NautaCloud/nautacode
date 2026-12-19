@@ -25,6 +25,22 @@ A retry resends the request. If the provider may already have processed it (the 
 
 Un reintento vuelve a enviar la solicitud. Si el proveedor pudo haberla procesado (la conexion se cayo despues de enviarla), **reintentar puede cobrarse de nuevo**. NautaCode lo avisa en el mensaje del error; no puede saber si realmente se cobro, eso depende del proveedor.
 
+## What a real failure turns into / Que pasa con un fallo real
+
+Checked end to end against a local fake provider (`packages/core/test/model-retry-http.test.ts`), not with hand-built errors:
+
+| What the provider or the link does | Classified as | Retried | Note |
+|---|---|---|---|
+| `429` with `Retry-After: 7` | rate limit | yes, **not before 7 s** | |
+| `401` | authentication | no | one request only |
+| `503` / `500` | provider error | yes, short wait | |
+| `200` with a malformed stream | invalid output | no | |
+| Connection lost **while the answer streams** (including mid tool call) | network, `operation: read` | yes | says a retry **can be charged again**; the half-received tool call is never run |
+| Connection reset **before any response** | network, `operation: request` | yes | makes no claim about charges |
+| 11 server errors in a row | | the 11th is not retried | the general allowance is 10 retries |
+
+HTTP does not report `delivery`, so "the connection was lost while reading" is what marks a request the provider had accepted; earlier builds of the warning missed exactly this case.
+
 ## One-shot calls (titles, summaries, images)
 
 These retry only when the provider clearly did not run the request (rate limit, overload, host unreachable), at most 3 times.

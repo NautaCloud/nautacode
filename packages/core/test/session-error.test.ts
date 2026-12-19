@@ -497,6 +497,14 @@ describe("toSessionError", () => {
       expect(network("accepted", "read").message).toContain("retrying can be charged again")
     })
 
+    test("warns for an HTTP connection lost while the response was being read, which reports no delivery", () => {
+      expect(network(undefined, "read").message).toContain("retrying can be charged again")
+    })
+
+    test("does not warn for an HTTP reset before any response, which says nothing about billing", () => {
+      expect(network(undefined, "request").message).not.toContain("charged")
+    })
+
     test("does not warn when the request never reached the provider or will not be retried", () => {
       expect(network("not-sent", "request").message).not.toContain("charged")
       expect(network(undefined, "request").message).not.toContain("charged")

@@ -200,11 +200,18 @@ function unreachable(reason: AIError["reason"]): SessionError.Error {
   }
 }
 
-/** A retry would resend a request the provider may already have accepted: delivery is ambiguous or already accepted. */
+/**
+ * A retry would resend a request the provider may already have accepted: delivery is `ambiguous` or `accepted`, or, for
+ * HTTP, which does not report delivery, the connection was lost while the response was being read (`operation: "read"`),
+ * which means the provider had accepted the request and had started answering. A reset before any response bytes
+ * (`operation: "request"`) says nothing about billing, so it gets no note.
+ */
 export const mayChargeAgain = (reason: AIError["reason"]) =>
   reason._tag === "Network" &&
   reason.isRetryable &&
-  (reason.delivery === "ambiguous" || reason.delivery === "accepted")
+  (reason.delivery === "ambiguous" ||
+    reason.delivery === "accepted" ||
+    (reason.delivery === undefined && reason.operation === "read"))
 
 function providerError(type: string, reason: AIError["reason"]): SessionError.Error {
   const status = reason.http?.status
