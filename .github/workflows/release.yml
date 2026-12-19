@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       publish:
-        description: "Publish to npm after the smoke tests pass (needs approval of the npm environment)"
+        description: "Publish to npm after the smoke tests pass (only from the dev branch, and needs approval of the npm environment)"
         required: true
         type: boolean
         default: false
@@ -79,7 +79,8 @@ jobs:
       - run: bun run script/verify-package.ts
 
   publish:
-    if: ${{ inputs.publish }}
+    # Only from the default branch: a dispatch from any other ref can build and smoke-test, never publish.
+    if: ${{ inputs.publish && github.ref == 'refs/heads/dev' }}
     needs: [build, smoke]
     runs-on: ubuntu-latest
     # Requires a required reviewer on the `npm` environment, so a person approves every publish.

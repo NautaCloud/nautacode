@@ -15,8 +15,9 @@ Workspace packages (`@opencode/*`) are compiled into the binary and are **not** 
 
 1. **npm account and names.** Create the npm user or organization that owns the unscoped package `nautacode` and the scope `@nautacode`. Confirm both are yours; do not publish under a name you do not control.
 2. **Token.** Create an automation token for that account and store it as the repository secret `NPM_TOKEN`. Never commit it, paste it in an issue or print it in logs.
-3. **Approval gate.** In GitHub, create the environment `npm` and add yourself as a required reviewer. The `publish` job will not run without your approval.
+3. **Approval gate.** In GitHub, create the environment `npm`, add yourself as a required reviewer, and restrict its deployment branches to `dev`. The `publish` job also checks in the workflow that it runs from `dev`, so a dispatch from another branch can build and test but never publish.
 4. **Provenance.** `--provenance` needs the job's `id-token: write` permission (already set) and a public repository.
+5. **Prefer trusted publishing later.** Once the packages exist on npm, configure npm trusted publishing (OIDC) for this repository and workflow, then remove `NPM_TOKEN`. A long-lived token is the weaker option and is used here only because trusted publishing needs the package to exist first.
 
 ## Dry run (safe, publishes nothing)
 
