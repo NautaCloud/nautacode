@@ -21,6 +21,7 @@ const en = {
   "hint.auth": "The provider rejected the credential. Reconnect with /connect.",
   "hint.quota": "The provider reports no quota or credit left.",
   "hint.charge": "Retrying may be charged again by the provider.",
+  "hint.budget": "The task budget is used up. Send a new message to start another task.",
   "transfer.line": "Data this session: ↑ {sent} sent, ↓ {received} received",
   "transfer.warn": "⚠ This session has moved {used} of data (your limit is {limit}). This is NautaCode's own count, not your carrier's.",
 } as const
@@ -40,6 +41,7 @@ const es: Record<Key, string> = {
   "hint.auth": "El proveedor rechazó la credencial. Vuelve a conectar con /connect.",
   "hint.quota": "El proveedor indica que no queda cuota o crédito.",
   "hint.charge": "Reintentar puede volver a cobrarse en el proveedor.",
+  "hint.budget": "Se agotó el presupuesto de la tarea. Envía un mensaje nuevo para empezar otra tarea.",
   "transfer.line": "Datos de esta sesión: ↑ {sent} enviados, ↓ {received} recibidos",
   "transfer.warn":
     "⚠ Esta sesión ha movido {used} de datos (tu límite es {limit}). Es la cuenta de NautaCode, no la de tu operadora.",
@@ -62,6 +64,7 @@ const hintKeys: Record<string, Key> = {
   "provider.rate-limit": "hint.rateLimit",
   "provider.auth": "hint.auth",
   "provider.quota": "hint.quota",
+  "budget.exhausted": "hint.budget",
 }
 
 /**

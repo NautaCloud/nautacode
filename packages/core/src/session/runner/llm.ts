@@ -7,6 +7,7 @@ import { Database } from "../../database/database.js"
 import { Bus } from "../../bus.js"
 import { Permission } from "../../permission.js"
 import { InterruptedRepeat } from "./interrupted-repeat.js"
+import { TaskBudget } from "./task-budget.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
 import { ConnectionState } from "../../connection-state.js"
 import { TransferReporter } from "../../transfer-reporter.js"
@@ -392,6 +393,7 @@ const layer = Layer.effect(
             ...(endsTurnTool === undefined ? {} : { endsTurnTool }),
             ...(stepLimitReached ? { lastStep: true } : {}),
             retryAttempt,
+            budget: () => TaskBudget.check(TaskBudget.fromEnv(), loaded.messages),
             retry: (cause, error, proposed) =>
               // Every failed call tells us whether the host was reachable; only connectivity failures degrade the state.
               Effect.sync(() => {

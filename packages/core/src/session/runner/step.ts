@@ -56,6 +56,8 @@ interface Input {
     error: SessionError.Error,
     retry: boolean,
   ) => Effect.Effect<{ readonly retry: false } | SessionRunnerRetry.Decision>
+  /** The task budget (NC-004): an error here ends the turn before any model request is made. */
+  readonly budget?: () => SessionError.Error | undefined
   readonly recoverContinuation: boolean
   /** A tool whose successful call ends this turn without another model step. */
   readonly endsTurnTool?: string
@@ -106,6 +108,14 @@ export const make = Effect.gen(function* () {
       pendingSnapshot: Fiber.join(pendingStartSnapshot),
       started,
     })
+    // A task that has spent its budget asks for nothing more: no request leaves the machine.
+    const exhausted = input.budget?.()
+    if (exhausted !== undefined) {
+      yield* publisher.startAssistant()
+      yield* publisher.failAssistant(exhausted)
+      yield* publisher.publishStepFailure()
+      return Outcome.Completed({ needsContinuation: false })
+    }
     let endsTurn = false
     const toolRuns: Array<{
       readonly call: ToolCall
