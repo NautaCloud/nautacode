@@ -58,6 +58,20 @@ After changing the public Protocol or Server `HttpApi`, run `bun run generate` f
 
 Follow the repository [style guide](CLAUDE.md).
 
+## Large files
+
+Git history is downloaded by every contributor, so large and binary files are blocked in pull requests (NC-041). A CI check fails when a PR adds a file over 1 MB or with a binary or media extension (`.exe`, `.mp4`, `.zip`, `.wasm`, fonts, and similar). To check your branch locally:
+
+```bash
+bun run script/check-large-files.ts origin/dev --include-untracked
+```
+
+If a file is intentional, add its path or glob to `.github/large-files-allowlist.txt` and explain why in the PR.
+
+## Archivos grandes
+
+Todos los contribuidores descargan el historial de Git, por eso los PR no pueden agregar archivos grandes o binarios (NC-041). Una verificacion de CI falla si un PR agrega un archivo de mas de 1 MB o con extension binaria o multimedia. Para revisar tu rama localmente usa el comando de arriba. Si el archivo es intencional, agrega su ruta a `.github/large-files-allowlist.txt` y explica por que en el PR.
+
 ## Pull Requests
 
 ### Link Issues When Required
