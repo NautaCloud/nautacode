@@ -22,7 +22,7 @@ Lo que NautaCode puede enviar por la red, por origen. Es el resultado de leer el
 
 ## Known remaining references to OpenCode's hosts / Referencias pendientes
 
-These are not background traffic, but they identify OpenCode's infrastructure and should be replaced or removed. They are tracked in a follow-up issue.
+These are not background traffic, but they identify OpenCode's infrastructure and should be replaced or removed. They are tracked in #51 (NC-042).
 
 - **MCP OAuth** uses `https://opencode.ai/oauth/opencode/client.json` as its client metadata document, so a remote MCP server doing OAuth discovery would fetch OpenCode's file. This happens only when you sign in to an MCP server with OAuth.
 - **OpenRouter requests** carry `HTTP-Referer: https://opencode.ai/` and `X-Title: opencode`.
