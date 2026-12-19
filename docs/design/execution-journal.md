@@ -58,9 +58,10 @@ An agent session commits a few events per tool call, so even a slow spinning dis
 
    Limits: it matches identical calls only (a changed flag is a new call); it lives in memory, so a second crash before the model repeats the call loses it (the model still received the "effects unknown" message); the read-only list is by tool name and unknown tools are treated as unsafe; and it asks even if the user has an allow-all rule, because the point is that completion is unknown, not that the command is forbidden.
 
+4. **Atomic file writes.** The local `write` used `fs.writeFile`, which truncates the file and then writes, so an interruption halfway left the user's file empty or cut short. It now writes a private temporary file in the same directory, flushes it, renames it over the original and flushes the directory (`core/src/environment/local.ts`, `writeAtomically`). Permission bits are kept, a symlink is written through, a failed write removes its temporary file and keeps the original. Tests: `core/test/environment-atomic-write.test.ts` (9, including a process killed in the middle of a 200 MB replacement). Limits: it does not keep hard links or the owner of the replaced file; a reader-during-write test guards the property but could not reproduce the old bug here (the window is narrow), so the proof is the design and the failure test, not a reproduction; no real power cut was tested; remote and workspace environments write through their own drivers.
+
 ## 5. Not done (what NC-010 and NC-011 still need)
 
-- **Atomic file writes.** `core/src/file-write.ts` does not use a temporary file and rename. Whether a half-written file can result from a power cut is not tested.
 - **Verified checkpoints.** The workspace snapshot and revert features exist (`Snapshot`), but they were not checked against a crash in the middle of a write.
 - **Detecting manual changes between the crash and the resume** and non-Git projects (NC-010 acceptance).
 - **Offline batches** (NC-011): executing already-approved local calls while the provider is unreachable. It depends on all of the above and on a design for which calls are "complete and approved" when the connection drops.
