@@ -20,6 +20,19 @@ Lo que NautaCode puede enviar por la red, por origen. Es el resultado de leer el
 | **Telemetry / analytics** | None found in the scanned code. The OpenTelemetry exporter is only used when you set `OTEL_EXPORTER_OTLP_ENDPOINT` yourself. |
 | **OpenCode free models** | Hidden unless you opt back in (`OPENCODE_DISABLE_FREE_MODELS` defaults to `true`). |
 
+## What every model request carries / Lo que lleva cada solicitud al modelo
+
+Besides your prompt, each request to a provider sends these headers (from `packages/core/src/session/model-request.ts`):
+
+| Header | Value | Why |
+|---|---|---|
+| `User-Agent` | `nautacode/<channel>/<version>/<client>` | Identifies the program and its version |
+| `x-nautacode-session-id`, `x-nautacode-session`, `X-Session-Id`, `x-session-affinity` | A random session id (the parent's id for a subagent) | Lets providers that support it route a conversation to the same cache |
+| `x-nautacode-parent-session-id`, `x-parent-session-id` | The parent session id, only for subagents | Same |
+| `x-nautacode-client` | The client name (`cli`) | Identifies the front end |
+
+The **project id** that earlier builds also sent (`x-opencode-project`) was removed: it identifies your repository and no provider needs it. Before NC-042 follow-up the user agent and headers also said `opencode`; they no longer do. Other `x-opencode-*` headers remain only for services that are OpenCode's own (its console organization, its provider's feature lists) and for in-process markers of the Claude Agent provider.
+
 ## References to OpenCode's hosts / Referencias a hosts de OpenCode
 
 Fixed in NC-042 (#51): requests no longer name OpenCode.
