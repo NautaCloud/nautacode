@@ -1,8 +1,8 @@
 # Releasing NautaCode to npm / Publicar NautaCode en npm
 
-Status: the pipeline is built and was verified locally on macOS arm64 (build, pack, install from the tarballs, run). The multi-platform run in CI and the first real publish have **not** happened yet. Nothing is published.
+Status (2026-12-19): the pipeline is built and a full dry run passed in CI ([run 50450656326](https://github.com/NautaCloud/nautacode/actions/runs/50450656326), version `0.1.0-rc.0`, `publish` off). It cross-compiled all 12 targets on Linux, wrote 25 checksums, then on **Ubuntu (linux-x64), macOS (darwin-arm64) and Windows (windows-x64)** runners verified the checksums, installed the tarballs with npm and ran `nautacode --version`, `--help` and `doctor`. The first real publish has **not** happened. Nothing is published.
 
-Estado: el pipeline esta construido y se verifico en local en macOS arm64 (build, empaquetado, instalacion desde los tarballs y ejecucion). La corrida multiplataforma en CI y la primera publicacion real **no** han ocurrido. No se ha publicado nada.
+Estado (2026-12-19): el pipeline esta construido y una corrida completa de prueba paso en CI (version `0.1.0-rc.0`, `publish` apagado): compilo los 12 targets, escribio 25 checksums y en runners de Ubuntu, macOS y Windows verifico los checksums, instalo los tarballs con npm y ejecuto `nautacode --version`, `--help` y `doctor`. La primera publicacion real **no** ha ocurrido. No se ha publicado nada.
 
 ## What is published
 
@@ -38,9 +38,25 @@ bun run script/verify-package.ts
 
 Run the same workflow with `publish` on and approve the `npm` environment. Platform packages are published first and `nautacode` last, so an install never sees a main package whose binary package is missing. A version with a `-` (for example `0.1.0-rc.1`) is published under the `next` tag; a plain version under `latest`.
 
+## After publishing: update the README
+
+`docs/maintainer/README.release-draft.md` (and the Spanish draft) holds `<<PLACEHOLDERS>>`. Replace each only with a value you have just checked; never copy the draft over `README.md` with placeholders left. What is already verified, and what to fill in:
+
+| Placeholder | Fill with | Already verified? |
+|---|---|---|
+| `<<VERSION>>`, `<<RELEASE_DATE>>`, `<<RELEASE_NOTES_URL>>` | The published version, its date, and the GitHub release page you created | At publish time |
+| Supported platforms | Only the targets whose install-and-run check passed in the `smoke` job (today: Linux x64, macOS arm64 and Windows x64 runners) | Per run |
+| `<<VERIFIED_INSTALL_COMMAND>>` | `npm install -g nautacode`, after running it yourself on a clean machine | The tarball install is verified; the registry install is not until published |
+| Offline install | `npm install -g ./nautacode-<version>.tgz ./nautacode-cli-<os>-<arch>-<version>.tgz` from the files in the release, plus the `shasum -a 256` check against `SHA256SUMS` | The tarball install path is verified by `script/verify-package.ts` |
+| `<<VERIFIED_UNINSTALL_COMMAND>>` | `npm uninstall -g nautacode`, after running it yourself | No |
+| Updates | "NautaCode does not check for updates. Install the new version with npm when you choose to." | Yes: the updater is inert, see `docs/outbound-traffic.md` |
+| NautaCloud AI paragraph | Leave out until NC-001 and NC-002 ship and availability is verified | No |
+
+Do not list features marked `[PLANNED]` in the draft.
+
 ## What is not covered
 
 - **Code signing.** macOS Gatekeeper and Windows SmartScreen may warn on first run. Only SHA-256 checksums are provided (`dist/SHA256SUMS`, and the archives); document the warning in the release notes.
-- **Linux arm64, macOS Intel, musl and baseline targets** are built but not installed and run in CI (no runner configured). Treat them as untested.
+- **Linux arm64, Windows arm64, macOS Intel, musl and baseline targets** are built (and listed in `SHA256SUMS`) but not installed and run in CI (no runner configured). Treat them as untested. The dry-run artifact was about 1.5 GB for all targets.
 - **Updates.** The updater is inert until there is a verified channel (see `docs/outbound-traffic.md`). Users update by installing the new version from npm.
 - The first real `npm publish` is irreversible for that version number: npm does not allow reusing a version.
