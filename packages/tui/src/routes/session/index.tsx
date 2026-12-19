@@ -44,6 +44,7 @@ import { useLocal } from "../../context/local"
 import { Locale } from "../../util/locale"
 import { detect as detectLang, errorHints, t as translate } from "../../util/i18n"
 import { pick as pickConnectionNotice, type ConnectionState } from "../../util/connection-notice"
+import { describe as describeTransfer, type Totals as TransferTotals } from "../../util/transfer-notice"
 import { FilePath } from "../../ui/file-path"
 import {
   canonicalToolName,
@@ -713,6 +714,15 @@ export function Session(props: {
     ),
   )
   const connectionNotice = createMemo(() => pickConnectionNotice(connections(), detectLang()))
+  // Bytes this session has moved, from `transfer.updated` (at most one a second). Shown only when asked for.
+  const [transfer, setTransfer] = createSignal<TransferTotals>()
+  onCleanup(
+    data.on("transfer.updated", (event) => {
+      if (event.data.sessionID !== route.sessionID) return
+      setTransfer({ sent: event.data.sent, received: event.data.received, unmeasured: event.data.unmeasured })
+    }),
+  )
+  const transferNotice = createMemo(() => describeTransfer(transfer(), detectLang()))
   useUsageAlerts(() => route.sessionID)
   let sessionDisposed = false
   onCleanup(() => {
@@ -1799,6 +1809,16 @@ export function Session(props: {
                   />
                 </Match>
                 <Match when={!disabled()}>
+                  <Show when={transferNotice()}>
+                    {(notice) => (
+                      <box paddingLeft={3} flexDirection="column">
+                        <text fg={theme.text.muted}>{notice().line}</text>
+                        <Show when={notice().warning}>
+                          {(warning) => <text fg={theme.text.feedback.warning.base}>{warning()}</text>}
+                        </Show>
+                      </box>
+                    )}
+                  </Show>
                   <Show when={connectionNotice()}>
                     {(notice) => (
                       <box paddingLeft={3}>

@@ -2338,3 +2338,42 @@ test("the connection notice shows for a degraded, disconnected or recovering pro
     expect(session.id).toBe("ses_connectivity")
   })
 })
+
+test("the data line and threshold warning follow transfer.updated for this session only", async () => {
+  const before = { low: process.env.NAUTACODE_LOW_BANDWIDTH, warn: process.env.NAUTACODE_DATA_WARN_MB }
+  process.env.NAUTACODE_DATA_WARN_MB = "1"
+  try {
+    await withLanguage("en", async () => {
+      const { state, setup } = await connectivityFixture(130)
+      await using _state = state
+      await using _setup = setup
+      await setup.ready
+      const emit = (id: string, sessionID: string, sent: number, received: number) =>
+        setup.events.emit({
+          id,
+          created: 1,
+          type: "transfer.updated",
+          data: { sessionID, requests: 2, sent, received, unmeasured: 0 },
+        })
+      expect(setup.captureCharFrame()).not.toContain("Data this session")
+      // Another session's traffic is not shown here.
+      emit("evt_transfer_other", "ses_other", 5 * 1024 * 1024, 5 * 1024 * 1024)
+      await Bun.sleep(50)
+      expect(setup.captureCharFrame()).not.toContain("Data this session")
+      emit("evt_transfer_1", "ses_connectivity", 12 * 1024, 340 * 1024)
+      await setup.waitForFrame((frame) => frame.includes("Data this session: ↑ 12 KB sent, ↓ 340 KB received"))
+      expect(setup.captureCharFrame()).not.toContain("not your carrier's")
+      emit("evt_transfer_2", "ses_connectivity", 400 * 1024, 700 * 1024)
+      await setup.waitForFrame((frame) => frame.includes("This session has moved 1.1 MB of data"))
+      expect(setup.captureCharFrame()).toContain("your limit is 1.0 MB")
+    })
+  } finally {
+    for (const [name, value] of [
+      ["NAUTACODE_LOW_BANDWIDTH", before.low],
+      ["NAUTACODE_DATA_WARN_MB", before.warn],
+    ] as const) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  }
+})

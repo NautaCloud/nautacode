@@ -17,7 +17,28 @@ NautaCode cuenta la carga que envia y recibe de hosts remotos, para que veas cua
 
 Totals are kept in memory per process, per host and, for model requests, per session (the `x-nautacode-session-id` header every model request carries). They reset when the process ends. Measuring never changes a request or its response, and an error inside the counter is swallowed.
 
-## What exists today / Lo que existe hoy
+## Seeing it / Verlo
 
-- The counter and its tests: 13 tests in `packages/util/src/transfer.test.ts` (sizes, per host and session, status and headers and `url` untouched, a cut stream counts what arrived, cancelling propagates, an aborted request rejects as before, a throwing listener cannot break a request) and one end-to-end test with a real model request in `packages/core/test/transfer-model-request.test.ts`.
-- No screen shows it yet and no alert exists (NC-012, NC-024 remain open for that).
+Off by default, so the screen stays quiet. Turn it on with either variable:
+
+```bash
+NAUTACODE_LOW_BANDWIDTH=1 nautacode            # shows the data line above the prompt
+NAUTACODE_DATA_WARN_MB=50 nautacode            # shows it, and warns once this session passes 50 MB
+```
+
+The line reads `Data this session: ↑ 12 KB sent, ↓ 340 KB received` (Spanish: `Datos de esta sesión: ↑ 12 KB enviados, ↓ 340 KB recibidos`). Past the threshold a warning line adds `This session has moved 1.1 MB of data (your limit is 1.0 MB). This is NautaCode's own count, not your carrier's.` The numbers arrive in the server event `transfer.updated`, at most once a second per session and only while traffic flows: nothing is polled and the counter adds no network traffic.
+
+## What the low-bandwidth profile does and does not do / Que hace el perfil
+
+`NAUTACODE_LOW_BANDWIDTH` today **only shows the data line**. The other things the issue mentions were checked and need no switch: NautaCode makes no background polling or automatic downloads in its default configuration (the model catalog refresh is opt-in, the updater is inert, no language server is downloaded; see `docs/outbound-traffic.md`), and tool output is already bounded (`docs/context-and-cost.md`). Not done: lowering output limits for this profile, compressing requests (not controlled by NautaCode), and **pausing** at the threshold: it warns but does not stop the agent.
+
+## Tests / Pruebas
+
+- `packages/util/src/transfer.test.ts` (13): sizes, per host and session, status/headers/`url` untouched, a cut stream counts what arrived, cancelling propagates, an aborted request rejects as before, a throwing listener cannot break a request.
+- `packages/core/test/transfer-model-request.test.ts`: a real model request is counted for its host and session and `received` equals the stream's byte length.
+- `packages/core/test/transfer-reporter.test.ts` (4): batching by session, sessions kept apart, nothing published when nothing changed.
+- `packages/tui/test/util/transfer-notice.test.ts` (9) and a render test in `app-lifecycle.test.tsx`: the line and the warning appear for this session only, in English and Spanish.
+
+## Limits / Limites
+
+Totals live in memory per process and reset on exit. Traffic of shell commands, `git` and `npm` is not included. Windows and Linux were not exercised.

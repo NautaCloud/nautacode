@@ -9,6 +9,7 @@ import { Permission } from "../../permission.js"
 import { InterruptedRepeat } from "./interrupted-repeat.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
 import { ConnectionState } from "../../connection-state.js"
+import { TransferReporter } from "../../transfer-reporter.js"
 import { ServerHandoff } from "../../codemode/handoff-signal.js"
 import { Environment } from "../../environment/index.js"
 import { Flag } from "../../flag.js"
@@ -62,6 +63,8 @@ const layer = Layer.effect(
     const bus = yield* Bus.Service
     const permission = yield* Permission.Service
     const connection = yield* ConnectionState.Service
+    // Starts the reporter, which publishes how many bytes each session moves.
+    yield* TransferReporter.Service
     const flags = yield* Flag.Service
     const lifecycle = yield* LocationLifecycle.Service
     const store = yield* SessionStore.Service
@@ -592,6 +595,7 @@ export const node = makeLocationNode({
     Bus.node,
     Permission.node,
     ConnectionState.node,
+    TransferReporter.node,
     Environment.node,
     Flag.node,
     LocationLifecycle.node,
