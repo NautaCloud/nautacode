@@ -91,6 +91,43 @@ describe("SessionRunnerRetry.policy", () => {
     }),
   )
 
+  it.effect("reads how long to wait for an unreachable host, clamped to between a minute and a day", () =>
+    Effect.sync(() => {
+      const hours = (value: Duration.Duration) => Duration.toMillis(value) / 3_600_000
+      expect(hours(ModelRetry.unreachableWindow({}))).toBe(1)
+      expect(Duration.toMillis(ModelRetry.unreachableWindow({ NAUTACODE_OFFLINE_WAIT_MINUTES: "5" }))).toBe(5 * 60_000)
+      expect(Duration.toMillis(ModelRetry.unreachableWindow({ NAUTACODE_OFFLINE_WAIT_MINUTES: "1.9" }))).toBe(60_000)
+      expect(hours(ModelRetry.unreachableWindow({ NAUTACODE_OFFLINE_WAIT_MINUTES: "180" }))).toBe(3)
+      expect(hours(ModelRetry.unreachableWindow({ NAUTACODE_OFFLINE_WAIT_MINUTES: "999999" }))).toBe(24)
+      // An invalid value keeps the default instead of shortening or lengthening the wait by accident.
+      for (const bad of ["", " ", "abc", "0", "0.5", "-5", "NaN"])
+        expect(hours(ModelRetry.unreachableWindow({ NAUTACODE_OFFLINE_WAIT_MINUTES: bad }))).toBe(1)
+    }),
+  )
+
+  it.effect("waits for an unreachable host for as long as NAUTACODE_OFFLINE_WAIT_MINUTES says", () =>
+    Effect.gen(function* () {
+      const before = process.env.NAUTACODE_OFFLINE_WAIT_MINUTES
+      process.env.NAUTACODE_OFFLINE_WAIT_MINUTES = "5"
+      yield* Effect.addFinalizer(() =>
+        Effect.sync(() => {
+          if (before === undefined) delete process.env.NAUTACODE_OFFLINE_WAIT_MINUTES
+          else process.env.NAUTACODE_OFFLINE_WAIT_MINUTES = before
+        }),
+      )
+      const policy = yield* SessionRunnerRetry.policy(SessionSchema.ID.make("ses_retry"))
+      const started = yield* Clock.currentTimeMillis
+      while (true) {
+        const decision = yield* policy(input(dnsFailure))
+        if (!decision.retry) break
+        yield* TestClock.adjust(Duration.millis(decision.delay))
+      }
+      const waited = (yield* Clock.currentTimeMillis) - started
+      expect(waited).toBeGreaterThanOrEqual(5 * 60_000)
+      expect(waited).toBeLessThanOrEqual(5 * 60_000 + 30_000)
+    }),
+  )
+
   it.effect("keeps a refused connection on the general allowance", () =>
     Effect.gen(function* () {
       expect(ModelRetry.isUnreachable(refused)).toBe(false)

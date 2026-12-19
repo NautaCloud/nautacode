@@ -42,6 +42,21 @@ const schedule = Schedule.max([
 // something answered, so it is the server's state.
 const UNREACHABLE_CODES = new Set(["ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH", "ENETDOWN"])
 export const UNREACHABLE_WINDOW = Duration.hours(1)
+
+/** The longest a user may ask a retry to keep waiting for a host that cannot be reached: a day. */
+export const UNREACHABLE_WINDOW_MAX = Duration.hours(24)
+
+/**
+ * How long a call keeps retrying while this machine has no route to the provider (a router restart, a dropped link, a
+ * power cut at the exchange). One hour by default; `NAUTACODE_OFFLINE_WAIT_MINUTES` sets it between 1 minute and a day.
+ * An invalid value keeps the default rather than shortening or lengthening the wait by accident.
+ */
+export const unreachableWindow = (env: Readonly<Record<string, string | undefined>> = process.env) => {
+  const raw = env.NAUTACODE_OFFLINE_WAIT_MINUTES?.trim()
+  const minutes = raw === undefined || raw === "" ? Number.NaN : Number(raw)
+  if (!Number.isFinite(minutes) || minutes < 1) return UNREACHABLE_WINDOW
+  return Duration.min(Duration.minutes(Math.floor(minutes)), UNREACHABLE_WINDOW_MAX)
+}
 const UNREACHABLE_GAP_MAX = 30_000
 
 /** Whether the failure says this machine has no network path to the provider's host. */
@@ -56,17 +71,18 @@ const CERTIFICATE_FAILURE =
 export const isCertificateFailure = (reason: AIError["reason"]) =>
   reason._tag === "Network" && CERTIFICATE_FAILURE.test(`${reason.code ?? ""} ${reason.message}`)
 
-const unreachableSchedule = Schedule.max([
-  Schedule.min([Schedule.exponential("2 seconds"), Schedule.spaced(Duration.millis(UNREACHABLE_GAP_MAX))]),
-  Schedule.during(UNREACHABLE_WINDOW),
-]).pipe(
-  Schedule.jittered,
-  Schedule.setInputType<Input>(),
-  // Jitter scales the capped gap by up to 1.2, so cap it again after.
-  Schedule.modifyDelay(({ duration }) =>
-    Effect.succeed(Duration.millis(Math.min(Math.ceil(Duration.toMillis(duration)), UNREACHABLE_GAP_MAX))),
-  ),
-)
+const unreachableSchedule = (window: Duration.Duration) =>
+  Schedule.max([
+    Schedule.min([Schedule.exponential("2 seconds"), Schedule.spaced(Duration.millis(UNREACHABLE_GAP_MAX))]),
+    Schedule.during(window),
+  ]).pipe(
+    Schedule.jittered,
+    Schedule.setInputType<Input>(),
+    // Jitter scales the capped gap by up to 1.2, so cap it again after.
+    Schedule.modifyDelay(({ duration }) =>
+      Effect.succeed(Duration.millis(Math.min(Math.ceil(Duration.toMillis(duration)), UNREACHABLE_GAP_MAX))),
+    ),
+  )
 
 // A timed-out attempt already waited minutes before failing, so the general allowance would let a
 // dead provider hold a call for most of an hour. Cap those attempts well below it.
@@ -74,7 +90,7 @@ const MAX_TIMEOUT_RETRIES = 3
 
 export const policy = Effect.gen(function* () {
   const step = yield* Schedule.toStep(schedule)
-  const unreachable = yield* Schedule.toStep(unreachableSchedule)
+  const unreachable = yield* Schedule.toStep(unreachableSchedule(unreachableWindow()))
   let attempt = 1
   let timeouts = 0
   return (input: Input) =>

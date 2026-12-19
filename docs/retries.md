@@ -10,7 +10,7 @@ Como NautaCode reintenta una solicitud fallida al modelo, leido del codigo. Los 
 |---|---|
 | Transient failure (timeout, dropped connection, provider overload) | Up to 10 retries, exponential backoff from 2 s capped at 10 s per wait, with jitter (about 84 s in total when every attempt fails) |
 | Provider sends `Retry-After` | The wait is at least that long, capped at 15 minutes |
-| Host cannot be resolved or there is no route (DNS, no network) | Its own budget: retries for up to **1 hour**, waits capped at 30 s. It does not use up the general allowance |
+| Host cannot be resolved or there is no route (DNS, no network) | Its own budget: retries for up to **1 hour by default** (`NAUTACODE_OFFLINE_WAIT_MINUTES`, 1 to 1440), waits capped at 30 s. It does not use up the general allowance |
 | Timeouts | At most 3 retries, because each attempt already waited a long time |
 | Certificate errors | **Never retried** (another attempt cannot fix it) |
 | Authentication, quota, bad request, content filter | Not retried |
