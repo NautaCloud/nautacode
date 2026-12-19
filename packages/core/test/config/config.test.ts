@@ -241,7 +241,7 @@ describe("Config", () => {
           await fs.mkdir(project, { recursive: true })
           await fs.writeFile(path.join(project, "opencode.json"), JSON.stringify({ shell: "project" }))
           await fs.symlink(path.join(locked, "agents"), path.join(home, ".agents"))
-          await fs.symlink(path.join(locked, "agents"), path.join(project, ".opencode"))
+          await fs.symlink(path.join(locked, "agents"), path.join(project, ".nautacode"))
           await fs.chmod(locked, 0o000)
         }).pipe(
           Effect.andThen(Effect.addFinalizer(() => Effect.promise(() => fs.chmod(locked, 0o755)))),
@@ -260,19 +260,19 @@ describe("Config", () => {
     ),
   )
 
-  it.live("loads the project .opencode inside the global config directory when it is the location", () =>
+  it.live("loads the project .nautacode inside the global config directory when it is the location", () =>
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) => {
         const global = AbsolutePath.make(path.join(tmp.path, "global"))
-        const project = AbsolutePath.make(path.join(global, ".opencode"))
+        const project = AbsolutePath.make(path.join(global, ".nautacode"))
         return Effect.promise(async () => {
           await fs.mkdir(project, { recursive: true })
-          await fs.mkdir(path.join(tmp.path, ".opencode"), { recursive: true })
+          await fs.mkdir(path.join(tmp.path, ".nautacode"), { recursive: true })
           await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ shell: "global" }))
           await fs.writeFile(path.join(project, "opencode.json"), JSON.stringify({ shell: "project" }))
           // The global dir is also the server's base configuration, so its ancestors stay out.
           await fs.writeFile(path.join(tmp.path, "opencode.json"), JSON.stringify({ shell: "ancestor" }))
-          await fs.writeFile(path.join(tmp.path, ".opencode", "opencode.json"), JSON.stringify({ shell: "ancestor" }))
+          await fs.writeFile(path.join(tmp.path, ".nautacode", "opencode.json"), JSON.stringify({ shell: "ancestor" }))
         }).pipe(
           Effect.andThen(
             Effect.gen(function* () {
@@ -296,13 +296,13 @@ describe("Config", () => {
   it.live("discovers the global config directory once when the project walk reaches it", () =>
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) => {
-        // The global config dir is the project's own .opencode (as isolated
-        // hosts pin OPENCODE_CONFIG_DIR), and the location is the project under
+        // The global config dir is the project's own .nautacode (as isolated
+        // hosts pin NAUTACODE_CONFIG_DIR), and the location is the project under
         // a symlinked spelling, so the walk reaches the same directory under a
         // different string than the global root.
         const real = path.join(tmp.path, "real")
         const link = path.join(tmp.path, "link")
-        const global = AbsolutePath.make(path.join(real, ".opencode"))
+        const global = AbsolutePath.make(path.join(real, ".nautacode"))
         const once = Effect.gen(function* () {
           const config = yield* Config.Service
           const watcher = yield* Watcher.Test
@@ -396,24 +396,24 @@ describe("Config", () => {
   )
 
   test("resolves the system configuration directory per platform", () => {
-    expect(ConfigDiscovery.systemDirectory("darwin")).toBe(AbsolutePath.make("/Library/Application Support/opencode"))
-    expect(ConfigDiscovery.systemDirectory("linux")).toBe(AbsolutePath.make("/etc/opencode"))
+    expect(ConfigDiscovery.systemDirectory("darwin")).toBe(AbsolutePath.make("/Library/Application Support/nautacode"))
+    expect(ConfigDiscovery.systemDirectory("linux")).toBe(AbsolutePath.make("/etc/nautacode"))
   })
 
   it.effect("resolves the Windows system directory from the Windows directory, never the environment", () =>
     withEnv({ ProgramData: "D:\\Redirected", ALLUSERSPROFILE: "D:\\Redirected", SystemDrive: "D:" }, () =>
       Effect.sync(() =>
         expect(ConfigDiscovery.systemDirectory("win32", () => "E:\\WINDOWS")).toBe(
-          AbsolutePath.make("E:\\ProgramData\\opencode"),
+          AbsolutePath.make("E:\\ProgramData\\nautacode"),
         ),
       ),
     ),
   )
 
   test("checks per-user managed preferences only for a name that is one path segment", () => {
-    const machine = AbsolutePath.make("/Library/Managed Preferences/ai.opencode.managed.plist")
+    const machine = AbsolutePath.make("/Library/Managed Preferences/ai.nautacode.managed.plist")
     expect(ConfigDiscovery.preferencePaths("alex")).toEqual([
-      AbsolutePath.make("/Library/Managed Preferences/alex/ai.opencode.managed.plist"),
+      AbsolutePath.make("/Library/Managed Preferences/alex/ai.nautacode.managed.plist"),
       machine,
     ])
     for (const user of ["", ".", "..", "../../tmp/evil", "a/b", "a\0b"]) {
@@ -442,8 +442,8 @@ describe("Config", () => {
         ConfigDiscovery.stripPreferenceMetadata(
           JSON.stringify({
             PayloadDisplayName: "OpenCode",
-            PayloadIdentifier: "ai.opencode.managed",
-            PayloadType: "ai.opencode.managed",
+            PayloadIdentifier: "ai.nautacode.managed",
+            PayloadType: "ai.nautacode.managed",
             PayloadUUID: "00000000-0000-0000-0000-000000000000",
             PayloadVersion: 1,
             _manualProfile: true,
@@ -1790,7 +1790,7 @@ describe("Config", () => {
               {
                 type: "entries",
                 path: tmp.path,
-                names: [".agents", ".claude", ".opencode", "opencode.json", "opencode.jsonc"],
+                names: [".agents", ".claude", ".nautacode", "nautacode.json", "nautacode.jsonc", "opencode.json", "opencode.jsonc"],
               },
             ])
           }).pipe(Effect.provide(testLayer(tmp.path, undefined, undefined, undefined, Watcher.testLayer)))
@@ -2161,7 +2161,7 @@ describe("Config", () => {
             expect(yield* watcher.subscriptions()).toContainEqual({
               path: tmp.path,
               type: "entries",
-              names: [".agents", ".claude", ".opencode", "opencode.json", "opencode.jsonc"],
+              names: [".agents", ".claude", ".nautacode", "nautacode.json", "nautacode.jsonc", "opencode.json", "opencode.jsonc"],
             })
           }).pipe(Effect.provide(testLayer(tmp.path)))
         }),
@@ -2186,19 +2186,19 @@ describe("Config", () => {
             await fs.mkdir(directory, { recursive: true })
             await fs.mkdir(path.join(root, ".agents"), { recursive: true })
             await fs.mkdir(path.join(root, ".claude"), { recursive: true })
-            await fs.mkdir(path.join(root, ".opencode"), { recursive: true })
+            await fs.mkdir(path.join(root, ".nautacode"), { recursive: true })
             await fs.mkdir(path.join(directory, ".agents"), { recursive: true })
             await fs.mkdir(path.join(directory, ".claude"), { recursive: true })
-            await fs.mkdir(path.join(directory, ".opencode"), { recursive: true })
+            await fs.mkdir(path.join(directory, ".nautacode"), { recursive: true })
             await Promise.all([
               fs.writeFile(path.join(tmp.path, "opencode.json"), JSON.stringify({ $schema: "outside" })),
               fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ $schema: "global" })),
               fs.writeFile(path.join(root, "opencode.json"), JSON.stringify({ $schema: "root" })),
               fs.writeFile(path.join(parent, "opencode.jsonc"), JSON.stringify({ $schema: "parent" })),
               fs.writeFile(path.join(directory, "opencode.json"), JSON.stringify({ $schema: "directory" })),
-              fs.writeFile(path.join(root, ".opencode", "opencode.json"), JSON.stringify({ $schema: "root-dot" })),
+              fs.writeFile(path.join(root, ".nautacode", "opencode.json"), JSON.stringify({ $schema: "root-dot" })),
               fs.writeFile(
-                path.join(directory, ".opencode", "opencode.jsonc"),
+                path.join(directory, ".nautacode", "opencode.jsonc"),
                 JSON.stringify({ $schema: "directory-dot" }),
               ),
             ])
@@ -2212,8 +2212,8 @@ describe("Config", () => {
 
             expect(entries.filter((entry) => entry.type === "directory").map((entry) => entry.path)).toEqual([
               AbsolutePath.make(global),
-              AbsolutePath.make(path.join(root, ".opencode")),
-              AbsolutePath.make(path.join(directory, ".opencode")),
+              AbsolutePath.make(path.join(root, ".nautacode")),
+              AbsolutePath.make(path.join(directory, ".nautacode")),
             ])
             expect(compatibility.agents.filter((path) => inFixture(tmp.path, path))).toEqual([
               AbsolutePath.make(globalAgents),
@@ -2242,9 +2242,9 @@ describe("Config", () => {
               "parent",
               "directory",
               "root-dot",
-              AbsolutePath.make(path.join(root, ".opencode")),
+              AbsolutePath.make(path.join(root, ".nautacode")),
               "directory-dot",
-              AbsolutePath.make(path.join(directory, ".opencode")),
+              AbsolutePath.make(path.join(directory, ".nautacode")),
             ])
           }).pipe(
             Effect.provide(

@@ -187,7 +187,7 @@ const layer = Layer.effect(
       yield* Effect.gen(function* () {
         const alreadyInjected = yield* previouslyInjected(database.db, input.sessionID)
         // Skip already-injected files and lower-priority fallbacks before hitting the wire, while still
-        // probing higher-priority names (e.g. a newly created CLAUDE.md above a previously injected CLAUDE.md).
+        // probing higher-priority names (e.g. a newly created AGENTS.md above a previously injected CLAUDE.md).
         const pending = claimed
           .map((entry) => {
             const injected = input.names.findIndex((name) =>

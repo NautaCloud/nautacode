@@ -43,7 +43,7 @@ export async function collectNodeAssets(target: NodeTarget) {
     },
     ...attentionSoundAssets.map((key) => ({
       key,
-      source: path.resolve(dir, "../../tui/src/audio", path.basename(key)),
+      source: path.resolve(dir, "../tui/src/audio", path.basename(key)),
     })),
     ...(opencodePty && target.opencodePtyAsset ? [{ key: target.opencodePtyAsset, source: opencodePty.source }] : []),
     ...(ripgrep ? [{ key: target.ripgrepAsset, source: ripgrep.path }] : []),

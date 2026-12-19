@@ -41,7 +41,7 @@ export const Plugin = define({
           name: Skill.Name.make("OpenCode"),
           description: OpencodeDescription,
           path: AbsolutePath.make("skill://opencode/SKILL.md"),
-          // With opencode:// fetch, its API section points there instead of the `opencode api` command.
+          // With opencode:// fetch, its API section points there instead of the `nautacode api` command.
           content: api
             ? OpencodeContent.replace(/## \[API\][^]*?(?=## \[Client\])/, `${apiContent}\n`)
             : OpencodeContent,

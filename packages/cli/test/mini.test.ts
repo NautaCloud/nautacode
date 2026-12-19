@@ -36,7 +36,7 @@ describe.concurrent("mini command", () => {
           version: OPENCODE_VERSION,
           pid: process.pid,
           urls: [],
-          paths: { tmp: "/tmp/opencode" },
+          paths: { tmp: "/tmp/nautacode" },
         })
       },
     })
@@ -48,7 +48,7 @@ describe.concurrent("mini command", () => {
           version: OPENCODE_VERSION,
           pid: process.pid,
           urls: [],
-          paths: { tmp: "/tmp/opencode" },
+          paths: { tmp: "/tmp/nautacode" },
         })
       },
     })
@@ -129,7 +129,7 @@ describe.concurrent("mini command", () => {
 
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toMatch(/^  mini[ \t]+Start the minimal interactive interface\r?$/m)
-    expect(result.stdout).toMatch(/^  run[ \t]+Run OpenCode with a message\r?$/m)
+    expect(result.stdout).toMatch(/^  run[ \t]+Run NautaCode with a message\r?$/m)
   })
 
   test("exposes run without legacy interactive, attach, or command modes", async () => {
@@ -163,7 +163,7 @@ describe.concurrent("mini command", () => {
             version: OPENCODE_VERSION,
             pid: process.pid,
             urls: [],
-            paths: { tmp: "/tmp/opencode" },
+            paths: { tmp: "/tmp/nautacode" },
           })
         if (url.pathname === "/api/location")
           return Response.json({ directory: process.cwd(), project: { id: "global", directory: process.cwd() } })
@@ -210,7 +210,7 @@ describe.concurrent("mini command", () => {
           version: "incompatible",
           pid: process.pid,
           urls: [],
-          paths: { tmp: "/tmp/opencode" },
+          paths: { tmp: "/tmp/nautacode" },
         })
       },
     })

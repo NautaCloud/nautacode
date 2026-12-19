@@ -4,7 +4,9 @@ import os from "node:os"
 import path from "node:path"
 import { renderHelp } from "./fixture/help"
 
-describe.concurrent("upgrade command", () => {
+// Skipped: `nautacode upgrade` is disabled until NautaCode has an independent release channel (see the upgrade handler).
+// Re-enable and update these tests together with that channel.
+describe.skip("upgrade command", () => {
   test("is registered in root help and documents its options", async () => {
     const root = await renderHelp(["--help"])
     const help = await renderHelp(["upgrade", "--help"])
@@ -93,7 +95,7 @@ async function cli(args: string[], env: Record<string, string> = {}, entry = "fi
         cwd: path.join(import.meta.dir, ".."),
         env: {
           ...process.env,
-          OPENCODE_TEST_HOME: root,
+          NAUTACODE_TEST_HOME: root,
           XDG_DATA_HOME: path.join(root, "data"),
           XDG_CONFIG_HOME: path.join(root, "config"),
           XDG_CACHE_HOME: path.join(root, "cache"),

@@ -116,7 +116,7 @@ export const configDirs = Effect.fn("ClaudeProvider.configDirs")(function* (ctx:
 // ID keeps it when Claude Code lists it under another.
 // Context windows only come from the full check, so a chat's startup report keeps the saved ones.
 function fromClaude(models: readonly ClaudeProbe.Model[], saved: readonly CatalogModel[]): CatalogModel[] {
-  // "default" follows Claude Code's own default, which can change under a running opencode session
+  // "default" follows Claude Code's own default, which can change under a running nautacode session
   const listed = models.filter((model) => model.value !== "default")
   const result = new Map<string, CatalogModel>()
   for (const model of listed) {

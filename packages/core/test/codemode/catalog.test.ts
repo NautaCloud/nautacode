@@ -227,7 +227,7 @@ describe("CodeModeInstructions.update", () => {
         "Manage OpenCode.",
       ),
       namespace("linear", [tool("issue", "Get an issue.")]),
-      tool("cd", "Change directory. It loads CLAUDE.md."),
+      tool("cd", "Change directory. It loads AGENTS.md."),
       tool("generate_image", "Generate or edit an image."),
     ]
     expect(update(world, current)).toBe(
