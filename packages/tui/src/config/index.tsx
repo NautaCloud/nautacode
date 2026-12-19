@@ -292,6 +292,14 @@ export type Resolved = Omit<Info, "attention" | "cursor" | "keybinds" | "leader"
   }
 }
 
+/** `NAUTACODE_LOW_POWER=1` asks for less redrawing on old laptops and battery backup (NC-026). */
+export const isLowPower = (environment: Readonly<Record<string, string | undefined>> = process.env) =>
+  ["1", "true", "yes", "on"].includes((environment.NAUTACODE_LOW_POWER ?? "").trim().toLowerCase())
+
+/** The renderer's frame-rate cap: 60 normally, 15 in low-power mode. */
+export const targetFps = (environment: Readonly<Record<string, string | undefined>> = process.env) =>
+  isLowPower(environment) ? 15 : 60
+
 export function resolve(
   input: Info,
   options: { terminalSuspend: boolean; environment?: Readonly<Record<string, string | undefined>> },
@@ -309,8 +317,12 @@ export function resolve(
     }
   }
 
+  const lowPower = isLowPower(environment)
+
   return {
     ...input,
+    // Low power only changes defaults: anything the user set in their config still wins.
+    ...(lowPower && input.animations === undefined ? { animations: false } : {}),
     attention: {
       notifications: input.attention?.notifications ?? false,
       sound: input.attention?.sound ?? false,
@@ -325,7 +337,8 @@ export function resolve(
     mouse: input.mouse ?? true,
     cursor: {
       style: input.cursor?.style ?? "block",
-      blinking: input.cursor?.blinking ?? true,
+      // A blinking cursor redraws the screen on a timer, so low power leaves it steady.
+      blinking: input.cursor?.blinking ?? !lowPower,
     },
     session: {
       ...input.session,

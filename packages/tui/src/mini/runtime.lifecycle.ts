@@ -8,6 +8,7 @@
 //
 // Also wires SIGINT so Ctrl-c clears a live prompt draft first, then falls
 // back to the usual two-press exit sequence through RunFooter.requestExit().
+import { isLowPower } from "../config"
 import path from "path"
 import {
   CliRenderEvents,
@@ -159,8 +160,8 @@ export async function createRuntimeLifecycle(input: LifecycleInput): Promise<Lif
   const mono = miniSettings.mono
   const renderer = await createCliRenderer({
     stdin: input.host.terminal.stdin,
-    targetFps: 30,
-    maxFps: 60,
+    targetFps: isLowPower() ? 15 : 30,
+    maxFps: isLowPower() ? 30 : 60,
     useMouse: false,
     autoFocus: false,
     openConsoleOnError: false,
