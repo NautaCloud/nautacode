@@ -10,10 +10,11 @@ describe("util.filetype", () => {
     expect(filetype("README.unknown")).toBeUndefined()
   })
 
-  test("maps shell filenames to the registered bash parser", () => {
+  test("maps shell filenames to bash", () => {
     const languages = ["script.sh", "script.bash", "script.zsh", "script.ksh"].map(filetype)
     expect(languages).toEqual(["bash", "bash", "bash", "bash"])
-    expect(parsers.parsers.some((parser) => languages.every((language) => language === parser.filetype))).toBe(true)
+    // No downloaded grammars are registered, so highlighting needs no network.
+    expect(parsers.parsers).toEqual([])
   })
 
   test("uses none for missing filenames", () => {

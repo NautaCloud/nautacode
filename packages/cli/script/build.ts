@@ -183,10 +183,9 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
   }
   // The machine link's Iroh binding: this target's native package is embedded, and a target with none (Intel Macs)
   // gets `undefined`, which the server takes as Iroh being unavailable.
-  const irohPackage =
-    item.os === "darwin" && item.arch === "x64"
-      ? undefined
-      : `@number0/iroh-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi === "musl" ? "musl" : "gnu"}` : item.os === "win32" ? "-msvc" : ""}`
+  // Iroh (remote machine links) is left out: it adds ~12 MB and NautaCode runs locally. The binding then loads as
+  // undefined, the same path as targets with no Iroh build.
+  const irohPackage: string | undefined = undefined
   const irohBindingPlugin: BunPlugin = {
     name: "iroh-binding",
     setup(build) {
@@ -218,7 +217,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     external: ["node-gyp"],
     format: "esm",
     minify: true,
-    bytecode: true,
+    // Bytecode adds ~60 MB (~19 MB compressed) to the binary for ~80 ms faster startup, so it stays off to keep the download small.
+    bytecode: false,
     sourcemap: Script.channel === "dev" || Script.channel === "local" ? "inline" : "none",
     splitting: true,
     compile: {
