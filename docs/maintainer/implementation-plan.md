@@ -51,7 +51,11 @@ Las fases están en orden de dependencia. Dentro de una fase se pueden alternar 
 | 0.3 | Fijar la línea base: tamaños (clone, `node_modules`, binario por plataforma), arranque y resultado de los tests por paquete, en `docs/maintainer/baseline.md`. #22 reporta **fallas preexistentes (32 en `cli`, 1 en `server`)**: hay que clasificarlas y arreglarlas o justificarlas antes de usar los tests como red de seguridad. | M |
 | 0.4 | Revisar y mergear o cerrar el **PR #22** (es el único abierto) y anunciar la fecha de la reescritura (los forks y ramas quedarán huérfanos). Decidir sobre el costo que trae #22: el TUI deja de resaltar Python, Rust, Go y otros lenguajes. Propuesta: aceptarlo en v1 y abrir una issue para empaquetar gramáticas sin descargarlas. | S |
 
-### Fase 1 — Separación del upstream (NC-038)
+### Fase 1 — Separación del upstream (NC-038) — **resuelta (2026-12-19) sin reescribir el historial**
+
+Resultado: `dev` solo tiene 11 commits y 13 MB. Los ~670 MB eran de la rama `chore/nautacode-bootstrap` (24.748 commits del upstream), que ya no pertenecía a `dev`. Tras respaldar todo (mirror + bundle verificado) se borraron esa rama y otras 9 ramas de PRs mergeados. Un `git clone` normal baja de ~1 GB a **14 MB** (medido, 2.5 s), sin force-push y sin cambiar hashes. La reescritura con `filter-repo` ya no hace falta; se descarta salvo que el historial de `dev` vuelva a crecer. Detalle en `docs/UPSTREAM.md`.
+
+Plan original (descartado):
 
 | Paso | Qué |
 |---|---|
