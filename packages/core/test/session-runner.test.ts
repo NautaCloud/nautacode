@@ -314,7 +314,14 @@ const permissionFail = {
       }),
     }),
 }
-const permission = permissionLayer()
+// Records what the runner asks the user, so a scenario can check the confirmation before an interrupted call is repeated.
+const permissionAsks: Array<{ action: string; resources: ReadonlyArray<string> }> = []
+const permission = permissionLayer({
+  assert: (input) =>
+    Effect.sync(() => {
+      permissionAsks.push({ action: input.action, resources: input.resources })
+    }),
+})
 const transformTools = (registry: Tool.Interface, tools: Readonly<Record<string, ToolInfo>>, options?: Tool.Options) =>
   registry.transform((editor) =>
     Object.entries(tools).forEach(([name, tool]) => editor.add({ ...tool, name, options: options ?? tool.options })),
@@ -5621,6 +5628,46 @@ describe("SessionRunnerLLM", () => {
         ),
       ]),
     ])
+  })
+
+  scenario("asks before repeating a call that a crash left running, but not a different one", function* (s) {
+    yield* s.admit("Recover and repeat")
+    yield* SessionInbox.promote(s.db, s.bus, sessionID, "steer")
+    const assistantMessageID = SessionMessage.ID.create()
+    yield* s.bus.publish(SessionEvent.Step.Started, {
+      sessionID,
+      assistantMessageID,
+      agent: Agent.ID.make("build"),
+      model: { id: ID.make("fake-model"), providerID: Provider.ID.make("fake") },
+      started: 0,
+    })
+    yield* s.bus.publish(SessionEvent.Tool.Input.Started, {
+      sessionID,
+      assistantMessageID,
+      id: "call-interrupted",
+      name: "echo",
+    })
+    yield* s.bus.publish(SessionEvent.Tool.Input.Ended, {
+      sessionID,
+      assistantMessageID,
+      id: "call-interrupted",
+      text: '{"text":"stale"}',
+    })
+    yield* s.bus.publish(SessionEvent.Tool.Called, {
+      sessionID,
+      assistantMessageID,
+      id: "call-interrupted",
+      input: { text: "stale" },
+      executed: false,
+    })
+    permissionAsks.length = 0
+    s.requests.length = 0
+    // The model repeats the interrupted call exactly, then makes a different call.
+    yield* s.llm.push(TestLLM.toolCall("call-repeat", "echo", { text: "stale" }), [])
+    yield* s.llm.push(TestLLM.toolCall("call-different", "echo", { text: "fresh" }), TestLLM.text("Done", "text-done"))
+    yield* s.resume
+
+    expect(permissionAsks).toEqual([{ action: "repeat_interrupted", resources: ["echo"] }])
   })
 
   scenario("preserves a stale subagent child session in its model-visible failure", function* (s) {

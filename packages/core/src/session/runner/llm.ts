@@ -5,6 +5,8 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm"
 import { Cause, Effect, Exit, FiberMap, Layer } from "effect"
 import { Database } from "../../database/database.js"
 import { Bus } from "../../bus.js"
+import { Permission } from "../../permission.js"
+import { InterruptedRepeat } from "./interrupted-repeat.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
 import { ConnectionState } from "../../connection-state.js"
 import { ServerHandoff } from "../../codemode/handoff-signal.js"
@@ -58,6 +60,7 @@ const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
     const bus = yield* Bus.Service
+    const permission = yield* Permission.Service
     const connection = yield* ConnectionState.Service
     const flags = yield* Flag.Service
     const lifecycle = yield* LocationLifecycle.Service
@@ -370,7 +373,18 @@ const layer = Layer.effect(
             prepared: {
               ...prepared,
               // A tool call can arrive during a reload; its permission check reads the session's agent.
-              executeTool: (call) => plugins.awaitActivation.pipe(Effect.andThen(prepared.executeTool(call))),
+              executeTool: (call) =>
+                plugins.awaitActivation.pipe(
+                  Effect.andThen(
+                    interrupted.confirm({
+                      sessionID: call.sessionID,
+                      agent: call.agent,
+                      messageID: call.messageID,
+                      call: call.call,
+                    }),
+                  ),
+                  Effect.andThen(prepared.executeTool(call)),
+                ),
             },
             ...(endsTurnTool === undefined ? {} : { endsTurnTool }),
             ...(stepLimitReached ? { lastStep: true } : {}),
@@ -528,6 +542,8 @@ const layer = Layer.effect(
       }
     })
 
+    const interrupted = InterruptedRepeat.make(permission)
+
     const settleStaleToolCalls = Effect.fn("SessionRunner.settleStaleToolCalls")(function* (
       sessionID: SessionSchema.ID,
     ) {
@@ -535,6 +551,7 @@ const layer = Layer.effect(
         if (message.type !== "assistant") continue
         for (const tool of message.content) {
           if (tool.type !== "tool" || (tool.state.status !== "streaming" && tool.state.status !== "running")) continue
+          if (tool.state.status === "running") interrupted.remember(sessionID, tool.name, tool.state.input)
           const metadata = tool.state.status === "running" ? tool.state.metadata : undefined
           const childID =
             tool.name === "subagent" && typeof metadata?.sessionID === "string" ? metadata.sessionID : undefined
@@ -573,6 +590,7 @@ export const node = makeLocationNode({
   layer,
   deps: [
     Bus.node,
+    Permission.node,
     ConnectionState.node,
     Environment.node,
     Flag.node,
