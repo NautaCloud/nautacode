@@ -2524,6 +2524,20 @@ export type ExperimentalMcpEvent = {
   }
 }
 
+export type ConnectionStateChanged = {
+  id: EventID
+  created: number
+  metadata?: { [x: string]: any }
+  type: "connection.state.changed"
+  location?: LocationRef
+  data: {
+    provider: string
+    state: "healthy" | "degraded" | "disconnected" | "recovering"
+    previous: "healthy" | "degraded" | "disconnected" | "recovering"
+    consecutiveFailures: number
+  }
+}
+
 export type ExperimentalSpaceResync = {
   id: EventID
   created: number
@@ -3562,6 +3576,7 @@ export type V2Event =
   | McpStatusChanged
   | McpResourcesChanged
   | ExperimentalMcpEvent
+  | ConnectionStateChanged
   | ExperimentalSpaceResync
   | ExperimentalSpaceUpdated
   | ExperimentalSpaceDeleted
@@ -5192,6 +5207,7 @@ export type EventSubscribeInput = {
         | "mcp.status.changed"
         | "mcp.resources.changed"
         | "experimental.mcp.event"
+        | "connection.state.changed"
         | `${"rpc."}${string}`
       >
     | undefined

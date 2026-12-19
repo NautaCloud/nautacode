@@ -6,6 +6,7 @@ import { Cause, Effect, Exit, FiberMap, Layer } from "effect"
 import { Database } from "../../database/database.js"
 import { Bus } from "../../bus.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
+import { ConnectionState } from "../../connection-state.js"
 import { ServerHandoff } from "../../codemode/handoff-signal.js"
 import { Environment } from "../../environment/index.js"
 import { Flag } from "../../flag.js"
@@ -57,6 +58,7 @@ const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
     const bus = yield* Bus.Service
+    const connection = yield* ConnectionState.Service
     const flags = yield* Flag.Service
     const lifecycle = yield* LocationLifecycle.Service
     const store = yield* SessionStore.Service
@@ -353,6 +355,7 @@ const layer = Layer.effect(
             })),
           )
         const activeCwd = yield* cwd.current(sessionID)
+        let attemptFailed = false
         const outcome = yield* steps
           .attempt({
             isLocationClosed: lifecycle.isClosed,
@@ -373,14 +376,22 @@ const layer = Layer.effect(
             ...(stepLimitReached ? { lastStep: true } : {}),
             retryAttempt,
             retry: (cause, error, proposed) =>
-              retry.decide({
-                cause,
-                error,
-                agent: loaded.agent.id,
-                model: loaded.model.ref,
-                hook: prepared.retry,
-                retry: proposed,
-              }),
+              // Every failed call tells us whether the host was reachable; only connectivity failures degrade the state.
+              Effect.sync(() => {
+                attemptFailed = true
+              }).pipe(
+                Effect.andThen(connection.observeFailure(loaded.model.ref.providerID, cause)),
+                Effect.andThen(
+                  retry.decide({
+                    cause,
+                    error,
+                    agent: loaded.agent.id,
+                    model: loaded.model.ref,
+                    hook: prepared.retry,
+                    retry: proposed,
+                  }),
+                ),
+              ),
             recoverContinuation,
             recoverOverflow: Effect.suspend(() =>
               recoverOverflow
@@ -409,6 +420,8 @@ const layer = Layer.effect(
           })
           .pipe(Effect.provideService(Environment.CurrentWorkingDirectory, activeCwd))
         retryAttempt = undefined
+        // An attempt that ended without a failed call got an answer from the provider.
+        if (!attemptFailed) yield* connection.observe(loaded.model.ref.providerID, "reached")
         const completed = yield* SessionStep.Outcome.$match(outcome, {
           Completed: Effect.fnUntraced(function* (outcome) {
             // The Session is about to go idle, which leaves the background summary time to finish.
@@ -552,6 +565,7 @@ export const node = makeLocationNode({
   layer,
   deps: [
     Bus.node,
+    ConnectionState.node,
     Environment.node,
     Flag.node,
     LocationLifecycle.node,
