@@ -231,7 +231,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       outfile: path.join(outdir, name, "bin", binary),
       execArgv: [
         "--smol",
-        `--user-agent=nautacode/local/0.1.0-dev/cli`,
+        `--user-agent=nautacode/${Script.channel}/${Script.version}/cli`,
         "--use-system-ca",
         "--no-warnings",
         "--",
@@ -239,9 +239,9 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       windows: {},
     },
     define: {
-      OPENCODE_VERSION: "'0.1.0-dev'",
+      OPENCODE_VERSION: JSON.stringify(Script.version),
       OPENCODE_CLI_NAME: "'nautacode'",
-      OPENCODE_CHANNEL: "'local'",
+      OPENCODE_CHANNEL: JSON.stringify(Script.channel),
       OPENCODE_ARTIFACT: `'cli'`,
       ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
       OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
@@ -263,7 +263,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     JSON.stringify(
       {
         name: `@nautacode/${name}`,
-        version: "0.1.0-dev",
+        version: Script.version,
         license: "MIT",
         repository: { type: "git", url: "git+https://github.com/NautaCloud/nautacode.git" },
         os: [item.os],
