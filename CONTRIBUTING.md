@@ -33,6 +33,35 @@ bun run dev [directory]
 
 `bun run dev` runs the current CLI and TUI. Pass a directory to open another project, or `.` to open this repository. The independent NautaCode command and local profile are not implemented yet; use an isolated test home to protect existing profiles.
 
+### Setup on a slow or metered connection
+
+Measured on 2026-12-19 on macOS arm64 with Bun 1.4.4; other platforms download different native packages, so treat the numbers as a guide.
+
+| Step | Download / disk |
+|---|---|
+| `git clone https://github.com/NautaCloud/nautacode` | about 14 MB of history (`dev` has 11 commits), about 60 MB of files, 2.5 s on a fast link |
+| `bun install --frozen-lockfile` | about 1.1 GB in `node_modules`, plus about 1.1 GB in Bun's cache the first time |
+
+The install is the heavy part, not the repository. Things that save time and disk:
+
+- **Install once, then reuse Bun's cache.** A second install, or a re-install after `rm -rf node_modules packages/*/node_modules`, takes about a second and downloads nothing.
+- **Delete a stale `node_modules`.** A checkout that has lived through many dependency changes can reach several GB with packages the lockfile no longer lists. Reinstalling from the lockfile gets back to about 1.1 GB.
+- **`bun install --filter <package>` does not help much.** `@opencode/cli` depends on almost the whole workspace (1.0 GB instead of 1.1 GB). It only helps for small packages such as `@opencode/script`.
+- **You can carry the dependencies on a USB drive.** On a machine with internet run `BUN_INSTALL_CACHE_DIR=/path/to/cache bun install --frozen-lockfile`, copy that folder (about 1.1 GB; Bun's default cache, `bun pm cache`, can be much larger because it keeps every version it ever downloaded), and on the other machine set the same `BUN_INSTALL_CACHE_DIR` before `bun install --frozen-lockfile`. Verified: installing from a copied cache downloaded nothing.
+- Core tests that search files need `ripgrep` (`rg`) on your `PATH`; otherwise they try to download it from GitHub.
+- If `bun run typecheck` reports errors in files you did not touch, look for a stray `node_modules` in a parent directory of the repository (for example `~/node_modules`); its `@types/node` can shadow the repository's.
+
+### Configuracion con conexion lenta o limitada
+
+Medido el 2026-12-19 en macOS arm64 con Bun 1.4.4; en otras plataformas se descargan otros paquetes nativos, asi que son valores de referencia.
+
+- `git clone`: unos 14 MB de historial y unos 60 MB de archivos. `bun install --frozen-lockfile`: unos 1.1 GB en `node_modules` mas otros 1.1 GB en la cache de Bun la primera vez. **Lo pesado es la instalacion, no el repositorio.**
+- Una segunda instalacion, o reinstalar tras borrar `node_modules`, tarda alrededor de un segundo y no descarga nada porque usa la cache de Bun.
+- Si tu `node_modules` creció mucho con el tiempo, borralo y reinstala desde el lockfile.
+- `bun install --filter` casi no ahorra, porque `@opencode/cli` depende de casi todo el workspace.
+- Puedes llevar las dependencias en una memoria USB: en una maquina con internet ejecuta `BUN_INSTALL_CACHE_DIR=/ruta/cache bun install --frozen-lockfile`, copia esa carpeta (unos 1.1 GB; la cache por defecto de Bun puede ser mucho mayor porque guarda todas las versiones que descargo) y en la otra maquina define la misma variable antes de `bun install --frozen-lockfile`. Verificado: instalar desde una cache copiada no descargo nada.
+- Los tests de `core` que buscan archivos necesitan `ripgrep` (`rg`) en el `PATH`; si no, intentan descargarlo de GitHub.
+
 ### Packages
 
 - `packages/schema`: shared wire and storage contracts
