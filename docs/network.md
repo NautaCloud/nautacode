@@ -52,7 +52,7 @@ nautacode doctor --json                            # machine-readable report
 It checks that the config, data, cache and state directories exist and are writable, free disk space (warns under 500 MB, fails under 50 MB), proxy variables and `NODE_EXTRA_CA_CERTS`, and for each `--url`: DNS, refused connections, timeouts (10 s), TLS certificate errors, proxy authentication (407), rate limiting (429), provider errors (5xx), and the difference between your clock and the server's `Date` header. Exit code is `1` when any check fails.
 
 - **No host is contacted unless you pass it with `--url`.**
-- Credentials are never read or printed. URLs and proxy addresses are redacted (user, password, query and fragment are dropped), so the report is safe to paste in an issue. It does print your local directory paths, which can include your user name: edit them out if that matters.
+- Credentials are never read or printed. URLs are reduced to protocol and host (user, password, path, query and fragment are dropped, since paths can carry tokens) and proxy addresses hide their credentials, so the report is meant to be safe to paste in an issue; read it before posting. It does print your local directory paths, which can include your user name: edit them out if that matters.
 - A `401` or `403` counts as reachable, because credentials are not checked.
 - Not included yet: provider credentials and the configured provider list. Verified only on macOS arm64.
 

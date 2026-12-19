@@ -39,11 +39,14 @@ export function detectLang(env: Readonly<Record<string, string | undefined>>): L
   return value.toLowerCase().startsWith("es") ? "es" : "en"
 }
 
-/** Removes credentials, query and fragment so a URL is safe to print or paste into an issue. */
+/**
+ * Keeps only the protocol and host. Credentials, path, query and fragment are dropped because provider URLs can embed
+ * keys or tokens in the path (for example webhook and gateway URLs), so only the origin is safe to print or paste.
+ */
 export function redactUrl(raw: string) {
   try {
     const url = new URL(raw)
-    return `${url.protocol}//${url.host}${url.pathname === "/" ? "" : url.pathname}`
+    return `${url.protocol}//${url.host}`
   } catch {
     return "<invalid url>"
   }
@@ -377,8 +380,8 @@ export function render(results: readonly Result[], lang: Lang) {
   lines.push(
     "",
     lang === "es"
-      ? `${failed} fallo(s), ${warned} advertencia(s). Puedes pegar este informe en una issue: no contiene credenciales.`
-      : `${failed} failure(s), ${warned} warning(s). You can paste this report in an issue: it contains no credentials.`,
+      ? `${failed} fallo(s), ${warned} advertencia(s). Puedes pegar este informe en una issue: las URLs se reducen a protocolo y host y no se leen credenciales.`
+      : `${failed} failure(s), ${warned} warning(s). You can paste this report in an issue: URLs are reduced to protocol and host and no credentials are read.`,
   )
   return lines.join("\n")
 }

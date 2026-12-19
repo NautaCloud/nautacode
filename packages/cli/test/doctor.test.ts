@@ -40,9 +40,22 @@ afterEach(() => {
 })
 
 describe("redaction", () => {
-  test("removes credentials, query and fragment from URLs", () => {
-    expect(redactUrl("https://user:secret@api.example.com/v1/chat?key=abc#x")).toBe("https://api.example.com/v1/chat")
+  test("keeps only the protocol and host of a URL", () => {
+    expect(redactUrl("https://user:secret@api.example.com/v1/chat?key=abc#x")).toBe("https://api.example.com")
+    expect(redactUrl("http://127.0.0.1:8080/")).toBe("http://127.0.0.1:8080")
     expect(redactUrl("not a url")).toBe("<invalid url>")
+  })
+
+  test("a token embedded in the URL path never reaches the report", async () => {
+    const results = await run({
+      paths: {},
+      dataDir: "/data",
+      urls: ["https://gateway.example.com/hooks/T0K3N-in-path/v1"],
+      deps: deps(),
+    })
+    const output = JSON.stringify(results) + render(results, "en") + render(results, "es")
+    expect(output).not.toContain("T0K3N")
+    expect(output).toContain("https://gateway.example.com")
   })
 
   test("a report never contains secrets from proxies or URLs", async () => {
