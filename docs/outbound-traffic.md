@@ -20,14 +20,18 @@ Lo que NautaCode puede enviar por la red, por origen. Es el resultado de leer el
 | **Telemetry / analytics** | None found in the scanned code. The OpenTelemetry exporter is only used when you set `OTEL_EXPORTER_OTLP_ENDPOINT` yourself. |
 | **OpenCode free models** | Hidden unless you opt back in (`OPENCODE_DISABLE_FREE_MODELS` defaults to `true`). |
 
-## Known remaining references to OpenCode's hosts / Referencias pendientes
+## References to OpenCode's hosts / Referencias a hosts de OpenCode
 
-These are not background traffic, but they identify OpenCode's infrastructure and should be replaced or removed. They are tracked in #51 (NC-042).
+Fixed in NC-042 (#51): requests no longer name OpenCode.
 
-- **MCP OAuth** uses `https://opencode.ai/oauth/opencode/client.json` as its client metadata document, so a remote MCP server doing OAuth discovery would fetch OpenCode's file. This happens only when you sign in to an MCP server with OAuth.
-- **OpenRouter requests** carry `HTTP-Referer: https://opencode.ai/` and `X-Title: opencode`.
-- **Web fetch** sends a `User-Agent` that names `OpenCode-User/1.0` and `opencode.ai`.
-- **OpenCode Console** sign-in defaults to `https://opencode.ai/console` (only used if you sign in to that provider).
+- **MCP OAuth** registers as `NautaCode` (`client_uri` is this repository) and no longer sends OpenCode's logo or uses OpenCode's client metadata document. Client ID metadata documents (CIMD) are used only if you host one and set `NAUTACODE_MCP_CLIENT_METADATA_URL` to its HTTPS URL; otherwise NautaCode registers dynamically, or uses the `client_id` configured for the server. NautaCode hosts no such document itself.
+- **OpenRouter requests** carry `HTTP-Referer: https://github.com/NautaCloud/nautacode` and `X-Title: NautaCode`.
+- **Web fetch** sends a `User-Agent` naming `NautaCode-User/1.0` and this repository, and `nautacode` on the Cloudflare-challenge retry.
+
+Still present, and only when you choose that service:
+
+- **OpenCode Console** sign-in defaults to `https://opencode.ai/console`, used only if you sign in to that provider.
+- **Model catalog** from `models.opencode.ai`, off unless `NAUTACODE_ENABLE_MODELS_FETCH` is truthy (see above).
 
 ## How to check it yourself / Como verificarlo
 
