@@ -1,19 +1,19 @@
-name: 🚀 Feature Request
-description: Suggest an idea, feature, or enhancement
+name: 🚀 Feature Request / Solicitud de función
+description: Suggest an idea, feature, or enhancement. English or Spanish. / Sugiere una idea o mejora. Inglés o español.
 title: "[FEATURE]:"
 
 body:
   - type: checkboxes
     id: verified
     attributes:
-      label: Feature hasn't been suggested before.
+      label: Feature hasn't been suggested before. / La función no se ha sugerido antes.
       options:
-        - label: I have verified this feature I'm about to request hasn't been suggested before.
+        - label: I have verified this feature I'm about to request hasn't been suggested before. / Verifiqué que esta función no se ha sugerido antes.
           required: true
 
   - type: textarea
     attributes:
-      label: Describe the enhancement you want to request
+      label: Describe the enhancement you want to request / Describe la mejora que quieres solicitar
       description: What do you want to change or add? What are the benefits of implementing this? Try to be detailed so we can understand your request better :)
     validations:
       required: true

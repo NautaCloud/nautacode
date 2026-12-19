@@ -1,12 +1,12 @@
-name: Bug report
-description: Report an issue that should be fixed (avoid pasting giant AI generated summaries or your issue may be closed/ignored)
+name: Bug report / Reporte de error
+description: Report an issue that should be fixed. You can write in English or Spanish. / Reporta un problema. Puedes escribir en español o inglés. (Avoid giant AI-generated summaries. / Evita resúmenes enormes generados por IA.)
 body:
   - type: textarea
     id: description
     attributes:
-      label: Description
-      description: Describe the bug you encountered
-      placeholder: What happened?
+      label: Description / Descripción
+      description: Describe the bug you encountered. / Describe el error que encontraste.
+      placeholder: What happened? / ¿Qué pasó?
     validations:
       required: true
 
@@ -29,8 +29,8 @@ body:
   - type: textarea
     id: reproduce
     attributes:
-      label: Steps to reproduce
-      description: How can we reproduce this issue?
+      label: Steps to reproduce / Pasos para reproducirlo
+      description: How can we reproduce this issue? / ¿Cómo podemos reproducirlo?
       placeholder: |
         1.
         2.
@@ -41,8 +41,8 @@ body:
   - type: textarea
     id: screenshot-or-link
     attributes:
-      label: Screenshot
-      description: Attach a screenshot or recording
+      label: Screenshot / Captura de pantalla
+      description: Attach a screenshot or recording. / Adjunta una captura o grabación.
       placeholder: Drag and drop screenshot here
     validations:
       required: false
@@ -50,8 +50,8 @@ body:
   - type: input
     id: os
     attributes:
-      label: Operating System
-      description: what OS are you using?
+      label: Operating System / Sistema operativo
+      description: what OS are you using? / ¿qué sistema operativo usas?
       placeholder: e.g., macOS 26.0.1, Ubuntu 22.04, Windows 11
     validations:
       required: false
@@ -60,7 +60,18 @@ body:
     id: terminal
     attributes:
       label: Terminal
-      description: what terminal are you using?
+      description: what terminal are you using? / ¿qué terminal usas?
       placeholder: e.g., iTerm2, Ghostty, Alacritty, Windows Terminal
+    validations:
+      required: false
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `nautacode doctor` (connection problems) / Salida de `nautacode doctor` (problemas de conexión)
+      description: |
+        For network, proxy, certificate or disk problems run `nautacode doctor --url <your provider URL>` and paste the result. URLs are reduced to protocol and host and no credentials are read, but the report includes your local folder paths, which can contain your user name: edit them if that matters.
+        Para problemas de red, proxy, certificados o disco ejecuta `nautacode doctor --url <URL de tu proveedor>` y pega el resultado. Las URLs se reducen a protocolo y host y no se leen credenciales, pero el informe incluye las rutas de tus carpetas locales, que pueden contener tu nombre de usuario: edítalas si es necesario.
+      render: text
     validations:
       required: false
