@@ -141,7 +141,7 @@ export function decodePolicy(text: string): Policy | undefined {
   if (input.autoupdate === true) return "auto"
 }
 
-const make = Effect.gen(function* () {
+const makeFull = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
   const global = yield* Global.Service
   const appProcess = yield* AppProcess.Service
@@ -707,7 +707,37 @@ const make = Effect.gen(function* () {
   return Service.of({ run, check, apply, method, managed, latest, upgrade, removal })
 })
 
-export const layer = Layer.effect(Service, make)
+/**
+ * NautaCode has no verified distribution channel yet (NC-019, NC-023). The inherited updater talks to OpenCode's update
+ * service and installer, which would report OpenCode releases as updates and could replace NautaCode with OpenCode.
+ * Without `distribution`, every operation that would reach the network or install anything is inert.
+ */
+export const NO_VERIFIED_CHANNEL =
+  "Updates are not available yet: NautaCode has no verified distribution channel. Reinstall from a NautaCode release."
+
+const make = (options: { readonly distribution: boolean }) =>
+  makeFull.pipe(
+    Effect.map((full) => {
+      if (options.distribution) return full
+      const unavailable = Effect.fail(new Error(NO_VERIFIED_CHANNEL))
+      return Service.of({
+        run: () => Effect.logInfo("update check skipped", { reason: "no-verified-channel" }).pipe(Effect.as(undefined)),
+        check: () => Effect.succeed({ type: "unavailable" as const, message: NO_VERIFIED_CHANNEL }),
+        apply: () => unavailable,
+        method: full.method,
+        managed: full.managed,
+        latest: () => unavailable,
+        upgrade: () => unavailable,
+        removal: full.removal,
+      })
+    }),
+  )
+
+/** Production layer: inert until NautaCode has a verified distribution channel. */
+export const layer = Layer.effect(Service, make({ distribution: false }))
+
+/** The full updater. Used by tests, and by the production layer once a verified channel exists. */
+export const distributionLayer = Layer.effect(Service, make({ distribution: true }))
 
 export * as Updater from "./updater"
 export { action, type Action, type Policy } from "./updater-action"

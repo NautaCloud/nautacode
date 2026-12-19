@@ -90,7 +90,7 @@ function fixture(
     const paths: Array<string | undefined> = []
     const manifest = path.join(modules, ...name.split("/"), "package.json")
     const updater = yield* Updater.Service.pipe(
-      Effect.provide(Updater.layer),
+      Effect.provide(Updater.distributionLayer),
       Effect.provide(
         LayerNode.compile(EffectFlock.node, {
           replacements: [Global.node.replace(Layer.succeed(Global.Service, global))],
