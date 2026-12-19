@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { chmod, stat, writeFile } from "node:fs/promises"
 import path from "path"
-import { Effect, Layer } from "effect"
+import { Context, Effect, Layer } from "effect"
 import { Database } from "@opencode/core/database/database"
+import { sql } from "drizzle-orm"
 import { Global } from "@opencode/util/global"
 import { tmpdir } from "./fixture/tmpdir"
 
@@ -35,5 +36,35 @@ describe.skipIf(process.platform === "win32")("Database file permissions", () =>
     )
 
     expect(await openModes(filename)).toEqual([0o600, 0o600, 0o600])
+  })
+})
+
+describe("Database durability", () => {
+  test("synchronousMode defaults to FULL and never falls back to a weaker mode", () => {
+    expect(Database.synchronousMode({})).toBe("FULL")
+    expect(Database.synchronousMode({ NAUTACODE_DB_SYNCHRONOUS: "" })).toBe("FULL")
+    expect(Database.synchronousMode({ NAUTACODE_DB_SYNCHRONOUS: "garbage" })).toBe("FULL")
+    expect(Database.synchronousMode({ NAUTACODE_DB_SYNCHRONOUS: "off" })).toBe("FULL")
+  })
+
+  test("synchronousMode accepts normal and extra in any case", () => {
+    expect(Database.synchronousMode({ NAUTACODE_DB_SYNCHRONOUS: "normal" })).toBe("NORMAL")
+    expect(Database.synchronousMode({ NAUTACODE_DB_SYNCHRONOUS: " Extra " })).toBe("EXTRA")
+    expect(Database.synchronousMode({ NAUTACODE_DB_SYNCHRONOUS: "FULL" })).toBe("FULL")
+  })
+
+  test("a file database opens with synchronous = FULL (2) and WAL", async () => {
+    await using tmp = await tmpdir()
+    const filename = path.join(tmp.path, "nautacode.db")
+    const pragmas = await Effect.runPromise(
+      Effect.gen(function* () {
+        const context = yield* Layer.build(Database.layer({ path: filename }))
+        const { db } = Context.get(context, Database.Service)
+        const synchronous = yield* db.get<{ synchronous: number }>(sql`PRAGMA synchronous`)
+        const journal = yield* db.get<{ journal_mode: string }>(sql`PRAGMA journal_mode`)
+        return { synchronous: synchronous?.synchronous, journal: journal?.journal_mode }
+      }).pipe(Effect.scoped, Effect.provideService(Global.Service, Global.make({ data: tmp.path }))),
+    )
+    expect(pragmas).toEqual({ synchronous: 2, journal: "wal" })
   })
 })

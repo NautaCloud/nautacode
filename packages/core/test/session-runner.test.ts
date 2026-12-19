@@ -5617,7 +5617,7 @@ describe("SessionRunnerLLM", () => {
       Expected.assistant({}, [
         Expected.failedTool(
           { id: "call-interrupted" },
-          { error: { type: "aborted", message: "Tool execution interrupted: echo" } },
+          { error: { type: "aborted", message: `Tool execution interrupted: echo. ${SessionRunnerLLM.RUNNING_WHEN_INTERRUPTED}` } },
         ),
       ]),
     ])
@@ -5682,7 +5682,7 @@ describe("SessionRunnerLLM", () => {
           {
             error: {
               type: "aborted",
-              message: "Tool execution interrupted: subagent (sessionID: ses_existing_child)",
+              message: `Tool execution interrupted: subagent (sessionID: ses_existing_child). ${SessionRunnerLLM.RUNNING_WHEN_INTERRUPTED}`,
             },
             metadata: { sessionID: "ses_existing_child", status: "running", internal: "private" },
           },
@@ -5771,14 +5771,14 @@ describe("SessionRunnerLLM", () => {
         sessionID,
         assistantMessageID: crashed,
         id: "call-streaming",
-        error: { type: "aborted", message: "Tool execution interrupted: read" },
+        error: { type: "aborted", message: `Tool execution interrupted: read. ${SessionRunnerLLM.NOT_STARTED_WHEN_INTERRUPTED}` },
         executed: false,
       },
       {
         sessionID,
         assistantMessageID: crashed,
         id: "call-running",
-        error: { type: "aborted", message: "Tool execution interrupted: subagent (sessionID: ses_child)" },
+        error: { type: "aborted", message: `Tool execution interrupted: subagent (sessionID: ses_child). ${SessionRunnerLLM.RUNNING_WHEN_INTERRUPTED}` },
         metadata: { sessionID: "ses_child" },
         executed: true,
       },

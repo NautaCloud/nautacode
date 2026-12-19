@@ -544,7 +544,9 @@ const layer = Layer.effect(
             id: tool.id,
             error: {
               type: "aborted",
-              message: `Tool execution interrupted: ${tool.name}${childID ? ` (sessionID: ${childID})` : ""}`,
+              message: `Tool execution interrupted: ${tool.name}${childID ? ` (sessionID: ${childID})` : ""}. ${
+                tool.state.status === "running" ? RUNNING_WHEN_INTERRUPTED : NOT_STARTED_WHEN_INTERRUPTED
+              }`,
             },
             ...(metadata && Object.keys(metadata).length > 0 ? { metadata } : {}),
             executed: tool.executed === true,
@@ -559,6 +561,12 @@ const layer = Layer.effect(
     })
   }),
 )
+
+// A call interrupted while running may have changed files, started processes or contacted services, and the journal
+// cannot tell. Saying so lets the model verify the current state instead of repeating a possibly completed action.
+export const RUNNING_WHEN_INTERRUPTED =
+  "It was running when the process stopped, so its effects are unknown. Check the current state (files, processes, services) before running it again."
+export const NOT_STARTED_WHEN_INTERRUPTED = "Its input was incomplete, so it did not run."
 
 export const node = makeLocationNode({
   service: Service,
