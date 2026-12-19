@@ -50,7 +50,7 @@ describe("TestDatabase", () => {
         foreign_keys: 1,
         busy_timeout: 5000,
         journal_mode: "memory",
-        synchronous: 1,
+        synchronous: 2,
         cache_size: -64000,
       })
       expect(yield* read.pipe(Effect.provide(TestDatabase.layer))).toEqual(expected)

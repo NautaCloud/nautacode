@@ -25,6 +25,17 @@ export type Options = typeof Options.Type
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/storage/Database") {}
 
+export type SynchronousMode = "NORMAL" | "FULL" | "EXTRA"
+
+/**
+ * `NAUTACODE_DB_SYNCHRONOUS` chooses how hard commits are flushed: `normal` (fastest; a power cut can lose the most
+ * recent commits), `full` (the default) or `extra`. Anything else falls back to `full`, never to a weaker mode.
+ */
+export const synchronousMode = (env: Readonly<Record<string, string | undefined>>): SynchronousMode => {
+  const value = env.NAUTACODE_DB_SYNCHRONOUS?.trim().toLowerCase()
+  return value === "normal" ? "NORMAL" : value === "extra" ? "EXTRA" : "FULL"
+}
+
 // The bootstrap lock is scoped to the database being built, never to this
 // module: on workerd every Durable Object in an isolate shares module state, and
 // releasing a shared semaphore resumes the waiting object's fiber inside the
@@ -40,7 +51,12 @@ const databaseLayer = (lock: Effect.Effect<Semaphore.Semaphore>, legacyCredentia
       // Durable Object SQLite rejects tuning pragmas and `PRAGMA foreign_keys` (which it enforces by default).
       if (!EffectDrizzleSqlite.managesTransactionsNatively(db.$client)) {
         yield* db.run("PRAGMA journal_mode = WAL")
-        yield* db.run("PRAGMA synchronous = NORMAL")
+        // Durability first: with WAL, NORMAL can lose the last committed transactions on a power cut, and a lost
+        // tool-call record is exactly what crash recovery relies on. See docs/design/execution-journal.md.
+        const mode = synchronousMode(process.env)
+        yield* db.run(`PRAGMA synchronous = ${mode}`)
+        // macOS fsync does not flush the drive cache; fullfsync does.
+        if (mode !== "NORMAL" && process.platform === "darwin") yield* db.run("PRAGMA fullfsync = ON")
         yield* db.run("PRAGMA busy_timeout = 5000")
         yield* db.run("PRAGMA cache_size = -64000")
         yield* db.run("PRAGMA foreign_keys = ON")
