@@ -29,3 +29,18 @@ NautaCode keeps a background server. The variable must be set **for the process 
 ## Tests / Pruebas
 
 `packages/core/test/task-budget.test.ts` (10): parsing, task boundaries, answers with no cost, each ceiling, both, the message, a fresh task. A runner scenario in `core/test/session-runner.test.ts`: after one answer reports 1,000 tokens against a 500-token budget the next step is refused before any request, and a new message asks the model again.
+
+
+## Confirm before an expensive request / Confirmar antes de una solicitud cara (NC-025)
+
+```bash
+NAUTACODE_CONFIRM_ABOVE_USD=0.50 nautacode        # ask when the next request is estimated at $0.50 or more
+NAUTACODE_CONFIRM_ABOVE_TOKENS=150000 nautacode   # or by size; both can be set
+```
+
+Before each model request NautaCode estimates its **input**: the size of the conversation so far, priced at the model's catalog input rate as if none of it were cached. If the estimate reaches a threshold, you are asked first, for example `about 180,000 input tokens ≈ $0.54 on acme/big, an estimate`. Yes sends the request (and it is not asked again for the retries of that step); no ends the turn without sending anything and says so. The question never becomes a standing rule.
+
+- **It is an estimate and a floor, not a forecast.** It cannot see the answer, the tool calls that follow, or later steps, so a long task costs more than one request's input. Compaction and cached input make the real bill lower or higher.
+- **No invented prices.** If the model has no catalog rate the question says `(price unknown)` and a dollar threshold is not applied; use the token threshold for those models.
+- Tests: `packages/core/test/cost-guard.test.ts` (13) and a runner scenario where a yes sends the request and a no sends nothing.
+- Not done: showing the estimate before every request without a threshold, an estimate for a whole task, and a configuration-file key (it is an environment variable of the server process, like the budget).

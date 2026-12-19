@@ -22,6 +22,7 @@ const en = {
   "hint.quota": "The provider reports no quota or credit left.",
   "hint.charge": "Retrying may be charged again by the provider.",
   "hint.budget": "The task budget is used up. Send a new message to start another task.",
+  "hint.declined": "The request was not sent because it was declined. Send a message again to ask once more.",
   "transfer.redacted": "Secret hiding is on: {count} possible secrets hidden from the provider so far (best effort).",
   "transfer.line": "Data this session: ↑ {sent} sent, ↓ {received} received",
   "transfer.warn": "⚠ This session has moved {used} of data (your limit is {limit}). This is NautaCode's own count, not your carrier's.",
@@ -43,6 +44,7 @@ const es: Record<Key, string> = {
   "hint.quota": "El proveedor indica que no queda cuota o crédito.",
   "hint.charge": "Reintentar puede volver a cobrarse en el proveedor.",
   "hint.budget": "Se agotó el presupuesto de la tarea. Envía un mensaje nuevo para empezar otra tarea.",
+  "hint.declined": "La solicitud no se envió porque se rechazó. Envía otro mensaje para volver a preguntar.",
   "transfer.redacted": "Ocultar secretos está activo: {count} posibles secretos ocultados al proveedor hasta ahora (mejor esfuerzo).",
   "transfer.line": "Datos de esta sesión: ↑ {sent} enviados, ↓ {received} recibidos",
   "transfer.warn":
@@ -67,6 +69,7 @@ const hintKeys: Record<string, Key> = {
   "provider.auth": "hint.auth",
   "provider.quota": "hint.quota",
   "budget.exhausted": "hint.budget",
+  "request.declined": "hint.declined",
 }
 
 /**

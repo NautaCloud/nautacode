@@ -57,7 +57,7 @@ interface Input {
     retry: boolean,
   ) => Effect.Effect<{ readonly retry: false } | SessionRunnerRetry.Decision>
   /** The task budget (NC-004): an error here ends the turn before any model request is made. */
-  readonly budget?: () => SessionError.Error | undefined
+  readonly budget?: () => Effect.Effect<SessionError.Error | undefined>
   readonly recoverContinuation: boolean
   /** A tool whose successful call ends this turn without another model step. */
   readonly endsTurnTool?: string
@@ -109,7 +109,7 @@ export const make = Effect.gen(function* () {
       started,
     })
     // A task that has spent its budget asks for nothing more: no request leaves the machine.
-    const exhausted = input.budget?.()
+    const exhausted = input.budget ? yield* input.budget() : undefined
     if (exhausted !== undefined) {
       yield* publisher.startAssistant()
       yield* publisher.failAssistant(exhausted)

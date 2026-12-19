@@ -7,6 +7,7 @@ import { Database } from "../../database/database.js"
 import { Bus } from "../../bus.js"
 import { Permission } from "../../permission.js"
 import { InterruptedRepeat } from "./interrupted-repeat.js"
+import { CostGuard } from "./cost-guard.js"
 import { TaskBudget } from "./task-budget.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
 import { ConnectionState } from "../../connection-state.js"
@@ -297,6 +298,7 @@ const layer = Layer.effect(
       let mediaRecoveries = MAX_MEDIA_RECOVERIES
       let recoverSignature = true
       let recoverContinuation = true
+      let costConfirmed = false
       let retryAttempt: number | undefined
       while (true) {
         // Reuse boundary preparation once; retries refresh context without delivering more input.
@@ -393,7 +395,27 @@ const layer = Layer.effect(
             ...(endsTurnTool === undefined ? {} : { endsTurnTool }),
             ...(stepLimitReached ? { lastStep: true } : {}),
             retryAttempt,
-            budget: () => TaskBudget.check(TaskBudget.fromEnv(), loaded.messages),
+            // The task budget ends the task for good; the cost question is asked once per step, not again on a retry.
+            budget: () =>
+              Effect.suspend(() => {
+                const stop = TaskBudget.check(TaskBudget.fromEnv(), loaded.messages)
+                if (stop !== undefined) return Effect.succeed(stop)
+                if (costConfirmed) return Effect.void as Effect.Effect<undefined>
+                const value = SessionCompaction.estimatePrompt(loaded)
+                return confirmCost({
+                  sessionID,
+                  agent: loaded.agent.id,
+                  model: `${loaded.model.ref.providerID}/${loaded.model.ref.id}`,
+                  estimate: CostGuard.estimate(loaded.model.cost, value.measured + value.estimated),
+                  threshold: CostGuard.fromEnv(),
+                }).pipe(
+                  Effect.tap((declined) =>
+                    Effect.sync(() => {
+                      if (declined === undefined) costConfirmed = true
+                    }),
+                  ),
+                )
+              }),
             retry: (cause, error, proposed) =>
               // Every failed call tells us whether the host was reachable; only connectivity failures degrade the state.
               Effect.sync(() => {
@@ -548,6 +570,7 @@ const layer = Layer.effect(
     })
 
     const interrupted = InterruptedRepeat.make(permission)
+    const confirmCost = CostGuard.confirm(permission)
 
     const settleStaleToolCalls = Effect.fn("SessionRunner.settleStaleToolCalls")(function* (
       sessionID: SessionSchema.ID,

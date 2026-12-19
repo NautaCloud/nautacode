@@ -316,11 +316,13 @@ const permissionFail = {
 }
 // Records what the runner asks the user, so a scenario can check the confirmation before an interrupted call is repeated.
 const permissionAsks: Array<{ action: string; resources: ReadonlyArray<string> }> = []
+// Set by a scenario to make the user refuse every question.
+let permissionDecline = false
 const permission = permissionLayer({
   assert: (input) =>
     Effect.sync(() => {
       permissionAsks.push({ action: input.action, resources: input.resources })
-    }),
+    }).pipe(Effect.andThen(() => (permissionDecline ? Effect.die(new Permission.DeclinedError()) : Effect.void))),
 })
 const transformTools = (registry: Tool.Interface, tools: Readonly<Record<string, ToolInfo>>, options?: Tool.Options) =>
   registry.transform((editor) =>
@@ -5703,6 +5705,44 @@ describe("SessionRunnerLLM", () => {
         : [],
     )
     expect(text).toContain("Fresh task")
+  })
+
+  scenario("asks before a request whose estimated input is over the threshold, and does not send it if declined", function* (s) {
+    const before = process.env.NAUTACODE_CONFIRM_ABOVE_TOKENS
+    process.env.NAUTACODE_CONFIRM_ABOVE_TOKENS = "1"
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => {
+        permissionDecline = false
+        if (before === undefined) delete process.env.NAUTACODE_CONFIRM_ABOVE_TOKENS
+        else process.env.NAUTACODE_CONFIRM_ABOVE_TOKENS = before
+      }),
+    )
+    permissionAsks.length = 0
+    yield* s.llm.push(TestLLM.text("Sent after yes", "text-yes"))
+    yield* s.runPrompt("A request that is bigger than one token")
+    const questions = permissionAsks.filter((ask) => ask.action === "expensive_request")
+    expect(questions).toHaveLength(1)
+    expect(questions[0]?.resources[0]).toContain("input tokens")
+    expect(questions[0]?.resources[0]).toContain("an estimate")
+    const text = () =>
+      s.messages.pipe(
+        Effect.map((messages) =>
+          messages.flatMap((message) =>
+            message.type === "assistant" ? message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])) : [],
+          ),
+        ),
+      )
+    expect(yield* text()).toContain("Sent after yes")
+
+    // Now the user says no: no request is made and the turn says why.
+    permissionDecline = true
+    permissionAsks.length = 0
+    yield* s.llm.push(TestLLM.text("Must not be sent", "text-no"))
+    yield* s.runPrompt("Another request")
+    expect(permissionAsks.filter((ask) => ask.action === "expensive_request")).toHaveLength(1)
+    expect(yield* text()).not.toContain("Must not be sent")
+    const errors = (yield* s.messages).flatMap((message) => (message.type === "assistant" && message.error ? [message.error] : []))
+    expect(errors.map((error) => error.type)).toContain("request.declined")
   })
 
   scenario("preserves a stale subagent child session in its model-visible failure", function* (s) {
