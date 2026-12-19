@@ -2,6 +2,33 @@
 
 Estado: **planificado**. Nada de este plan está implementado salvo donde se indica. Fecha: 2026-12-18.
 
+## Progreso (2026-12-19)
+
+Lo único que está implementado es lo marcado "hecho". Todo lo demás sigue **planificado**.
+
+| Issue | Estado | Evidencia |
+|---|---|---|
+| NC-020 `doctor` (#23) | Hecho | #50; 26 tests, probado el comando real |
+| NC-021 proxy y CA (#24) | Hecho | #49; el runtime ya lo soportaba, se fijó con 4 tests y `docs/network.md` |
+| NC-036 plantillas bilingües (#39) | Hecho | #59 |
+| NC-038 historial (#41) | Resuelto sin reescribir | #53; clone de ~1 GB a 14 MB |
+| NC-041 guardia de archivos grandes (#43) | Hecho | #46; probado en CI |
+| NC-034 guía de contribución (#37) | Hecho | #56 |
+| NC-016 harness de fallas (#16) | Parcial | #48; falta usarlo contra el código de retry/recuperación (#5-#11) |
+| NC-019 distribución npm (#19) | Parcial | #54; ensayo en CI `0.1.0-rc.0` pasó en Ubuntu, macOS y Windows; **falta publicar** (cuenta npm, token, entorno con aprobador) |
+| NC-022 instalación offline (#25) | Parcial | #58; falta probar convivencia con OpenCode y los archivos en Linux/Windows |
+| NC-028 tráfico saliente (#31) | Parcial | #52; arreglada una fuga por defecto (actualizador); falta prueba de hosts inesperados |
+| NC-031 reporte de tamaño (#34) | Parcial | #47; faltan presupuestos |
+| NC-033 instalación de contribuidor (#36) | Investigado, abierto | 1.1 GB limpio; nada seguro que quitar sin decidir sobre tests de `workerd` y el SDK de Claude Agent |
+| NC-042 referencias a OpenCode (#51) | Abierta | hallazgo de NC-028 |
+| NC-001 a NC-015, NC-017, NC-018, NC-023 a NC-027, NC-029, NC-030, NC-032, NC-035, NC-037, NC-039 | **No iniciado** | — |
+
+Hallazgos que cambian el plan:
+
+- **NC-006 (reintentos):** el código heredado ya tiene una política de reintentos madura (`packages/core/src/model-retry.ts`: backoff exponencial con jitter, `Retry-After`, ventana de una hora para "sin red", certificados como fallo permanente, tope de timeouts, reintento de un solo disparo solo si el proveedor no ejecutó). Lo que falta es avisar cuando un reintento puede volver a cobrar y respetar la política de aprobación.
+- **NC-029 (español):** la TUI no tiene capa de i18n (`util/locale.ts` solo da formato). Hay que construirla antes de traducir.
+- **Actualizador:** estaba activo en builds de release y habría ofrecido OpenCode como actualización; ahora es inerte hasta que exista un canal verificado.
+
 ## 1. Decisiones tomadas
 
 | Tema | Decisión |

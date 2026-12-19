@@ -1,6 +1,6 @@
 # NautaCode roadmap
 
-All items below are planned. No resilience milestone is implemented by the bootstrap. Follow each issue for scope and status. There are no promised release dates.
+Items are planned unless an issue says otherwise. No resilience milestone (M2) is implemented yet. Done so far: `nautacode doctor`, proxy and certificate documentation and tests, the large-file CI guard, the PR size report, bilingual templates, a contributor setup guide and the npm release pipeline (not yet published). See [docs/maintainer/implementation-plan.md](docs/maintainer/implementation-plan.md) for the status of each issue. There are no promised release dates.
 
 ## M1 — NautaCloud integration
 
