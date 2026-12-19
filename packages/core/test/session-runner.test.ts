@@ -5670,6 +5670,41 @@ describe("SessionRunnerLLM", () => {
     expect(permissionAsks).toEqual([{ action: "repeat_interrupted", resources: ["echo"] }])
   })
 
+  scenario("stops asking the model once the task has used its token budget, and resets on the next message", function* (s) {
+    const before = process.env.NAUTACODE_TASK_BUDGET_TOKENS
+    process.env.NAUTACODE_TASK_BUDGET_TOKENS = "500"
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => {
+        if (before === undefined) delete process.env.NAUTACODE_TASK_BUDGET_TOKENS
+        else process.env.NAUTACODE_TASK_BUDGET_TOKENS = before
+      }),
+    )
+    // The first answer asks for a tool and reports 1,000 tokens; the budget is 500, so the next step must not run.
+    yield* s.llm.push(
+      TestLLM.complete(
+        { reason: "tool-calls", usage: { inputTokens: 1_000, nonCachedInputTokens: 1_000, outputTokens: 0 } },
+        StreamEvent.toolCall({ id: "call-budget", name: "echo", input: { text: "x" } }),
+      ),
+    )
+    yield* s.runPrompt("Spend the budget")
+    const assistants = (yield* s.messages).flatMap((message) => (message.type === "assistant" ? [message] : []))
+    // One answer reached the provider (the tool call); the next step was refused before any request was made.
+    expect(assistants.filter((message) => message.finish === "tool-calls")).toHaveLength(1)
+    const failed = assistants.flatMap((message) => (message.error?.type === "budget.exhausted" ? [message.error] : []))
+    expect(failed).toHaveLength(1)
+    expect(failed[0]?.message).toContain("Task budget reached")
+    expect(failed[0]?.message).toContain("1,000 of the 500 token budget")
+    // A new message is a new task with a fresh budget, so the model is asked again.
+    yield* s.llm.push(TestLLM.text("Fresh task", "text-fresh"))
+    yield* s.runPrompt("Another task")
+    const text = (yield* s.messages).flatMap((message) =>
+      message.type === "assistant"
+        ? message.content.flatMap((part) => (part.type === "text" ? [part.text] : []))
+        : [],
+    )
+    expect(text).toContain("Fresh task")
+  })
+
   scenario("preserves a stale subagent child session in its model-visible failure", function* (s) {
     yield* s.admit("Recover interrupted subagent")
     yield* SessionInbox.promote(s.db, s.bus, sessionID, "steer")

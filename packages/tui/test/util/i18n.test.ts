@@ -46,6 +46,7 @@ describe("error hints", () => {
     expect(errorHints("es", { type: "provider.rate-limit", message: "x" })).toEqual([catalogs.es["hint.rateLimit"]])
     expect(errorHints("es", { type: "provider.auth", message: "x" })).toEqual([catalogs.es["hint.auth"]])
     expect(errorHints("es", { type: "provider.quota", message: "x" })).toEqual([catalogs.es["hint.quota"]])
+    expect(errorHints("es", { type: "budget.exhausted", message: "x" })).toEqual([catalogs.es["hint.budget"]])
   })
 
   test("adds the charge warning when the server says a retry can be charged again", () => {
