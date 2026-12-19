@@ -62,7 +62,7 @@ test("medium and high add web tools to exploration and group instruction loads",
     expect(partPath({ type: "tool", name: "webfetch" }, verbosity)).toEqual(["exploration"])
     expect(partPath({ type: "tool", name: "websearch" }, verbosity)).toEqual(["exploration"])
     expect(partPath({ type: "tool", name: "shell" }, verbosity)).toEqual([])
-    expect(messagePath(instruction("i", ["CLAUDE.md"]), verbosity)).toEqual(["instructions"])
+    expect(messagePath(instruction("i", ["AGENTS.md"]), verbosity)).toEqual(["instructions"])
   }
 })
 
@@ -71,7 +71,7 @@ test("low wraps tools, thoughts and instruction loads in activity; text and othe
   expect(partPath({ type: "tool", name: "read" }, "low")).toEqual(["activity", "exploration"])
   expect(partPath({ type: "tool", name: "shell" }, "low")).toEqual(["activity"])
   expect(partPath({ type: "text" }, "low")).toEqual([])
-  expect(messagePath(instruction("i", ["CLAUDE.md"]), "low")).toEqual(["activity", "instructions"])
+  expect(messagePath(instruction("i", ["AGENTS.md"]), "low")).toEqual(["activity", "instructions"])
   expect(messagePath({ type: "user", id: "u", text: "hi", time: { created: 1 } }, "low")).toEqual([])
   // Shell/subagent completion notices are ordinary synthetic messages without instruction metadata.
   expect(
@@ -97,7 +97,7 @@ test("low hydration nests subgroups inside one activity group per run", () => {
       tool("r1", "read"),
       tool("r2", "grep"),
     ]),
-    instruction("i", ["CLAUDE.md"]),
+    instruction("i", ["AGENTS.md"]),
     assistant("b", [tool("sh", "shell"), tool("r3", "read"), { type: "text", text: "Done" }], "stop"),
   ]
   const rows = reduceSessionRows(messages, new Set(), false, "low")
@@ -122,8 +122,8 @@ test("low hydration nests subgroups inside one activity group per run", () => {
 test("medium hydration keeps production shape plus instruction groups", () => {
   const messages: SessionMessageInfo[] = [
     assistant("a", [tool("r1", "read"), tool("w1", "webfetch")]),
-    instruction("i1", ["CLAUDE.md"]),
-    instruction("i2", ["packages/tui/CLAUDE.md"]),
+    instruction("i1", ["AGENTS.md"]),
+    instruction("i2", ["packages/tui/AGENTS.md"]),
     assistant("b", [tool("sh", "shell")]),
   ]
   const rows = reduceSessionRows(messages, new Set(), false, "medium")
@@ -228,8 +228,8 @@ test("activity summary counts distinct instruction files and skips redacted thou
       { type: "reasoning", text: "Plan", time: { created: 1, completed: 2 } },
       tool("r1", "read"),
     ]),
-    instruction("i1", ["CLAUDE.md", "src/CLAUDE.md"]),
-    instruction("i2", ["src/CLAUDE.md", "docs/CLAUDE.md"]),
+    instruction("i1", ["AGENTS.md", "src/AGENTS.md"]),
+    instruction("i2", ["src/AGENTS.md", "docs/AGENTS.md"]),
   ]
   const activity = reduceSessionRows(messages, new Set(), false, "low")[0]
   if (activity.type !== "group") throw new Error("Expected activity")

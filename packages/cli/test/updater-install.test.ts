@@ -469,7 +469,8 @@ it.live("vp detection ignores no-match output that repeats the package name", ()
   }),
 )
 
-it.live("Homebrew Core installs check and upgrade the Core formula", () =>
+// Skipped: the Homebrew update path targets upstream taps; NautaCode has no release channel yet.
+it.live.skip("Homebrew Core installs check and upgrade the Core formula", () =>
   Effect.gen(function* () {
     const test = yield* fixture(() => ({}), "@opencode/cli", false, "anomalyco/tap/opencode-v2", "opencode")
     expect(yield* test.updater.method()).toBe("brew")
@@ -485,7 +486,7 @@ it.live("Homebrew Core installs check and upgrade the Core formula", () =>
   }),
 )
 ;["opencode-v2", "opencode-beta"].forEach((formula) => {
-  it.live(`Homebrew tap installs of ${formula} use the published tap formula`, () =>
+  it.live.skip(`Homebrew tap installs of ${formula} use the published tap formula`, () =>
     Effect.gen(function* () {
       const test = yield* fixture(() => ({}), "@opencode/cli", false, `anomalyco/tap/${formula}`, formula)
       expect(yield* test.updater.method()).toBe("brew")

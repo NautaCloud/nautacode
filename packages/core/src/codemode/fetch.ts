@@ -111,11 +111,11 @@ const fetchOpencode = (url: string, init: Init) =>
     const path = yield* CodeModeApi.path(url, execution.sessionID)
     const api = Option.getOrElse(yield* Effect.serviceOption(CodeModeApi.Service), () => CodeModeApi.unavailable)
     const method = (init.method ?? "GET").toUpperCase()
-    // The call is checked as the `opencode api` command that would make it, so shell rules for that command cover it
+    // The call is checked as the `nautacode api` command that would make it, so shell rules for that command cover it
     // too, and saving approval saves what the shell tool saves for it.
     yield* ask(permission, url, {
       action: "shell",
-      resources: [`opencode api ${method.toLowerCase()} ${path}`],
+      resources: [`nautacode api ${method.toLowerCase()} ${path}`],
       save: ["opencode *"],
       metadata: display([url, init]),
       ...Permission.invocation(execution),

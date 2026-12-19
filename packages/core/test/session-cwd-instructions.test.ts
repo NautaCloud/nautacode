@@ -135,11 +135,11 @@ describe("SessionCwdInstructions", () => {
     }),
   )
 
-  it.effect("reports a machine cwd and loads its CLAUDE.md", () =>
+  it.effect("reports a machine cwd and loads its AGENTS.md", () =>
     Effect.gen(function* () {
       const gpu = machine("gpu")
       yield* gpu.files.mkdir("/work/app")
-      yield* gpu.files.write("/work/app/CLAUDE.md", bytes("Use pnpm."))
+      yield* gpu.files.write("/work/app/AGENTS.md", bytes("Use pnpm."))
 
       const loaded = yield* readInitial(yield* load(at(gpu, "/work/app")))
 
@@ -152,19 +152,19 @@ describe("SessionCwdInstructions", () => {
           "</env>",
         ].join("\n"),
       )
-      expect(loaded.text).toContain("Instructions from: gpu:/work/app/CLAUDE.md\nUse pnpm.")
+      expect(loaded.text).toContain("Instructions from: gpu:/work/app/AGENTS.md\nUse pnpm.")
     }),
   )
 
-  it.effect("prefers CLAUDE.md over CLAUDE.md and falls back to CLAUDE.md alone", () =>
+  it.effect("prefers AGENTS.md over CLAUDE.md and falls back to CLAUDE.md alone", () =>
     Effect.gen(function* () {
       const gpu = machine("gpu")
       yield* gpu.files.mkdir("/work/app")
-      yield* gpu.files.write("/work/app/CLAUDE.md", bytes("Agents rules"))
+      yield* gpu.files.write("/work/app/AGENTS.md", bytes("Agents rules"))
       yield* gpu.files.write("/work/app/CLAUDE.md", bytes("Claude rules"))
 
       const both = yield* readInitial(yield* load(at(gpu, "/work/app")))
-      expect(both.text).toContain("Instructions from: gpu:/work/app/CLAUDE.md\nAgents rules")
+      expect(both.text).toContain("Instructions from: gpu:/work/app/AGENTS.md\nAgents rules")
       expect(both.text).not.toContain("Claude rules")
 
       yield* gpu.files.remove("/work/app/AGENTS.md")
@@ -173,7 +173,7 @@ describe("SessionCwdInstructions", () => {
     }),
   )
 
-  withoutClaude.effect("reads only CLAUDE.md when CLAUDE.md is not configured", () => {
+  withoutClaude.effect("reads only AGENTS.md when CLAUDE.md is not configured", () => {
     const gpu = machine("gpu")
     return Effect.gen(function* () {
       yield* gpu.files.mkdir("/work/app")
@@ -192,14 +192,14 @@ describe("SessionCwdInstructions", () => {
         path: posix,
       })
       yield* local.files.mkdir("/elsewhere")
-      yield* local.files.write("/elsewhere/CLAUDE.md", bytes("Elsewhere rules"))
+      yield* local.files.write("/elsewhere/AGENTS.md", bytes("Elsewhere rules"))
 
       const loaded = yield* readInitial(yield* load(at(local, "/elsewhere")))
 
       expect(loaded.text).toContain("  Working directory: /elsewhere")
       expect(loaded.text).toContain(`  Platform: ${process.platform}`)
       expect(loaded.text).not.toContain("Workspace root folder")
-      expect(loaded.text).toContain("Instructions from: /elsewhere/CLAUDE.md\nElsewhere rules")
+      expect(loaded.text).toContain("Instructions from: /elsewhere/AGENTS.md\nElsewhere rules")
     }),
   )
 
@@ -208,8 +208,8 @@ describe("SessionCwdInstructions", () => {
       const gpu = machine("gpu")
       yield* gpu.files.mkdir("/work/app")
       yield* gpu.files.mkdir("/work/other")
-      yield* gpu.files.write("/work/app/CLAUDE.md", bytes("App rules"))
-      yield* gpu.files.write("/work/other/CLAUDE.md", bytes("Other rules"))
+      yield* gpu.files.write("/work/app/AGENTS.md", bytes("App rules"))
+      yield* gpu.files.write("/work/other/AGENTS.md", bytes("Other rules"))
 
       const initialized = yield* readInitial(yield* load(at(gpu, "/work/app")))
       const updated = yield* readUpdate(yield* load(at(gpu, "/work/other")), initialized)
@@ -217,7 +217,7 @@ describe("SessionCwdInstructions", () => {
       expect(updated.changed).toBe(true)
       expect(updated.text).toContain("The environment you are running in is now:")
       expect(updated.text).toContain("  Working directory: gpu:/work/other")
-      expect(updated.text).toContain("Instructions from: gpu:/work/other/CLAUDE.md\nOther rules")
+      expect(updated.text).toContain("Instructions from: gpu:/work/other/AGENTS.md\nOther rules")
     }),
   )
 
@@ -226,7 +226,7 @@ describe("SessionCwdInstructions", () => {
       const gpu = machine("gpu")
       yield* gpu.files.mkdir("/work/app")
       yield* gpu.files.mkdir("/work/other")
-      yield* gpu.files.write("/work/app/CLAUDE.md", bytes("App rules"))
+      yield* gpu.files.write("/work/app/AGENTS.md", bytes("App rules"))
 
       const initialized = yield* readInitial(yield* load(at(gpu, "/work/app")))
       const updated = yield* readUpdate(yield* load(at(gpu, "/work/other")), initialized)
@@ -268,11 +268,11 @@ describe("SessionCwdInstructions", () => {
         .pipe(Effect.orDie)
       const gpu = flaky("gpu")
       yield* gpu.environment.files.mkdir("/work/app")
-      yield* gpu.environment.files.write("/work/app/CLAUDE.md", bytes("App rules"))
+      yield* gpu.environment.files.write("/work/app/AGENTS.md", bytes("App rules"))
 
       const first = yield* load(at(gpu.environment, "/work/app"), sessionID)
       const initialized = yield* readInitial(first)
-      expect(initialized.text).toContain("Instructions from: gpu:/work/app/CLAUDE.md\nApp rules")
+      expect(initialized.text).toContain("Instructions from: gpu:/work/app/AGENTS.md\nApp rules")
       // Persist the initialized state so subsequent transient failures preserve it via InstructionState.
       const observed = yield* InstructionState.observe(db, first, sessionID)
       yield* InstructionState.initialize(db, sessionID, 1, observed.current)
@@ -283,11 +283,11 @@ describe("SessionCwdInstructions", () => {
     }),
   )
 
-  withoutProject.effect("skips cwd CLAUDE.md when project discovery is disabled", () =>
+  withoutProject.effect("skips cwd AGENTS.md when project discovery is disabled", () =>
     Effect.gen(function* () {
       const gpu = machine("gpu")
       yield* gpu.files.mkdir("/work/app")
-      yield* gpu.files.write("/work/app/CLAUDE.md", bytes("Should stay skipped"))
+      yield* gpu.files.write("/work/app/AGENTS.md", bytes("Should stay skipped"))
 
       const loaded = yield* readInitial(yield* load(at(gpu, "/work/app")))
       expect(loaded.values["core/cwd-instructions"]).toBeUndefined()
@@ -302,7 +302,7 @@ describe("SessionCwdInstructions", () => {
         path: posix,
       })
       yield* local.files.mkdir("/repo")
-      yield* local.files.write("/repo/CLAUDE.md", bytes("Root rules"))
+      yield* local.files.write("/repo/AGENTS.md", bytes("Root rules"))
 
       const loaded = yield* readInitial(yield* load(at(local, "/repo")))
       expect(loaded.values["core/cwd-instructions"]).toBeUndefined()
@@ -335,7 +335,7 @@ describe("SessionCwdInstructions", () => {
   })
 
   testEffect(Layer.empty).effect(
-    "boots a wrk_ workspace cold without waking it, then loads /workspace/CLAUDE.md on the first step after connect",
+    "boots a wrk_ workspace cold without waking it, then loads /workspace/AGENTS.md on the first step after connect",
     () => {
       const workspaceID = Workspace.ID.make("wrk_cold_then_warm")
       const calls: string[] = []
@@ -386,14 +386,14 @@ describe("SessionCwdInstructions", () => {
         expect(cold.values["core/cwd-instructions"]).toBeUndefined()
         expect(calls).toEqual([])
 
-        // First tool wakes the workspace and populates /workspace/CLAUDE.md.
+        // First tool wakes the workspace and populates /workspace/AGENTS.md.
         yield* environment.files.mkdir("/workspace")
-        yield* environment.files.write("/workspace/CLAUDE.md", bytes("Workspace rules"))
+        yield* environment.files.write("/workspace/AGENTS.md", bytes("Workspace rules"))
         expect(calls).toEqual(["create", "connect"])
 
-        // Step 2: workspace is now connected -> loads /workspace/CLAUDE.md even with cwd unset.
+        // Step 2: workspace is now connected -> loads /workspace/AGENTS.md even with cwd unset.
         const warm = yield* readInitial(yield* load(undefined))
-        expect(warm.text).toContain("Instructions from: /workspace/CLAUDE.md\nWorkspace rules")
+        expect(warm.text).toContain("Instructions from: /workspace/AGENTS.md\nWorkspace rules")
       }).pipe(Effect.provide(wrkLayer))
     },
   )
@@ -459,17 +459,17 @@ describe("SessionCwdInstructions", () => {
           .run()
           .pipe(Effect.orDie)
         yield* memory.files.mkdir("/workspace/packages/app")
-        yield* memory.files.write("/workspace/CLAUDE.md", bytes("Recovered workspace rules"))
+        yield* memory.files.write("/workspace/AGENTS.md", bytes("Recovered workspace rules"))
 
         // Step 1: transient RPC failure does not block initialization (returns removed).
         const failed = yield* readInitial(yield* load(undefined, sessionID))
         expect(failed.values["core/cwd-instructions"]).toBeUndefined()
 
-        // Step 2: RPC recovers -> walks up from /workspace/packages/app to /workspace/CLAUDE.md.
+        // Step 2: RPC recovers -> walks up from /workspace/packages/app to /workspace/AGENTS.md.
         state.failing = false
         const list = yield* load(undefined, sessionID)
         const recovered = yield* readInitial(list)
-        expect(recovered.text).toContain("Instructions from: /workspace/CLAUDE.md\nRecovered workspace rules")
+        expect(recovered.text).toContain("Instructions from: /workspace/AGENTS.md\nRecovered workspace rules")
         const observed = yield* InstructionState.observe(db, list, sessionID)
         yield* InstructionState.initialize(db, sessionID, 1, observed.current)
 
@@ -482,7 +482,7 @@ describe("SessionCwdInstructions", () => {
   )
 
   testEffect(Layer.empty).effect(
-    "loads all ancestor CLAUDE.md files up to project root on a wrk_ location when cwd is nested",
+    "loads all ancestor AGENTS.md files up to project root on a wrk_ location when cwd is nested",
     () => {
       const workspaceID = Workspace.ID.make("wrk_multi_ancestor")
       const memory = Environment.workspace(workspaceID, Environment.makeMemoryDriver())
@@ -523,15 +523,15 @@ describe("SessionCwdInstructions", () => {
       )
       return Effect.gen(function* () {
         yield* memory.files.mkdir("/workspace/packages/app")
-        yield* memory.files.write("/workspace/CLAUDE.md", bytes("workspace root rules"))
-        yield* memory.files.write("/workspace/packages/app/CLAUDE.md", bytes("workspace app rules"))
+        yield* memory.files.write("/workspace/AGENTS.md", bytes("workspace root rules"))
+        yield* memory.files.write("/workspace/packages/app/AGENTS.md", bytes("workspace app rules"))
 
-        // Both /workspace/packages/app/CLAUDE.md and /workspace/CLAUDE.md load in nearest-to-farthest order.
+        // Both /workspace/packages/app/AGENTS.md and /workspace/AGENTS.md load in nearest-to-farthest order.
         const both = yield* readInitial(yield* load(at(workspaceEnv, "/workspace/packages/app")))
         expect(both.text).toContain(
           [
-            "Instructions from: /workspace/packages/app/CLAUDE.md\nworkspace app rules",
-            "Instructions from: /workspace/CLAUDE.md\nworkspace root rules",
+            "Instructions from: /workspace/packages/app/AGENTS.md\nworkspace app rules",
+            "Instructions from: /workspace/AGENTS.md\nworkspace root rules",
           ].join("\n\n"),
         )
 
@@ -539,15 +539,15 @@ describe("SessionCwdInstructions", () => {
         const fallback = yield* readInitial(yield* load(undefined))
         expect(fallback.text).toContain(
           [
-            "Instructions from: /workspace/packages/app/CLAUDE.md\nworkspace app rules",
-            "Instructions from: /workspace/CLAUDE.md\nworkspace root rules",
+            "Instructions from: /workspace/packages/app/AGENTS.md\nworkspace app rules",
+            "Instructions from: /workspace/AGENTS.md\nworkspace root rules",
           ].join("\n\n"),
         )
 
         // If one ancestor fails transiently on initial load, successfully read ancestors are preserved.
         state.failApp = true
         const partial = yield* readInitial(yield* load(at(workspaceEnv, "/workspace/packages/app")))
-        expect(partial.text).toContain("Instructions from: /workspace/CLAUDE.md\nworkspace root rules")
+        expect(partial.text).toContain("Instructions from: /workspace/AGENTS.md\nworkspace root rules")
         expect(partial.text).not.toContain("workspace app rules")
       }).pipe(Effect.provide(wrkLayer))
     },

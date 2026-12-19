@@ -40,8 +40,8 @@ that the user says differ, for example when the bug is in another install.
 Collect these values when possible:
 
 - opencode version: run `opencode --version`.
-- Client: the TUI, the desktop app, `opencode run`, the web app, or a server
-  started with `opencode serve`.
+- Client: the TUI, the desktop app, `nautacode run`, the web app, or a server
+  started with `nautacode serve`.
 - Model and provider: the provider and model ID in use when the problem
   happened, if the problem involves a model.
 - Operating system: run `uname -a` on Unix-like systems, or `ver` on Windows.

@@ -157,7 +157,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
               onListen: (address, shutdown) =>
                 Effect.gen(function* () {
                   if (!config.password) yield* ServiceConfig.password(password)
-                  const registrationInterval = process.env.OPENCODE_TEST_HOME
+                  const registrationInterval = process.env.NAUTACODE_TEST_HOME
                     ? Number(process.env.OPENCODE_SERVICE_REGISTRATION_INTERVAL_MS)
                     : Number.NaN
                   return yield* ServiceRegistration.register({
@@ -180,7 +180,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
         Effect.catch((error) => {
           if (findIncumbent === undefined || !addressInUse(error)) return Effect.fail(error)
           return Effect.gen(function* () {
-            const bindTimeout = process.env.OPENCODE_TEST_HOME
+            const bindTimeout = process.env.NAUTACODE_TEST_HOME
               ? Number(process.env.OPENCODE_SERVICE_BIND_TIMEOUT_MS)
               : Number.NaN
             const deadline = Date.now() + (Number.isFinite(bindTimeout) && bindTimeout > 0 ? bindTimeout : 15_000)

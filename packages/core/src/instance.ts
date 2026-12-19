@@ -143,11 +143,11 @@ export interface Options {
   // Filesystem config discovery; true (default) is today's behavior. When
   // false the instance boots vanilla: no upward config scan, no global config
   // dir, no plugin-dir loading or ambient plugin module imports, no boot-time
-  // CLAUDE.md discovery. Wellknown integration config and host-injected values
+  // AGENTS.md discovery. Wellknown integration config and host-injected values
   // still apply, and a config value that explicitly names something
   // file-backed (a skill path, an MCP command) is a request, not discovery.
   // Use-triggered behavior also stays: reading a file still injects nested
-  // CLAUDE.md instructions — that is session-time context, not boot-time
+  // AGENTS.md instructions — that is session-time context, not boot-time
   // population.
   readonly discovery?: boolean
   // Child replacements for this instance (or all replacements when `host` is omitted). With `host`, global
