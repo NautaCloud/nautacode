@@ -38,6 +38,22 @@ bun run script/verify-package.ts
 
 Run the same workflow with `publish` on and approve the `npm` environment. Platform packages are published first and `nautacode` last, so an install never sees a main package whose binary package is missing. A version with a `-` (for example `0.1.0-rc.1`) is published under the `next` tag; a plain version under `latest`.
 
+## After publishing: update the README
+
+`docs/maintainer/README.release-draft.md` (and the Spanish draft) holds `<<PLACEHOLDERS>>`. Replace each only with a value you have just checked; never copy the draft over `README.md` with placeholders left. What is already verified, and what to fill in:
+
+| Placeholder | Fill with | Already verified? |
+|---|---|---|
+| `<<VERSION>>`, `<<RELEASE_DATE>>`, `<<RELEASE_NOTES_URL>>` | The published version, its date, and the GitHub release page you created | At publish time |
+| Supported platforms | Only the targets whose install-and-run check passed in the `smoke` job (today: Linux x64, macOS arm64 and Windows x64 runners) | Per run |
+| `<<VERIFIED_INSTALL_COMMAND>>` | `npm install -g nautacode`, after running it yourself on a clean machine | The tarball install is verified; the registry install is not until published |
+| Offline install | `npm install -g ./nautacode-<version>.tgz ./nautacode-cli-<os>-<arch>-<version>.tgz` from the files in the release, plus the `shasum -a 256` check against `SHA256SUMS` | The tarball install path is verified by `script/verify-package.ts` |
+| `<<VERIFIED_UNINSTALL_COMMAND>>` | `npm uninstall -g nautacode`, after running it yourself | No |
+| Updates | "NautaCode does not check for updates. Install the new version with npm when you choose to." | Yes: the updater is inert, see `docs/outbound-traffic.md` |
+| NautaCloud AI paragraph | Leave out until NC-001 and NC-002 ship and availability is verified | No |
+
+Do not list features marked `[PLANNED]` in the draft.
+
 ## What is not covered
 
 - **Code signing.** macOS Gatekeeper and Windows SmartScreen may warn on first run. Only SHA-256 checksums are provided (`dist/SHA256SUMS`, and the archives); document the warning in the release notes.
