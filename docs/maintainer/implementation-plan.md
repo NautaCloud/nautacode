@@ -2,32 +2,47 @@
 
 Estado: **planificado**. Nada de este plan está implementado salvo donde se indica. Fecha: 2026-12-18.
 
-## Progreso (2026-12-19)
+## Progreso (2026-12-19, segunda actualización)
 
-Lo único que está implementado es lo marcado "hecho". Todo lo demás sigue **planificado**.
+Lo único que está implementado es lo marcado "hecho" o "parcial", con el alcance que dice la columna de evidencia. Todo lo demás sigue **planificado**.
 
 | Issue | Estado | Evidencia |
 |---|---|---|
-| NC-020 `doctor` (#23) | Hecho | #50; 26 tests, probado el comando real |
-| NC-021 proxy y CA (#24) | Hecho | #49; el runtime ya lo soportaba, se fijó con 4 tests y `docs/network.md` |
+| NC-020 `doctor` (#23) | Hecho | #50 |
+| NC-021 proxy y CA (#24) | Hecho | #49 |
 | NC-036 plantillas bilingües (#39) | Hecho | #59 |
 | NC-038 historial (#41) | Resuelto sin reescribir | #53; clone de ~1 GB a 14 MB |
-| NC-041 guardia de archivos grandes (#43) | Hecho | #46; probado en CI |
+| NC-041 guardia de archivos grandes (#43) | Hecho | #46 |
 | NC-034 guía de contribución (#37) | Hecho | #56 |
-| NC-016 harness de fallas (#16) | Parcial | #48; falta usarlo contra el código de retry/recuperación (#5-#11) |
-| NC-019 distribución npm (#19) | Parcial | #54; ensayo en CI `0.1.0-rc.0` pasó en Ubuntu, macOS y Windows; **falta publicar** (cuenta npm, token, entorno con aprobador) |
-| NC-022 instalación offline (#25) | Parcial | #58; falta probar convivencia con OpenCode y los archivos en Linux/Windows |
-| NC-028 tráfico saliente (#31) | Parcial | #52; arreglada una fuga por defecto (actualizador); falta prueba de hosts inesperados |
+| NC-042 identidad OpenCode en solicitudes (#51) | Hecho | #66 y #71 (también se quitó el id de proyecto de las cabeceras) |
+| NC-005 estado de conexión (#5) | Parcial | #61; evento `connection.state.changed` y servicio, 14 tests; sin sondeo |
+| NC-006 reintentos seguros (#6) | Parcial | #62; ya existía una política madura (`docs/retries.md`); se añadió el aviso de posible cobro doble |
+| NC-009 journal (#9) | Parcial | #63; el log de eventos ya es el journal; ventanas de crash documentadas en `docs/design/execution-journal.md` |
+| NC-010 recuperación tras corte de luz (#10) | Parcial | #63 (`synchronous = FULL`, mensajes "efectos desconocidos") y #65 (confirmación antes de repetir una llamada interrumpida); falta escritura atómica de archivos y probar un corte real |
+| NC-017 textos en español (#17) | Parcial | #68; aviso de conexión y línea de reintento en español; sin revisar por un hablante nativo |
+| NC-018 documentación de baja conectividad (#18) | Parcial | #64 |
+| NC-026 modo de bajo consumo (#29) | Parcial | #69; **sin medición de CPU** |
+| NC-001 provider NautaCloud (#1) | Parcial | #67; solo pruebas de contrato con un servidor falso y la forma de configuración; **no hay código de NautaCloud** porque el contrato no existe |
+| NC-016 harness de fallas (#16) | Parcial | #48, usado ahora por #67 |
+| NC-019 distribución npm (#19) | Parcial | #54; ensayo en CI pasó; **falta publicar** |
+| NC-022 instalación offline (#25) | Parcial | #58 |
+| NC-028 tráfico saliente (#31) | Parcial | #52 (actualizador inerte) y #71; falta una prueba de hosts inesperados de sesión completa |
 | NC-031 reporte de tamaño (#34) | Parcial | #47; faltan presupuestos |
-| NC-033 instalación de contribuidor (#36) | Investigado, abierto | 1.1 GB limpio; nada seguro que quitar sin decidir sobre tests de `workerd` y el SDK de Claude Agent |
-| NC-042 referencias a OpenCode (#51) | Abierta | hallazgo de NC-028 |
-| NC-001 a NC-015, NC-017, NC-018, NC-023 a NC-027, NC-029, NC-030, NC-032, NC-035, NC-037, NC-039 | **No iniciado** | — |
+| NC-032 binario (#35) | Auditado, abierto | las variantes `-baseline` son idénticas a las normales (#70) |
+| NC-033 instalación de contribuidor (#36) | Investigado, abierto | 1.1 GB limpio; nada seguro que quitar |
+| NC-043 CPUs sin AVX2 (#70) | Abierta | requiere probar en hardware o emulación |
+| NC-002, NC-003, NC-004, NC-007, NC-008, NC-011 | **No iniciado** | NC-002 a NC-004 dependen del contrato de NautaCloud; NC-007, 008 y 011 dependen de lo que falta de NC-009/010 |
+| NC-012 a NC-015, NC-023 a NC-025, NC-027, NC-029, NC-030, NC-035, NC-037, NC-039 | **No iniciado** | NC-037 tiene dos issues marcadas `good first issue` (#38) |
 
 Hallazgos que cambian el plan:
 
-- **NC-006 (reintentos):** el código heredado ya tiene una política de reintentos madura (`packages/core/src/model-retry.ts`: backoff exponencial con jitter, `Retry-After`, ventana de una hora para "sin red", certificados como fallo permanente, tope de timeouts, reintento de un solo disparo solo si el proveedor no ejecutó). Lo que falta es avisar cuando un reintento puede volver a cobrar y respetar la política de aprobación.
-- **NC-029 (español):** la TUI no tiene capa de i18n (`util/locale.ts` solo da formato). Hay que construirla antes de traducir.
-- **Actualizador:** estaba activo en builds de release y habría ofrecido OpenCode como actualización; ahora es inerte hasta que exista un canal verificado.
+- **NC-006:** la política de reintentos heredada ya cubre casi todo (`docs/retries.md`).
+- **NC-009:** el log de eventos de sesión ya es el journal; no se construyó otro.
+- **NC-010:** la base usaba `synchronous = NORMAL`, que puede perder las últimas confirmaciones en un corte de luz. Ahora es `FULL`.
+- **NC-029:** la TUI no tenía capa de i18n; ahora existe una pequeña (`packages/tui/src/util/i18n.ts`) con solo los mensajes de conectividad.
+- **Actualizador:** estaba activo en builds de release y habría ofrecido OpenCode como actualización; ahora es inerte.
+- **Cabeceras:** cada solicitud enviaba a todo proveedor un id del repositorio y un `User-Agent` de OpenCode; corregido.
+- **Binarios baseline:** idénticos a los normales con Bun 1.4.4 (también en las descargas oficiales de Bun), ver #70.
 
 ## 1. Decisiones tomadas
 
