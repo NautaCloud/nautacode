@@ -35,7 +35,16 @@ import { ErrorSummary } from "../util/error-summary.js"
 import { McpTarget } from "./target.js"
 
 /** Client ID Metadata Document: servers that support CIMD accept this URL as the client_id without registration. */
-export const CLIENT_METADATA_URL = "https://opencode.ai/oauth/opencode/client.json"
+/**
+ * The client ID metadata document (CIMD) is a file the client hosts at an HTTPS URL that doubles as its client ID.
+ * NautaCode hosts none, and must not borrow another project's, so CIMD is used only when the user provides the URL of
+ * a document they host through `NAUTACODE_MCP_CLIENT_METADATA_URL`. Otherwise it registers dynamically, or uses the
+ * `client_id` configured for the server.
+ */
+export const clientMetadataUrl = (env: Readonly<Record<string, string | undefined>> = process.env) => {
+  const value = env.NAUTACODE_MCP_CLIENT_METADATA_URL?.trim()
+  return value && URL.canParse(value) && new URL(value).protocol === "https:" ? value : undefined
+}
 
 // The authorization server refused the refresh token or the client: only a new login helps.
 class RefreshRejected extends Data.TaggedError("McpOAuth.RefreshRejected")<{ readonly message: string }> {}
@@ -214,9 +223,8 @@ const provider = (options: Options): OAuthClientProvider => {
     state: () => redirect.state,
     clientMetadata: {
       redirect_uris: redirect.registered,
-      client_name: "opencode",
-      client_uri: "https://opencode.ai",
-      logo_uri: "https://opencode.ai/web-app-manifest-512x512.png",
+      client_name: "NautaCode",
+      client_uri: "https://github.com/NautaCloud/nautacode",
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: client?.client_secret ? "client_secret_post" : "none",
@@ -665,7 +673,9 @@ export const authorize = (input: {
         discover(input.target.url, { resourceMetadataUrl, fetchFn }),
       catch: (error) => (error instanceof Error ? error : new Error(String(error))),
     })
+    const metadataUrl = clientMetadataUrl()
     const cimd =
+      metadataUrl !== undefined &&
       !oauth?.client_id &&
       !oauth?.redirect_uri &&
       discovery.authorizationServerMetadata?.client_id_metadata_document_supported === true &&
@@ -688,7 +698,7 @@ export const authorize = (input: {
     const oauthProvider = provider({
       target: input.target,
       store,
-      clientMetadataUrl: cimd ? CLIENT_METADATA_URL : undefined,
+      clientMetadataUrl: cimd ? metadataUrl : undefined,
       discovery: { ...discovery, resourceMetadataUrl: resourceMetadataUrl?.toString() },
       redirect: {
         url: () => oauth?.redirect_uri ?? loopback(reached),

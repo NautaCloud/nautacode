@@ -417,26 +417,52 @@ const signIns: ReadonlyArray<{
       }),
   },
   {
-    name: "uses the client metadata document with a server that takes public CIMD clients",
+    name: "uses a client metadata document the user hosts, with a server that takes public CIMD clients",
     server: {
       metadata: { client_id_metadata_document_supported: true, token_endpoint_auth_methods_supported: ["none"] },
     },
     run: (server) =>
       Effect.gen(function* () {
+        const document = "https://clients.example.test/nautacode/client.json"
+        const before = process.env.NAUTACODE_MCP_CLIENT_METADATA_URL
+        process.env.NAUTACODE_MCP_CLIENT_METADATA_URL = document
+        yield* Effect.addFinalizer(() =>
+          Effect.sync(() => {
+            if (before === undefined) delete process.env.NAUTACODE_MCP_CLIENT_METADATA_URL
+            else process.env.NAUTACODE_MCP_CLIENT_METADATA_URL = before
+          }),
+        )
         const { authorization, sent, redirect } = yield* signIn(server.url)
-        expect(sent.searchParams.get("client_id")).toBe(McpOAuth.CLIENT_METADATA_URL)
+        expect(sent.searchParams.get("client_id")).toBe(document)
         yield* Effect.promise(() => fetch(redirect()))
         const result = yield* authorization.callback
         expect(server.state.registrations).toEqual([])
-        expect(server.state.tokens[0]?.get("client_id")).toBe(McpOAuth.CLIENT_METADATA_URL)
+        expect(server.state.tokens[0]?.get("client_id")).toBe(document)
         expect(McpOAuth.clientFromCredential(result)).toEqual({
-          client_id: McpOAuth.CLIENT_METADATA_URL,
+          client_id: document,
           issuer: server.origin,
         })
-        // A custom redirect_uri can't be in the published document, so the client registers.
+        // A custom redirect_uri can't be in the document, so the client registers.
         expect(
           (yield* signIn(server.url, { redirect_uri: "http://127.0.0.1:0/custom" })).sent.searchParams.get("client_id"),
         ).toBe("registered")
+      }),
+  },
+  {
+    name: "registers dynamically, as NautaCode, when no client metadata document is configured",
+    server: {
+      metadata: { client_id_metadata_document_supported: true, token_endpoint_auth_methods_supported: ["none"] },
+    },
+    run: (server) =>
+      Effect.gen(function* () {
+        expect(process.env.NAUTACODE_MCP_CLIENT_METADATA_URL).toBeUndefined()
+        const { sent } = yield* signIn(server.url)
+        // NautaCode hosts no document, and must not use another project's.
+        expect(sent.searchParams.get("client_id")).toBe("registered")
+        expect(server.state.registrations).toHaveLength(1)
+        const registered = JSON.stringify(server.state.registrations[0])
+        expect(registered).toContain("NautaCode")
+        expect(registered.toLowerCase()).not.toContain("opencode")
       }),
   },
   {
@@ -454,9 +480,8 @@ const signIns: ReadonlyArray<{
         const back = redirect()
         expect(server.state.registrations).toEqual([
           expect.objectContaining({
-            client_name: "opencode",
-            client_uri: "https://opencode.ai",
-            logo_uri: "https://opencode.ai/web-app-manifest-512x512.png",
+            client_name: "NautaCode",
+            client_uri: "https://github.com/NautaCloud/nautacode",
             redirect_uris: [`http://127.0.0.1:${back.port}/callback`, `http://localhost:${back.port}/callback`],
           }),
         ])
