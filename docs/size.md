@@ -91,3 +91,7 @@ OPENCODE_CHANNEL=latest OPENCODE_VERSION=0.1.0 bun run --cwd packages/cli build 
 OPENCODE_CHANNEL=latest OPENCODE_VERSION=0.1.0 bun run script/pack.ts
 ls -l dist/npm dist/archives
 ```
+
+## Test fixtures / Fixtures de prueba
+
+The recorded provider responses under `packages/ai/test/fixtures` were 8.9 MB (2.9 MB compressed in git), of which about 3.2 MB were base64 images, audio and video returned by the media examples. In `recordings/examples/media/` every base64 payload over 3,000 characters was replaced by a 1x1 PNG (NC-035). The recording format is unchanged and the 2,695 tests of `packages/ai` still pass offline. If you re-record these examples, the new payloads will be large again: trim them the same way before committing.
