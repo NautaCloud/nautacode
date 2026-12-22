@@ -20,6 +20,10 @@ test("NautaCode's own questions show what is asked instead of a generic tool nam
     title: "Send the pending request after the outage?",
     lines: ["- the connection to acme was down for 12 minutes"],
   })
+  expect(permissionPresentation({ action: "retry_after_cut", resources: ["the answer was cut off"] })).toMatchObject({
+    title: "Retry the cut-off answer?",
+    lines: ["- the answer was cut off"],
+  })
   const repeat = permissionPresentation({
     action: "repeat_interrupted",
     resources: ["run_shell"],

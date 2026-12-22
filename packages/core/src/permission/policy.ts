@@ -67,6 +67,7 @@ export const explicitActions = [
   "data_threshold",
   "repeat_interrupted",
   "resume_after_outage",
+  "retry_after_cut",
 ]
 
 function matchesAction(rule: Permission.Rule, action: string) {

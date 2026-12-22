@@ -5850,6 +5850,85 @@ describe("SessionRunnerLLM", () => {
     expect(after).not.toContain("Must not be sent")
     const errors = (yield* s.messages).flatMap((message) => (message.type === "assistant" && message.error ? [message.error] : []))
     expect(errors.map((error) => error.type)).toContain("request.declined")
+
+    // A declined request sent nothing, so it must not count as the provider answering: declining again asks again.
+    for (const prompt of ["Third try", "Fourth try"]) {
+      permissionAsks.length = 0
+      yield* s.llm.push(...Array.from({ length: 8 }, () => Stream.fail(dns())), TestLLM.text("Must not be sent either", "text-refused-again"))
+      yield* driveWithClock(s, prompt)
+      expect(holds().length).toBeGreaterThanOrEqual(1)
+    }
+    expect(
+      (yield* s.messages).flatMap((message) =>
+        message.type === "assistant" ? message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])) : [],
+      ),
+    ).not.toContain("Must not be sent either")
+  })
+
+  const driveWithClock = (s: Scenario, prompt: string) =>
+    Effect.gen(function* () {
+      yield* s.admit(prompt)
+      const run = yield* Effect.forkChild(s.resume)
+      for (let i = 0; i < 40; i++) {
+        yield* Effect.yieldNow
+        yield* TestClock.adjust("20 seconds")
+      }
+      // A step that ends with its error fails the run, like any final failure; the caller decides what to expect.
+      return yield* Effect.exit(Fiber.join(run))
+    })
+
+  scenario("asks before retrying a cut answer when told to, and keeps what arrived on a no", function* (s) {
+    const before = process.env.NAUTACODE_ASK_ON_CUT
+    process.env.NAUTACODE_ASK_ON_CUT = "1"
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => {
+        permissionDecline = false
+        if (before === undefined) delete process.env.NAUTACODE_ASK_ON_CUT
+        else process.env.NAUTACODE_ASK_ON_CUT = before
+      }),
+    )
+    const cuts = () => permissionAsks.filter((ask) => ask.action === "retry_after_cut")
+    const assistantTexts = () =>
+      s.messages.pipe(
+        Effect.map((messages) =>
+          messages.flatMap((message) =>
+            message.type === "assistant" ? message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])) : [],
+          ),
+        ),
+      )
+    const partial = [StreamEvent.textStart({ id: "cut" }), StreamEvent.textDelta({ id: "cut", text: "Half an answer" })]
+
+    // Yes: the answer starts again and finishes.
+    permissionAsks.length = 0
+    yield* s.llm.push(TestLLM.failAfter(streamDisconnected(), ...partial), TestLLM.text("Whole answer", "text-whole"))
+    yield* driveWithClock(s, "Answer me")
+    expect(cuts()).toHaveLength(1)
+    expect(s.requests).toHaveLength(2)
+    expect(yield* assistantTexts()).toContain("Whole answer")
+
+    // No: nothing more is requested and the received text stays.
+    permissionAsks.length = 0
+    permissionDecline = true
+    s.requests.length = 0
+    yield* s.llm.push(TestLLM.failAfter(streamDisconnected(), ...partial), TestLLM.text("Must not be asked for", "text-unwanted"))
+    const refused = yield* driveWithClock(s, "Answer me again")
+    expect(refused._tag).toBe("Failure")
+    expect(cuts()).toHaveLength(1)
+    expect(s.requests).toHaveLength(1)
+    const texts = yield* assistantTexts()
+    expect(texts).toContain("Half an answer")
+    expect(texts).not.toContain("Must not be asked for")
+  })
+
+  scenario("does not ask about a cut answer unless told to", function* (s) {
+    permissionAsks.length = 0
+    yield* s.llm.push(
+      TestLLM.failAfter(streamDisconnected(), StreamEvent.textStart({ id: "quiet" }), StreamEvent.textDelta({ id: "quiet", text: "Half" })),
+      TestLLM.text("Whole", "text-quiet"),
+    )
+    yield* driveWithClock(s, "Answer me quietly")
+    expect(permissionAsks.filter((ask) => ask.action === "retry_after_cut")).toHaveLength(0)
+    expect(s.requests).toHaveLength(2)
   })
 
   scenario("preserves a stale subagent child session in its model-visible failure", function* (s) {
