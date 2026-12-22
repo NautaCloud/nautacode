@@ -1,6 +1,17 @@
 {
   "limits": {
     "nautacode": 10000,
-    "nautacode-cli-darwin-arm64": 63100000
+    "nautacode-cli-darwin-arm64": 63100000,
+    "nautacode-cli-darwin-x64": 67300000,
+    "nautacode-cli-darwin-x64-baseline": 67300000,
+    "nautacode-cli-linux-arm64": 75700000,
+    "nautacode-cli-linux-arm64-musl": 75300000,
+    "nautacode-cli-linux-x64": 77800000,
+    "nautacode-cli-linux-x64-baseline": 77800000,
+    "nautacode-cli-linux-x64-baseline-musl": 77800000,
+    "nautacode-cli-linux-x64-musl": 77800000,
+    "nautacode-cli-windows-arm64": 73200000,
+    "nautacode-cli-windows-x64": 80700000,
+    "nautacode-cli-windows-x64-baseline": 80700000
   }
 }
