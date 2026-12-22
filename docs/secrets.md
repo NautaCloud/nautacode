@@ -12,7 +12,7 @@ The variable must be set for the process that runs the background server; see `d
 
 ## What it recognizes / Que reconoce
 
-AWS access key ids (`AKIA…`, `ASIA…`), GitHub tokens (`ghp_…` and friends, `github_pat_…`), Slack tokens (`xox…`), Google API keys (`AIza…`), Anthropic keys (`sk-ant-…`), OpenAI keys (`sk-…`, `sk-proj-…`), Stripe keys (`sk_live_…`, `rk_test_…`), JSON Web Tokens (three `eyJ…` segments) and PEM private key blocks. Each pattern needs a distinctive prefix and length, so ordinary text is left alone: the tests check that `sk-learn`, git hashes, UUIDs, base64 image data, certificates and `password = hunter2` are **not** touched.
+AWS access key ids (`AKIA…`, `ASIA…`), GitHub tokens (`ghp_…` and friends, `github_pat_…`), Slack tokens (`xox…`), Google API keys (`AIza…`), Anthropic keys (`sk-ant-…`), OpenAI keys (`sk-…`, `sk-proj-…`), Stripe keys (`sk_live_…`, `rk_test_…`), GitLab personal access tokens (`glpat-…`), npm tokens (`npm_…`), JSON Web Tokens (three `eyJ…` segments) and PEM private key blocks. Each pattern needs a distinctive prefix and length, so ordinary text is left alone: the tests check that `sk-learn`, git hashes, UUIDs, base64 image data, certificates and `password = hunter2` are **not** touched.
 
 ## What it does not do / Lo que no hace
 
@@ -30,7 +30,7 @@ AWS access key ids (`AKIA…`, `ASIA…`), GitHub tokens (`ghp_…` and friends,
 
 ## Turning off a detector that gets it wrong / Apagar un detector que se equivoca
 
-`NAUTACODE_REDACT_SKIP=jwt,openai-key` (comma-separated kinds, case-insensitive) switches off the detectors of those kinds while the rest stay on. Use it when a kind keeps hiding text that is not a secret. The kinds are `aws-access-key`, `github-token`, `slack-token`, `google-api-key`, `anthropic-key`, `openai-key`, `stripe-key`, `jwt` and `private-key`; a name that is not one of them is ignored, so a typo does not change anything. Set it where the server runs, like the other variables. It does not add detectors: custom patterns are not supported, because a user-written pattern can freeze the process.
+`NAUTACODE_REDACT_SKIP=jwt,openai-key` (comma-separated kinds, case-insensitive) switches off the detectors of those kinds while the rest stay on. Use it when a kind keeps hiding text that is not a secret. The kinds are `aws-access-key`, `github-token`, `slack-token`, `google-api-key`, `anthropic-key`, `openai-key`, `stripe-key`, `gitlab-token`, `npm-token`, `jwt` and `private-key`; a name that is not one of them is ignored, so a typo does not change anything. Set it where the server runs, like the other variables. It does not add detectors: custom patterns are not supported, because a user-written pattern can freeze the process.
 
 Still not done: a longer list of protected file names (see below). `packages/util/src/secrets.test.ts` covers the skip list.
 
