@@ -12,6 +12,17 @@ import { State } from "./state.js"
 
 export const MAX_LINES = 2_000
 export const MAX_BYTES = 50 * 1024 // 50 KiB
+const lowBandwidth = (env: Readonly<Record<string, string | undefined>>) =>
+  ["1", "true", "yes", "on"].includes((env.NAUTACODE_LOW_BANDWIDTH ?? "").trim().toLowerCase())
+
+/**
+ * The limits used when the configuration sets none. With `NAUTACODE_LOW_BANDWIDTH` on they are lower (500 lines, 16 KiB), so
+ * less goes to the provider; the full output is still saved locally and readable on demand, and `tool_output.max_lines` /
+ * `max_bytes` still win when set (NC-014).
+ */
+export const defaults = (env: Readonly<Record<string, string | undefined>> = process.env) =>
+  lowBandwidth(env) ? { maxLines: 500, maxBytes: 16 * 1024 } : { maxLines: MAX_LINES, maxBytes: MAX_BYTES }
+
 export const RETENTION = Duration.days(7)
 export const DIRECTORY = "tool-output"
 
@@ -71,7 +82,7 @@ const layer = Layer.effect(
     const directory = path.join(global.data, DIRECTORY)
     const state = State.create<Limits, Editor>({
       name: "tool-output",
-      initial: () => ({ maxLines: MAX_LINES, maxBytes: MAX_BYTES }),
+      initial: () => defaults(),
       editor: (editor) => ({
         configure: (limits) => {
           if (limits.maxLines !== undefined) editor.maxLines = limits.maxLines
