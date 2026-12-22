@@ -22,6 +22,8 @@ const en = {
   "hint.quota": "The provider reports no quota or credit left.",
   "hint.charge": "Retrying may be charged again by the provider.",
   "hint.budget": "The task budget is used up. Send a new message to start another task.",
+  "outage.long": "You were offline for {minutes} minutes. Files may have changed since your last message; check before the agent continues.",
+  "hint.incomplete": "The response was cut off. What arrived is kept above; a retry starts the answer again.",
   "permission.repeat.title": "Run {tool} again?",
   "permission.repeat.note": "It was running when NautaCode stopped, so its effects are unknown. Check the current state first.",
   "permission.expensive.title": "Send an expensive request?",
@@ -58,6 +60,9 @@ const es: Record<Key, string> = {
   "hint.quota": "El proveedor indica que no queda cuota o crédito.",
   "hint.charge": "Reintentar puede volver a cobrarse en el proveedor.",
   "hint.budget": "Se agotó el presupuesto de la tarea. Envía un mensaje nuevo para empezar otra tarea.",
+  "outage.long":
+    "Estuviste sin conexión {minutes} minutos. Los archivos pueden haber cambiado desde tu último mensaje; revísalos antes de que el agente continúe.",
+  "hint.incomplete": "La respuesta se cortó. Lo que llegó se conserva arriba; un reintento empieza la respuesta de nuevo.",
   "permission.repeat.title": "¿Ejecutar {tool} otra vez?",
   "permission.repeat.note": "Se estaba ejecutando cuando NautaCode se detuvo, así que se desconocen sus efectos. Revisa primero el estado actual.",
   "permission.expensive.title": "¿Enviar una solicitud costosa?",
@@ -104,11 +109,13 @@ const hintKeys: Record<string, Key> = {
 
 /**
  * Extra lines for an error, in `lang`, keyed on the error's stable `type`. The server's own message stays in English and
- * is shown as is. English adds nothing, since the message already says it. Returns an empty list when nothing applies.
+ * is shown as is. English adds nothing but the note that a response was cut off, since the message already says the rest. Returns an empty list when nothing applies.
  */
 export function errorHints(lang: Lang, error: { readonly type: string; readonly message: string }): string[] {
-  if (lang === "en") return []
-  const hints: string[] = []
+  // The provider's message says the connection was lost while the answer was arriving: part of it was received.
+  const cut = error.message.includes("while reading the response") ? [translate(lang, "hint.incomplete")] : []
+  if (lang === "en") return cut
+  const hints: string[] = [...cut]
   const key = hintKeys[error.type]
   if (key) hints.push(translate(lang, key))
   // core appends this sentence when a retry could be billed twice (see docs/retries.md).

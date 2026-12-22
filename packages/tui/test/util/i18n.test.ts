@@ -39,6 +39,14 @@ describe("i18n catalog", () => {
 describe("error hints", () => {
   test("adds nothing in English, where the server message already says it", () => {
     expect(errorHints("en", { type: "provider.transport", message: "x" })).toEqual([])
+    // Only a cut response gets a line in English, since the server's message already says the rest.
+    expect(errorHints("en", { type: "provider.transport", message: "Connection lost while reading the response: ECONNRESET" })).toEqual([
+      catalogs.en["hint.incomplete"],
+    ])
+    expect(errorHints("es", { type: "provider.transport", message: "Connection lost while reading the response: ECONNRESET" })).toEqual([
+      catalogs.es["hint.incomplete"],
+      catalogs.es["hint.transport"],
+    ])
   })
 
   test("adds a Spanish hint for connection, rate limit, credential and quota errors", () => {
