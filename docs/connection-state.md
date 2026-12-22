@@ -1,8 +1,8 @@
 # Connection state / Estado de la conexion
 
-NautaCode tracks whether it can reach each model provider and publishes the server event `connection.state.changed` when that changes (NC-005). It is inferred from real requests: there is no background polling, so it costs no bandwidth. The TUI does not display it yet (NC-017).
+NautaCode tracks whether it can reach each model provider and publishes the server event `connection.state.changed` when that changes (NC-005). It is inferred from real requests: there is no background polling, so it costs no bandwidth. The terminal UI shows it above the prompt, in English and Spanish (`docs/language.md`), and the session runner uses it to measure how long an outage lasted (`docs/offline-queue.md`).
 
-NautaCode registra si puede alcanzar a cada proveedor de modelos y publica el evento `connection.state.changed` cuando cambia (NC-005). Se deduce de las solicitudes reales: no hay sondeo en segundo plano, asi que no gasta ancho de banda. La TUI aun no lo muestra (NC-017).
+NautaCode registra si puede alcanzar a cada proveedor de modelos y publica el evento `connection.state.changed` cuando cambia (NC-005). Se deduce de las solicitudes reales: no hay sondeo en segundo plano, asi que no gasta ancho de banda. La TUI lo muestra sobre el prompt, en ingles y espanol, y el ejecutor de sesiones lo usa para medir cuanto duro una caida.
 
 | State | Meaning | Enters when |
 |---|---|---|
@@ -22,6 +22,6 @@ Only a failure to connect and a timeout (`Network` and `Timeout` reasons). Every
 ## Limits
 
 - It is observed from model requests only: with no requests there is no update, and a provider that has not been used shows `healthy`.
-- Thresholds (3 failures, 2 answers) are defaults in code; no user setting exists yet.
+- Thresholds (3 failures, 2 answers) are defaults in code; no user setting exists yet. There is no active probe of the provider: the issue allowed health checks only "where available", and a probe would spend bandwidth on exactly the connections that have little (decision, NC-005).
 - Cancelling a request is not recorded.
-- Covered by `packages/core/test/connection-state.test.ts` (14 tests, no network). The wiring into the session runner has no dedicated end-to-end test yet.
+- Covered by `packages/core/test/connection-state.test.ts` (14 tests, no network). The wiring into the session runner is exercised by the runner scenarios for the outage hold (`packages/core/test/hold-guard.test.ts` and its runner scenario) and by `model-retry-http.test.ts` against a local fake provider.
