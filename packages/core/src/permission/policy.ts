@@ -62,6 +62,7 @@ export function isUniversalPattern(pattern: string): boolean {
 export const explicitActions = [
   "artifact_publish",
   // NautaCode's own safeguards (cost, data, repeating an interrupted call): a blanket allow must not switch them off.
+  // They also ask with `metadata.required`, so automatic acceptance (`--auto`, the TUI auto-accept mode) skips them too.
   "expensive_request",
   "data_threshold",
   "repeat_interrupted",

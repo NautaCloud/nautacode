@@ -68,7 +68,8 @@ export const confirm =
         resources: [line],
         // A "always" reply must not become a standing rule to skip this question.
         save: [],
-        metadata: { used: input.used, threshold: input.threshold },
+        // `required`: automatic acceptance (`--auto`, the TUI's auto-accept mode) must not answer this one.
+        metadata: { used: input.used, threshold: input.threshold, required: true },
         ...(input.agent === undefined ? {} : { agent: input.agent }),
       })
       .pipe(

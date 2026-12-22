@@ -83,7 +83,12 @@ export const confirm =
         resources: [describe(input.estimate, input.model)],
         // Nothing to save: a "always" reply must not become a standing rule to skip this question.
         save: [],
-        metadata: { tokens: input.estimate.tokens, ...(input.estimate.usd === undefined ? {} : { usd: input.estimate.usd }) },
+        // `required`: automatic acceptance (`--auto`, the TUI's auto-accept mode) must not answer this one.
+        metadata: {
+          tokens: input.estimate.tokens,
+          ...(input.estimate.usd === undefined ? {} : { usd: input.estimate.usd }),
+          required: true,
+        },
         ...(input.agent === undefined ? {} : { agent: input.agent }),
       })
       .pipe(

@@ -64,7 +64,8 @@ export const make = (permission: Pick<Permission.Interface, "assert">) => {
           resources: [input.call.name],
           // Nothing to save: an "always" reply must not turn into a standing rule for repeating interrupted calls.
           save: [],
-          metadata: { tool: input.call.name, input: input.call.input },
+          // `required`: automatic acceptance (`--auto`, the TUI's auto-accept mode) must not answer this one.
+          metadata: { tool: input.call.name, input: input.call.input, required: true },
           ...(input.agent === undefined ? {} : { agent: input.agent }),
           source: { type: "tool", messageID: input.messageID, id: input.call.id },
         })

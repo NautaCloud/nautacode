@@ -21,6 +21,22 @@ test("NautaCode's own questions show what is asked instead of a generic tool nam
   })
   expect(repeat.title).toBe("Run run_shell again?")
   expect(repeat.lines.join(" ")).toContain("effects are unknown")
+
+  // The person sees what would run again: the command for a shell call, bounded and visible characters otherwise.
+  const shell = permissionPresentation({
+    action: "repeat_interrupted",
+    resources: ["shell"],
+    metadata: { tool: "shell", input: { command: "rm -rf build\n\u001b[2Jecho done" } },
+  })
+  expect(shell.lines[0]).toBe("$ rm -rf build\\x0a\\x1b[2Jecho done")
+  const edit = permissionPresentation({
+    action: "repeat_interrupted",
+    resources: ["edit"],
+    metadata: { tool: "edit", input: { filePath: "/src/a.ts", newString: "x".repeat(2000) } },
+  })
+  expect(edit.lines[0]).toContain('"filePath":"/src/a.ts"')
+  expect(edit.lines[0]).toContain("more characters")
+  expect(edit.lines[0]!.length).toBeLessThan(700)
 })
 
 test("preserves permission roots and self-contained metadata", () => {
