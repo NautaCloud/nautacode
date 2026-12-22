@@ -21,7 +21,7 @@ AWS access key ids (`AKIA…`, `ASIA…`), GitHub tokens (`ghp_…` and friends,
 - **The secret is still on your computer.** Files, tool output on screen and the saved session history keep the original; only the copy sent to the provider is redacted. Anything the provider already received earlier is not recalled.
 - **The model sees `[REDACTED:…]`**, so a task that needs the real value (for example, editing the line that holds a key) may fail or behave differently.
 - If redaction itself fails, the request is **not sent**; it never goes out unredacted. A failure only in the counter is ignored.
-- It does not log what it found: the screen shows a count, never a value or a kind-by-kind list (the kinds are not shown yet), and nothing is written to logs.
+- It does not log what it found: the screen shows a count and, when any were hidden, how many of each kind (`aws-access-key ×3, jwt ×1`), never a value, and nothing is written to logs. The kinds are counted per session in this process, so they restart with it.
 - "Ignored files" (never sending the contents of chosen files) is not implemented.
 
 ## Tests / Pruebas
@@ -32,7 +32,7 @@ AWS access key ids (`AKIA…`, `ASIA…`), GitHub tokens (`ghp_…` and friends,
 
 `NAUTACODE_REDACT_SKIP=jwt,openai-key` (comma-separated kinds, case-insensitive) switches off the detectors of those kinds while the rest stay on. Use it when a kind keeps hiding text that is not a secret. The kinds are `aws-access-key`, `github-token`, `slack-token`, `google-api-key`, `anthropic-key`, `openai-key`, `stripe-key`, `jwt` and `private-key`; a name that is not one of them is ignored, so a typo does not change anything. Set it where the server runs, like the other variables. It does not add detectors: custom patterns are not supported, because a user-written pattern can freeze the process.
 
-Still not done: skipping whole files (for example never sending `.env`) and showing which kinds were found. `packages/util/src/secrets.test.ts` covers the skip list.
+Still not done: a longer list of protected file names (see below). `packages/util/src/secrets.test.ts` covers the skip list.
 
 ## Files with secrets / Archivos con secretos
 

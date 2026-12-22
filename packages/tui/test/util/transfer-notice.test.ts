@@ -75,6 +75,15 @@ describe("redaction line", () => {
     expect(notice({ sent: 1, received: 1, redacted: 4 }, "es", env)?.redaction).toContain("4 posibles secretos ocultados")
   })
 
+  test("names the kinds that were hidden, most first, and never anything else", () => {
+    const env = { NAUTACODE_REDACT_SECRETS: "1" }
+    const totals = { sent: 1, received: 1, redacted: 4, redactedKinds: { jwt: 1, "aws-access-key": 3 } }
+    expect(notice(totals, "en", env)?.redaction).toBe(
+      "Secret hiding is on: 4 possible secrets hidden from the provider so far (best effort): aws-access-key ×3, jwt ×1.",
+    )
+    expect(notice(totals, "es", env)?.redaction).toContain("aws-access-key ×3, jwt ×1")
+  })
+
   test("is absent when hiding is off, and does not turn the data line on", () => {
     expect(notice({ sent: 1, received: 1, redacted: 4 }, "en", {})).toBeUndefined()
     expect(notice({ sent: 1, received: 1, redacted: 4 }, "en", { NAUTACODE_REDACT_SECRETS: "1" })?.line).toBeUndefined()

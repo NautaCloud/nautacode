@@ -20,6 +20,21 @@ const metered = () => {
   return { meter, fetch: Transfer.measure(fetch as never, meter) }
 }
 
+describe("secret kinds", () => {
+  test("adds up per session, hands out copies and clears on reset", () => {
+    const meter = Transfer.make()
+    meter.addKinds("s1", { jwt: 1 })
+    meter.addKinds("s1", { jwt: 2, "aws-access-key": 1 })
+    meter.addKinds("s2", { jwt: 5 })
+    const kinds = meter.kindsBySession()
+    expect(kinds.get("s1")).toEqual({ jwt: 3, "aws-access-key": 1 })
+    ;(kinds.get("s1") as Record<string, number>).jwt = 999
+    expect(meter.kindsBySession().get("s1")?.jwt).toBe(3)
+    meter.reset()
+    expect(meter.kindsBySession().size).toBe(0)
+  })
+})
+
 describe("bodySize", () => {
   test("knows the size of strings, buffers, blobs and URL parameters, and not of streams", () => {
     expect(Transfer.bodySize(undefined)).toBe(0)

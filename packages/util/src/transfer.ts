@@ -35,6 +35,9 @@ export interface Meter {
   /** Called after every change with the key it touched. Returns an unsubscribe function. */
   readonly subscribe: (listener: (key: Key) => void) => () => void
   readonly add: (key: Key, delta: Partial<Totals>) => void
+  /** Which kinds of secret were hidden for a session, and how many of each. Names only, never a value. */
+  readonly addKinds: (session: string, found: Readonly<Record<string, number>>) => void
+  readonly kindsBySession: () => ReadonlyMap<string, Readonly<Record<string, number>>>
   readonly reset: () => void
 }
 
@@ -50,6 +53,7 @@ export function make(): Meter {
   let total = empty
   const sessions = new Map<string, Totals>()
   const hosts = new Map<string, Totals>()
+  const kinds = new Map<string, Record<string, number>>()
   const listeners = new Set<(key: Key) => void>()
   return {
     total: () => total,
@@ -71,7 +75,14 @@ export function make(): Meter {
         }
       }
     },
+    addKinds: (session, found) => {
+      const current = kinds.get(session) ?? {}
+      for (const [kind, value] of Object.entries(found)) current[kind] = (current[kind] ?? 0) + value
+      kinds.set(session, current)
+    },
+    kindsBySession: () => new Map([...kinds].map(([session, value]) => [session, { ...value }])),
     reset: () => {
+      kinds.clear()
       total = empty
       sessions.clear()
       hosts.clear()

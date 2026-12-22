@@ -33,6 +33,7 @@ export const layer = (meter: Transfer.Meter = Transfer.meter) =>
         const sessions = [...dirty]
         dirty.clear()
         const totals = meter.bySession()
+        const kinds = meter.kindsBySession()
         return Effect.forEach(
           sessions,
           (sessionID) => {
@@ -46,6 +47,7 @@ export const layer = (meter: Transfer.Meter = Transfer.meter) =>
                   received: value.received,
                   unmeasured: value.unmeasured,
                   redacted: value.redacted,
+                  ...(kinds.get(sessionID) === undefined ? {} : { redactedKinds: kinds.get(sessionID)! }),
                 })
           },
           { discard: true },

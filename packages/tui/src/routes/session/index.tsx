@@ -735,6 +735,7 @@ export function Session(props: {
         received: event.data.received,
         unmeasured: event.data.unmeasured,
         redacted: event.data.redacted,
+        ...(event.data.redactedKinds === undefined ? {} : { redactedKinds: event.data.redactedKinds }),
       })
     }),
   )
