@@ -151,7 +151,7 @@ export function permissionPresentation(
       icon: "↻",
       title: t("permission.repeat.title", { tool: text(metadata.tool) || resources[0] || "" }),
       // What would run again, so the person is not approving a bare tool name.
-      lines: [...describeArguments(metadata.input), t("permission.repeat.note")],
+      lines: [...describeArguments(text(metadata.tool) || resources[0] || "", metadata.input), t("permission.repeat.note")],
     }
   }
 
@@ -207,15 +207,30 @@ function normalizeInput(action: string, value: unknown): Dict {
 
 const ARGUMENTS_LIMIT = 600
 
-/** A shell command as `$ command`, anything else as bounded JSON. JSON escapes control characters, so a newline cannot hide text. */
-function describeArguments(value: unknown): string[] {
+// Control characters shown as visible `\xNN`, so a newline or escape sequence cannot hide text; long text is cut.
+function visibleBounded(raw: string) {
+  const visible = raw.replace(/[\u0000-\u001f\u007f-\u009f]/g, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`)
+  return visible.length > ARGUMENTS_LIMIT
+    ? `${visible.slice(0, ARGUMENTS_LIMIT)}… (${visible.length - ARGUMENTS_LIMIT} more characters)`
+    : visible
+}
+
+/**
+ * What would run again. Only the shell tool is shown as `$ command`, and every other argument it was given (working
+ * directory, timeout, background) stays visible on its own line. Any other tool shows all of its arguments as JSON.
+ */
+function describeArguments(tool: string, value: unknown): string[] {
+  if (value === undefined) return []
   const input = dict(value)
   const command = text(input.command)
-  const raw = command ? `$ ${command}` : value === undefined ? "" : (JSON.stringify(value) ?? "")
-  // A command may hold newlines and escape sequences; show them as visible characters.
-  const visible = raw.replace(/[\u0000-\u001f\u007f-\u009f]/g, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`)
-  if (!visible) return []
-  return [visible.length > ARGUMENTS_LIMIT ? `${visible.slice(0, ARGUMENTS_LIMIT)}… (${visible.length - ARGUMENTS_LIMIT} more characters)` : visible]
+  if (canonicalToolName(tool) === "shell" && command) {
+    const { command: _command, ...rest } = input
+    const lines = [visibleBounded(`$ ${command}`)]
+    if (Object.keys(rest).length > 0) lines.push(visibleBounded(JSON.stringify(rest) ?? ""))
+    return lines
+  }
+  const raw = JSON.stringify(value) ?? ""
+  return raw ? [visibleBounded(raw)] : []
 }
 
 function dict(value: unknown): Dict {

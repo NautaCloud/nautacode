@@ -29,6 +29,21 @@ test("NautaCode's own questions show what is asked instead of a generic tool nam
     metadata: { tool: "shell", input: { command: "rm -rf build\n\u001b[2Jecho done" } },
   })
   expect(shell.lines[0]).toBe("$ rm -rf build\\x0a\\x1b[2Jecho done")
+  // Other arguments of a shell call are not hidden behind the command.
+  const withOptions = permissionPresentation({
+    action: "repeat_interrupted",
+    resources: ["shell"],
+    metadata: { tool: "shell", input: { command: "make", workdir: "/prod", timeout: 600000, background: true } },
+  })
+  expect(withOptions.lines[0]).toBe("$ make")
+  expect(withOptions.lines[1]).toBe('{"workdir":"/prod","timeout":600000,"background":true}')
+  // A tool that merely has a `command` field is not presented as a shell command.
+  const other = permissionPresentation({
+    action: "repeat_interrupted",
+    resources: ["deploy"],
+    metadata: { tool: "deploy", input: { command: "ship", target: "prod" } },
+  })
+  expect(other.lines[0]).toBe('{"command":"ship","target":"prod"}')
   const edit = permissionPresentation({
     action: "repeat_interrupted",
     resources: ["edit"],
