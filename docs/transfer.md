@@ -15,7 +15,7 @@ NautaCode cuenta la carga que envia y recibe de hosts remotos, para que veas cua
 
 **These are not the bytes on the wire and not what a carrier bills.** Use them to compare one task with another, not to reconcile a bill.
 
-Totals are kept in memory per process, per host and, for model requests, per session (the `x-nautacode-session-id` header every model request carries). They reset when the process ends. Measuring never changes a request or its response, and an error inside the counter is swallowed.
+Totals are kept in memory per process, per host and, for model requests, per session (the `x-nautacode-session-id` header every model request carries). The per-session totals (and which kinds of secret were hidden) are also saved about once a second in `transfer.json` in the state folder, so a restart continues the count of a session instead of starting from zero. Per-host totals and the process total of requests are not saved. Only the latest 500 sessions are kept, and a missing or damaged file just starts from zero. Measuring never changes a request or its response, and an error inside the counter is swallowed.
 
 ## Seeing it / Verlo
 
@@ -41,4 +41,4 @@ The line reads `Data this session: ↑ 12 KB sent, ↓ 340 KB received` (Spanish
 
 ## Limits / Limites
 
-Totals live in memory per process and reset on exit. Traffic of shell commands, `git` and `npm` is not included. Windows and Linux were not exercised.
+Per-session totals are saved in `transfer.json` and survive a restart; everything else resets on exit. Traffic of shell commands, `git` and `npm` is not included. Windows and Linux were not exercised.
