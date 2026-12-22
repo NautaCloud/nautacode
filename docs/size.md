@@ -10,8 +10,8 @@ Cuanto pesa NautaCode: cifras medidas, no prometidas.
 |---|---:|
 | Compiled binary (uncompressed) | 138.8 MB |
 | Binary gzipped (level 9) | 57.6 MB |
-| npm package `@nautacode/cli-darwin-arm64` (what `npm install` downloads for the binary) | **57.4 MB** |
-| npm package `nautacode` (the launcher) | 4 KB |
+| npm package `@nautacloud/nautacode-cli-darwin-arm64` (what `npm install` downloads for the binary) | **57.4 MB** |
+| npm package `@nautacloud/nautacode` (the launcher) | 4 KB |
 | `.tar.gz` archive (for offline use, `docs/install-offline.md`) | 57.6 MB |
 | Installed on disk after `npm install` | **132.4 MB** |
 
@@ -66,7 +66,7 @@ CI runs two jobs on every PR: `large-files` fails if you add a file above the li
 
 ## If installation scripts are disabled
 
-`npm install --ignore-scripts` (common in locked-down environments) leaves a placeholder instead of the binary. Running it now prints, in English and Spanish, `Fix: run 'npm rebuild nautacode'`. That command was tested: it installs the binary. Installing with scripts enabled has the same effect. Newer npm versions also print a warning about install scripts (`npm install-scripts ls`); the install still worked on npm 11.20.
+`npm install --ignore-scripts` (common in locked-down environments) leaves a placeholder instead of the binary. Running it now prints, in English and Spanish, `Fix: run 'npm rebuild @nautacloud/nautacode'`. That command was tested: it installs the binary. Installing with scripts enabled has the same effect. Newer npm versions also print a warning about install scripts (`npm install-scripts ls`); the install still worked on npm 11.20.
 
 ## Reproduce
 

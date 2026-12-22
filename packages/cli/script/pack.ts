@@ -16,21 +16,25 @@ process.chdir(dir)
 await mkdir(npmDir, { recursive: true })
 await mkdir(archiveDir, { recursive: true })
 
-// NautaCode publishes one npm package, `nautacode`, plus one binary package per platform. Workspace packages are
+// NautaCode publishes one npm package, `@nautacloud/nautacode`, plus one binary package per platform. Workspace packages are
 // compiled into the binary and are not published. The node-based variant is not part of the first release.
 await packDistribution({
   root,
   name: "nautacode",
+  packageName: "@nautacloud/nautacode",
   command: "nautacode",
   binary: "nautacode",
-  packagePrefix: "@nautacode/cli-",
+  packagePrefix: "@nautacloud/nautacode-cli-",
   archive: () => true,
 })
 await writeChecksums()
 
 async function packDistribution(input: {
   root: string
+  /** The directory name under dist/ and the base of the archive names. */
   name: string
+  /** The npm package name, scoped. */
+  packageName: string
   command: string
   binary: string
   packagePrefix: string
@@ -54,11 +58,11 @@ async function packDistribution(input: {
   await $`cp ../../LICENSE ${input.root}/${input.name}/LICENSE`
   await Bun.file(`${input.root}/${input.name}/bin/${input.command}.exe`).write(
     [
-      `echo "Error: ${input.name}'s postinstall script was not run." >&2`,
+      `echo "Error: ${input.packageName}'s postinstall script was not run." >&2`,
       'echo "" >&2',
       'echo "This occurs when installation scripts are disabled." >&2',
-      `echo "Fix: run 'npm rebuild ${input.name}' (or reinstall without --ignore-scripts)." >&2`,
-      `echo "Arreglo: ejecuta 'npm rebuild ${input.name}' (o reinstala sin --ignore-scripts)." >&2`,
+      `echo "Fix: run 'npm rebuild ${input.packageName}' (or reinstall without --ignore-scripts)." >&2`,
+      `echo "Arreglo: ejecuta 'npm rebuild ${input.packageName}' (o reinstala sin --ignore-scripts)." >&2`,
       "exit 1",
       "",
     ].join("\n"),
@@ -66,7 +70,7 @@ async function packDistribution(input: {
   await Bun.file(`${input.root}/${input.name}/package.json`).write(
     JSON.stringify(
       {
-        name: input.name,
+        name: input.packageName,
         bin: {
           [input.command]: `./bin/${input.command}.exe`,
         },
@@ -86,7 +90,7 @@ async function packDistribution(input: {
     ),
   )
 
-  await Promise.all(Object.keys(binaries).map((name) => pack(`${input.root}/${name.replace("@nautacode/", "")}`)))
+  await Promise.all(Object.keys(binaries).map((name) => pack(`${input.root}/${name.replace("@nautacloud/nautacode-", "")}`)))
   await pack(`${input.root}/${input.name}`)
   await Promise.all(
     Object.keys(binaries)
@@ -94,7 +98,7 @@ async function packDistribution(input: {
       .filter(input.archive)
       .map((target) =>
         archive(
-          path.join(input.root, `${input.packagePrefix.replace("@nautacode/", "")}${target}`, "bin"),
+          path.join(input.root, `${input.packagePrefix.replace("@nautacloud/nautacode-", "")}${target}`, "bin"),
           target,
           input.binary,
         ),

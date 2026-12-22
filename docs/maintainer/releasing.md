@@ -6,14 +6,14 @@ Estado (2026-12-19): el pipeline esta construido y una corrida completa de prueb
 
 ## What is published
 
-- `nautacode`: the main package. It contains only `package.json`, `postinstall.mjs`, `LICENSE` and a placeholder `bin/nautacode.exe`; `postinstall` replaces the placeholder with a link to the right binary at install time. Its `bin` is `nautacode`.
-- `@nautacode/cli-<os>-<arch>[-baseline][-musl]`: one package per target with the compiled binary (macOS, Linux glibc and musl, Windows; arm64 and x64; x64 `baseline` variants for CPUs without AVX2).
+- `@nautacloud/nautacode`: the main package. It contains only `package.json`, `postinstall.mjs`, `LICENSE` and a placeholder `bin/nautacode.exe`; `postinstall` replaces the placeholder with a link to the right binary at install time. Its `bin` is `nautacode`.
+- `@nautacloud/nautacode-cli-<os>-<arch>[-baseline][-musl]`: one package per target with the compiled binary (macOS, Linux glibc and musl, Windows; arm64 and x64; x64 `baseline` variants for CPUs without AVX2).
 
-Workspace packages (`@opencode/*`) are compiled into the binary and are **not** published. npm names `nautacode` and `@nautacode/cli` were unregistered when checked on 2026-12-19 (`npm view` returned E404); that does not prove the `@nautacode` scope is free to create, so see "Before the first publish".
+Workspace packages (`@opencode/*`) are compiled into the binary and are **not** published. The scope is `@nautacloud`, the npm account that publishes (`nautacloud`; no organization is needed for public packages under a user scope). The command a person types is still `nautacode`. `@nautacloud/nautacode` returned E404 on npm when checked on 2026-12-22, which only means nothing is published under it yet.
 
 ## Before the first publish (needs a maintainer)
 
-1. **npm account and names.** Create the npm user or organization that owns the unscoped package `nautacode` and the scope `@nautacode`. Confirm both are yours; do not publish under a name you do not control.
+1. **npm account and names.** Log in as the npm user `nautacloud` (`npm whoami`), which owns the scope `@nautacloud`. Do not publish under a name you do not control.
 2. **Token.** Create an automation token for that account and store it as the repository secret `NPM_TOKEN`. Never commit it, paste it in an issue or print it in logs.
 3. **Approval gate.** In GitHub, create the environment `npm`, add yourself as a required reviewer, and restrict its deployment branches to `dev`. The `publish` job also checks in the workflow that it runs from `dev`, so a dispatch from another branch can build and test but never publish.
 4. **Provenance.** `--provenance` needs the job's `id-token: write` permission (already set) and a public repository.
@@ -40,7 +40,7 @@ The workflow checks the packed packages against `docs/maintainer/size-budget.jso
 
 ## Publish
 
-Run the same workflow with `publish` on and approve the `npm` environment. Platform packages are published first and `nautacode` last, so an install never sees a main package whose binary package is missing. A version with a `-` (for example `0.1.0-rc.1`) is published under the `next` tag; a plain version under `latest`.
+Run the same workflow with `publish` on and approve the `npm` environment. Platform packages are published first and `@nautacloud/nautacode` last, so an install never sees a main package whose binary package is missing. A version with a `-` (for example `0.1.0-rc.1`) is published under the `next` tag; a plain version under `latest`.
 
 ## After publishing: update the README
 
@@ -50,8 +50,8 @@ Run the same workflow with `publish` on and approve the `npm` environment. Platf
 |---|---|---|
 | `<<VERSION>>`, `<<RELEASE_DATE>>`, `<<RELEASE_NOTES_URL>>` | The published version, its date, and the GitHub release page you created | At publish time |
 | Supported platforms | Only the targets whose install-and-run check passed in the `smoke` job (today: Linux x64, macOS arm64 and Windows x64 runners) | Per run |
-| `<<VERIFIED_INSTALL_COMMAND>>` | `npm install -g nautacode`, after running it yourself on a clean machine | The tarball install is verified; the registry install is not until published |
-| Offline install | `npm install -g ./nautacode-<version>.tgz ./nautacode-cli-<os>-<arch>-<version>.tgz` from the files in the release, plus the `shasum -a 256` check against `SHA256SUMS` | The tarball install path is verified by `script/verify-package.ts` |
+| `<<VERIFIED_INSTALL_COMMAND>>` | `npm install -g @nautacloud/nautacode`, after running it yourself on a clean machine | The tarball install is verified; the registry install is not until published |
+| Offline install | `npm install -g ./nautacloud-nautacode-<version>.tgz ./nautacloud-nautacode-cli-<os>-<arch>-<version>.tgz` from the files in the release, plus the `shasum -a 256` check against `SHA256SUMS` | The tarball install path is verified by `script/verify-package.ts` |
 | `<<VERIFIED_UNINSTALL_COMMAND>>` | `npm uninstall -g nautacode`, after running it yourself | No |
 | Updates | "NautaCode does not check for updates. Install the new version with npm when you choose to." | Yes: the updater is inert, see `docs/outbound-traffic.md` |
 | NautaCloud AI paragraph | Leave out until NC-001 and NC-002 ship and availability is verified | No |

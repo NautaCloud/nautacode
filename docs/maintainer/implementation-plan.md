@@ -198,7 +198,7 @@ Antes de habilitar workflows se auditan los heredados, como exige `CLAUDE.md`.
 | NC-023 | Actualizaciones: sin descarga automática; solo aviso de versión nueva con el tamaño, y actualización vía npm. Adaptar o quitar el updater heredado. | M |
 
 Detalle de NC-019:
-- **Nombres:** paquete principal `nautacode` (libre en npm al 2026-12-18) y paquetes por plataforma con un scope propio (por ejemplo `@nautacode/cli-<target>`), que hay que reservar en **G4**.
+- **Nombres:** paquete principal `@nautacloud/nautacode` y paquetes por plataforma `@nautacloud/nautacode-cli-<target>`, bajo el scope de la cuenta npm `nautacloud` (decidido el 2026-12-22; antes se planeaba `nautacode` y `@nautacode/cli-<target>`). El comando que escribe el usuario sigue siendo `nautacode`.
 - **Solo se publica la CLI.** `script/pack.ts` hoy empaqueta ~15 paquetes bajo `@opencode/*` (scope ajeno) y `packages/cli/script/pack.ts` usa el comando `opencode`. Ambos se adaptan.
 - **Builds en CI** con matriz de runners nativos para las 5 plataformas, más smoke test de instalación, `--version`, desinstalación y convivencia con OpenCode.
 - **Checksums SHA-256 y provenance de npm** (`--provenance`) si se usa publicación desde GitHub Actions.

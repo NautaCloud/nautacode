@@ -38,7 +38,7 @@ const sourceCommand = nodeBuild ? "nautacode-node" : "nautacode"
 const cached = path.join(scriptDir, `.${command}`)
 const platform = { darwin: "darwin", linux: "linux", win32: "windows" }[os.platform()] || os.platform()
 const arch = { x64: "x64", arm64: "arm64", arm: "arm" }[os.arch()] || os.arch()
-const base = `@nautacode/cli${nodeBuild ? "-node" : ""}-` + platform + "-" + arch
+const base = `@nautacloud/nautacode-cli${nodeBuild ? "-node" : ""}-` + platform + "-" + arch
 const binary = platform === "windows" ? `${sourceCommand}.exe` : sourceCommand
 
 function supportsAvx2() {

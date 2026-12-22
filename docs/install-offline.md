@@ -12,7 +12,7 @@ From the release (or the workflow run's `release` artifact), for **your** platfo
 
 - `SHA256SUMS`
 - **Option A (no npm needed):** `archives/nautacode-<os>-<arch>.tar.gz` (`.zip` on Windows)
-- **Option B (npm):** `npm/nautacode-<version>.tgz` and `npm/nautacode-cli-<os>-<arch>-<version>.tgz`
+- **Option B (npm):** `npm/nautacloud-nautacode-<version>.tgz` and `npm/nautacloud-nautacode-cli-<os>-<arch>-<version>.tgz`
 
 `<os>-<arch>` is one of `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `windows-x64`, `windows-arm64`. Linux has `-musl` variants (Alpine) and x64 has `-baseline` variants for CPUs without AVX2; pick them if the plain one fails to start.
 
@@ -44,14 +44,14 @@ Make sure `~/.local/bin` is on your `PATH`. On Windows, unzip `nautacode-windows
 Pass both tarballs in one command so npm does not need the registry:
 
 ```sh
-npm install -g --offline ./nautacode-<version>.tgz ./nautacode-cli-darwin-arm64-<version>.tgz
+npm install -g --offline ./nautacloud-nautacode-<version>.tgz ./nautacloud-nautacode-cli-darwin-arm64-<version>.tgz
 nautacode --version
 ```
 
 **Uninstall** both packages, because you installed the platform package yourself:
 
 ```sh
-npm uninstall -g nautacode @nautacode/cli-darwin-arm64
+npm uninstall -g @nautacloud/nautacode @nautacloud/nautacode-cli-darwin-arm64
 ```
 
 (`npm uninstall -g nautacode` alone removes the command but leaves the platform package behind. This was observed.)

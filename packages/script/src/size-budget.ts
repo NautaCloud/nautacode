@@ -10,7 +10,7 @@ export type Row = {
   readonly status: "ok" | "over" | "unbudgeted"
 }
 
-/** The budget key of a tarball: its name without the version, `nautacode-cli-darwin-arm64-0.1.0-rc.1.tgz` is `nautacode-cli-darwin-arm64`. */
+/** The budget key of a tarball: its name without the version, `nautacloud-nautacode-cli-darwin-arm64-0.1.0-rc.1.tgz` is `nautacloud-nautacode-cli-darwin-arm64`. */
 export const keyOf = (file: string) => file.replace(/\.tgz$/, "").replace(/-\d+\.\d+\.\d+(?:[-+].*)?$/, "")
 
 export function check(budgets: Budgets, sizes: Readonly<Record<string, number>>): Row[] {

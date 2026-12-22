@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // Usage: bun run script/verify-package.ts [--offline]
-// Installs the packed `nautacode` package and the platform package for THIS machine from dist/npm into an empty
+// Installs the packed `@nautacloud/nautacode` package and the platform package for THIS machine from dist/npm into an empty
 // directory with npm, the way a user would, then runs the installed command. Fails if anything does not work.
 // It checks checksums first, so a corrupted or swapped artifact is caught before it is installed (NC-019, NC-022).
 import { createHash } from "node:crypto"
@@ -35,10 +35,10 @@ console.log(`ok: ${sums.length} checksums match`)
 
 // 2. Find the tarballs for this machine.
 const files = await readdir(npmDir)
-const main = files.find((name) => /^nautacode-\d/.test(name))
+const main = files.find((name) => /^nautacloud-nautacode-\d/.test(name))
 // The version digit after the target keeps `linux-x64` from matching the `-musl` and `-baseline` variants.
-const platformPackage = files.find((name) => new RegExp(`^nautacode-cli-${target}-\\d`).test(name))
-if (!main) fail("no nautacode-<version>.tgz in dist/npm")
+const platformPackage = files.find((name) => new RegExp(`^nautacloud-nautacode-cli-${target}-\\d`).test(name))
+if (!main) fail("no nautacloud-nautacode-<version>.tgz in dist/npm")
 if (!platformPackage) fail(`no platform package for ${target} in dist/npm; build for this platform first`)
 
 // 3. Install into an empty prefix and run the command.
@@ -67,7 +67,7 @@ try {
   const version = Bun.spawnSync({ cmd: [bin, "--version"], stdout: "pipe", stderr: "pipe" })
   if (version.exitCode !== 0) fail(`nautacode --version exited ${version.exitCode}: ${version.stderr.toString()}`)
   const reported = version.stdout.toString().trim()
-  const expected = JSON.parse(await readFile(path.join(prefix, "node_modules", "nautacode", "package.json"), "utf8")).version
+  const expected = JSON.parse(await readFile(path.join(prefix, "node_modules", "@nautacloud", "nautacode", "package.json"), "utf8")).version
   if (reported !== `nautacode v${expected}`) fail(`nautacode --version printed "${reported}", expected "nautacode v${expected}"`)
   console.log(`ok: installed nautacode ${reported} for ${target} and it runs`)
 
