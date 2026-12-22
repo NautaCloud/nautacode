@@ -10,6 +10,7 @@ import { InterruptedRepeat } from "./interrupted-repeat.js"
 import { CostGuard } from "./cost-guard.js"
 import { DataGuard } from "./data-guard.js"
 import { HoldGuard } from "./hold-guard.js"
+import { CutGuard } from "./cut-guard.js"
 import type { SessionError } from "@opencode/schema/session-error"
 import { TaskBudget } from "./task-budget.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
@@ -368,6 +369,8 @@ const layer = Layer.effect(
           )
         const activeCwd = yield* cwd.current(sessionID)
         let attemptFailed = false
+        // A safeguard (budget, hold, data or cost question) stopped the attempt before any request left: nothing was answered.
+        let requestSkipped = false
         const outcome = yield* steps
           .attempt({
             isLocationClosed: lifecycle.isClosed,
@@ -398,6 +401,7 @@ const layer = Layer.effect(
             ...(endsTurnTool === undefined ? {} : { endsTurnTool }),
             ...(stepLimitReached ? { lastStep: true } : {}),
             retryAttempt,
+            ...(CutGuard.enabled() ? { keepOrRetry: () => confirmCut({ sessionID, agent: loaded.agent.id }) } : {}),
             // The task budget ends the task for good; the cost question is asked once per step, not again on a retry.
             budget: () =>
               Effect.suspend(() => {
@@ -462,7 +466,13 @@ const layer = Layer.effect(
                   Effect.flatMap((held) => (held !== undefined ? Effect.succeed(held) : dataCheck)),
                   Effect.flatMap((declined) => (declined !== undefined ? Effect.succeed(declined) : costCheck)),
                 )
-              }),
+              }).pipe(
+                Effect.tap((stopped) =>
+                  Effect.sync(() => {
+                    if (stopped !== undefined) requestSkipped = true
+                  }),
+                ),
+              ),
             retry: (cause, error, proposed) =>
               // Every failed call tells us whether the host was reachable; only connectivity failures degrade the state.
               Effect.sync(() => {
@@ -508,8 +518,8 @@ const layer = Layer.effect(
           })
           .pipe(Effect.provideService(Environment.CurrentWorkingDirectory, activeCwd))
         retryAttempt = undefined
-        // An attempt that ended without a failed call got an answer from the provider.
-        if (!attemptFailed) yield* connection.observe(loaded.model.ref.providerID, "reached")
+        // An attempt that ended without a failed call got an answer from the provider, unless nothing was sent.
+        if (!attemptFailed && !requestSkipped) yield* connection.observe(loaded.model.ref.providerID, "reached")
         const completed = yield* SessionStep.Outcome.$match(outcome, {
           Completed: Effect.fnUntraced(function* (outcome) {
             // The Session is about to go idle, which leaves the background summary time to finish.
@@ -620,6 +630,7 @@ const layer = Layer.effect(
     const confirmCost = CostGuard.confirm(permission)
     const confirmData = DataGuard.confirm(permission)
     const confirmHold = HoldGuard.confirm(permission)
+    const confirmCut = CutGuard.confirm(permission)
     // The outage (by provider) whose pause the person already answered, so it is asked once per outage.
     const holdConfirmed = new Map<string, number>()
     // Thresholds of data already confirmed, per session, for as long as the process lives (as long as the meter).

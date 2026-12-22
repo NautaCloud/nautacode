@@ -56,6 +56,11 @@ interface Input {
     error: SessionError.Error,
     retry: boolean,
   ) => Effect.Effect<{ readonly retry: false } | SessionRunnerRetry.Decision>
+  /**
+   * Asked before retrying an answer that was cut off after part of it arrived (NC-007). True retries, which starts the
+   * answer again; false keeps what arrived and ends the step with the error. Unset retries without asking.
+   */
+  readonly keepOrRetry?: () => Effect.Effect<boolean>
   /** The task budget (NC-004): an error here ends the turn before any model request is made. */
   readonly budget?: () => Effect.Effect<SessionError.Error | undefined>
   readonly recoverContinuation: boolean
@@ -350,7 +355,7 @@ export const make = Effect.gen(function* () {
           !recorded.outputStarted
         )
           return Outcome.RecoverFull()
-        const retry =
+        const proposed =
           llmFailure &&
           llmError &&
           llmFailure.reason._tag !== "ContextOverflow" &&
@@ -364,6 +369,13 @@ export const make = Effect.gen(function* () {
                 ),
               )
             : undefined
+        // A cut answer that already put text or a call on screen: the person may prefer to keep it over starting again.
+        const retry =
+          proposed?.retry && recorded.outputStarted && input.keepOrRetry && tools.declines.length === 0 && !tools.interrupted
+            ? (yield* restore(input.keepOrRetry()))
+              ? proposed
+              : ({ retry: false } as const)
+            : proposed
         if (llmError && retry?.retry && !recorded.outputStarted) {
           // Retry state projects onto the existing assistant, even before it has produced output.
           yield* publisher.startAssistant()
