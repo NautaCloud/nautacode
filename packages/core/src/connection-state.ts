@@ -3,7 +3,7 @@ export * as ConnectionState from "./connection-state.js"
 import type { AIError } from "@opencode/ai/effect"
 import { ConnectionEvent } from "@opencode/schema/connection-event"
 import { makeGlobalNode } from "@opencode/util/effect/app-node"
-import { Context, Effect, Layer } from "effect"
+import { Clock, Context, Effect, Layer } from "effect"
 import { Bus } from "./bus.js"
 import { ModelRetry } from "./model-retry.js"
 
@@ -78,6 +78,11 @@ export interface Interface {
   /** Records a failed model call; a no-op for failures that are not about the connection. */
   readonly observeFailure: (provider: string, error: AIError) => Effect.Effect<void>
   readonly get: (provider: string) => Effect.Effect<Snapshot>
+  /**
+   * When `provider` became disconnected (epoch milliseconds, which identifies the outage) and how long ago that was, or
+   * undefined when it is not disconnected. Only what this process saw.
+   */
+  readonly outage: (provider: string) => Effect.Effect<{ readonly startedAt: number; readonly elapsedMs: number } | undefined>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/ConnectionState") {}
@@ -88,14 +93,18 @@ export const layer = (config: Config = defaults) =>
     Effect.gen(function* () {
       const bus = yield* Bus.Service
       const snapshots = new Map<string, Snapshot>()
+      const outageStart = new Map<string, number>()
 
       const observe = (provider: string, outcome: Outcome) =>
-        Effect.suspend(() => {
+        Effect.gen(function* () {
           const previous = snapshots.get(provider) ?? initial
           const next = step(previous, outcome, config)
           snapshots.set(provider, next)
-          if (next.state === previous.state) return Effect.void
-          return bus.publish(ConnectionEvent.StateChanged, {
+          // The outage starts when the state becomes disconnected and ends only once the provider is healthy again.
+          if (next.state === "disconnected" && !outageStart.has(provider)) outageStart.set(provider, yield* Clock.currentTimeMillis)
+          if (next.state === "healthy") outageStart.delete(provider)
+          if (next.state === previous.state) return
+          yield* bus.publish(ConnectionEvent.StateChanged, {
             provider,
             state: next.state,
             previous: previous.state,
@@ -107,6 +116,11 @@ export const layer = (config: Config = defaults) =>
         observe,
         observeFailure: (provider, error) => observe(provider, classify(error)),
         get: (provider) => Effect.sync(() => snapshots.get(provider) ?? initial),
+        outage: (provider) =>
+          Effect.gen(function* () {
+            const started = outageStart.get(provider)
+            return started === undefined ? undefined : { startedAt: started, elapsedMs: (yield* Clock.currentTimeMillis) - started }
+          }),
       })
     }),
   )

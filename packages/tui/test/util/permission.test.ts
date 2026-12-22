@@ -14,6 +14,12 @@ test("NautaCode's own questions show what is asked instead of a generic tool nam
   expect(
     permissionPresentation({ action: "data_threshold", resources: ["this session has moved 12 MB of data"] }),
   ).toMatchObject({ title: "Keep using data?", lines: ["- this session has moved 12 MB of data"] })
+  expect(
+    permissionPresentation({ action: "resume_after_outage", resources: ["the connection to acme was down for 12 minutes"] }),
+  ).toMatchObject({
+    title: "Send the pending request after the outage?",
+    lines: ["- the connection to acme was down for 12 minutes"],
+  })
   const repeat = permissionPresentation({
     action: "repeat_interrupted",
     resources: ["run_shell"],

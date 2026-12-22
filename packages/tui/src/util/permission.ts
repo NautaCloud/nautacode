@@ -159,6 +159,10 @@ export function permissionPresentation(
     return { icon: "$", title: t("permission.expensive.title"), lines: resources.map((item) => `- ${item}`) }
   }
 
+  if (action === "resume_after_outage") {
+    return { icon: "⏸", title: t("permission.hold.title"), lines: resources.map((item) => `- ${item}`) }
+  }
+
   if (action === "data_threshold") {
     return { icon: "↕", title: t("permission.data.title"), lines: resources.map((item) => `- ${item}`) }
   }

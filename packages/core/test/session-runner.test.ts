@@ -5795,6 +5795,63 @@ describe("SessionRunnerLLM", () => {
     expect(errors.map((error) => error.type)).toContain("request.declined")
   })
 
+  scenario("holds the request after a long outage when asked to, once per outage, and sends nothing if declined", function* (s) {
+    const before = process.env.NAUTACODE_HOLD_AFTER_MINUTES
+    process.env.NAUTACODE_HOLD_AFTER_MINUTES = "1"
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => {
+        permissionDecline = false
+        if (before === undefined) delete process.env.NAUTACODE_HOLD_AFTER_MINUTES
+        else process.env.NAUTACODE_HOLD_AFTER_MINUTES = before
+      }),
+    )
+    const dns = () =>
+      new AIError({
+        reason: new AIError.Network({ message: "getaddrinfo ENOTFOUND provider.example", transport: "http", operation: "request", code: "ENOTFOUND" }),
+      })
+    const holds = () => permissionAsks.filter((ask) => ask.action === "resume_after_outage")
+    permissionAsks.length = 0
+    // Eight failed attempts take well over the one minute of the threshold; the retry waits are at most 30 seconds.
+    yield* s.llm.push(...Array.from({ length: 8 }, () => Stream.fail(dns())), TestLLM.text("Sent after yes", "text-held"))
+    yield* s.admit("Wait for the network")
+    const run = yield* Effect.forkChild(s.resume)
+    for (let i = 0; i < 40; i++) {
+      yield* Effect.yieldNow
+      yield* TestClock.adjust("20 seconds")
+    }
+    yield* Fiber.join(run)
+    // Asked once for the whole outage, however many retries came after the threshold.
+    expect(holds()).toHaveLength(1)
+    expect(holds()[0]?.resources[0]).toContain("files may have changed")
+    const texts = (yield* s.messages).flatMap((message) =>
+      message.type === "assistant" ? message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])) : [],
+    )
+    expect(texts).toContain("Sent after yes")
+
+    // One more answer confirms the provider is healthy, which is what ends an outage (recovering is not enough).
+    yield* s.llm.push(TestLLM.text("Back to normal", "text-normal"))
+    yield* s.runPrompt("Is it back?")
+
+    // A new outage, and now the person says no: the request is not sent and the turn says why.
+    permissionAsks.length = 0
+    permissionDecline = true
+    yield* s.llm.push(...Array.from({ length: 8 }, () => Stream.fail(dns())), TestLLM.text("Must not be sent", "text-refused"))
+    yield* s.admit("Wait again")
+    const second = yield* Effect.forkChild(s.resume)
+    for (let i = 0; i < 40; i++) {
+      yield* Effect.yieldNow
+      yield* TestClock.adjust("20 seconds")
+    }
+    yield* Fiber.join(second)
+    expect(holds().length).toBeGreaterThanOrEqual(1)
+    const after = (yield* s.messages).flatMap((message) =>
+      message.type === "assistant" ? message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])) : [],
+    )
+    expect(after).not.toContain("Must not be sent")
+    const errors = (yield* s.messages).flatMap((message) => (message.type === "assistant" && message.error ? [message.error] : []))
+    expect(errors.map((error) => error.type)).toContain("request.declined")
+  })
+
   scenario("preserves a stale subagent child session in its model-visible failure", function* (s) {
     yield* s.admit("Recover interrupted subagent")
     yield* SessionInbox.promote(s.db, s.bus, sessionID, "steer")
