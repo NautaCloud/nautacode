@@ -1,0 +1,6 @@
+{
+  "limits": {
+    "nautacode": 10000,
+    "nautacode-cli-darwin-arm64": 63100000
+  }
+}

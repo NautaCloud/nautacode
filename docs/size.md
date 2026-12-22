@@ -50,7 +50,7 @@ What was **not** checked, so slimming is not ruled out: which bundled dependenci
 
 ## Keeping it from growing
 
-CI runs two jobs on every PR: `large-files` fails if you add a file above the limit that is not on `.github/large-files-allowlist.txt`, and `size-report` writes the table above to the job summary with the delta against the base branch. The report is **informational and never fails a build**; there is no binary-size budget that fails CI yet (that needs the release build on every PR, which is slow).
+CI runs two jobs on every PR: `large-files` fails if you add a file above the limit that is not on `.github/large-files-allowlist.txt`, and `size-report` writes the table above to the job summary with the delta against the base branch. The report is **informational and never fails a build**. Separately, the **Release workflow** (manual, it builds every target) now runs `script/size-budget.ts` after packing: it fails when a package is over its limit in `docs/maintainer/size-budget.json` or a budgeted package was not produced, and prints every package's size in the job summary. Only `nautacode` and `nautacode-cli-darwin-arm64` have a limit so far (10% above the measured size); the other targets are listed as "none yet" until a Release run measures them. It does not run on every pull request, because building every target is slow.
 
 ## If installation scripts are disabled
 
