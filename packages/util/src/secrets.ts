@@ -37,11 +37,27 @@ export const enabled = (env: Readonly<Record<string, string | undefined>> = proc
 
 export const count = (found: Found) => Object.values(found).reduce((total, value) => total + value, 0)
 
+/**
+ * `NAUTACODE_REDACT_SKIP=jwt,openai-key` turns off the detectors of those kinds, for a kind that keeps matching text that
+ * is not a secret. Names are case-insensitive; a name that is not a kind is ignored (the kinds are the `kind` fields above).
+ */
+export const skippedKinds = (env: Readonly<Record<string, string | undefined>> = process.env): ReadonlySet<string> =>
+  new Set(
+    (env.NAUTACODE_REDACT_SKIP ?? "")
+      .split(",")
+      .map((name) => name.trim().toLowerCase())
+      .filter((name) => detectors.some((detector) => detector.kind === name)),
+  )
+
 /** Redacts `text`. Returns the same string when nothing matched. */
-export function redactText(text: string): { readonly text: string; readonly found: Found } {
+export function redactText(
+  text: string,
+  skip: ReadonlySet<string> = skippedKinds(),
+): { readonly text: string; readonly found: Found } {
   let out = text
   const found: Record<string, number> = {}
   for (const { kind, pattern } of detectors) {
+    if (skip.has(kind)) continue
     out = out.replace(pattern, () => {
       found[kind] = (found[kind] ?? 0) + 1
       return `[REDACTED:${kind}]`
@@ -57,9 +73,10 @@ const merge = (into: Record<string, number>, from: Found) => {
 /** Redacts every string value of a JSON value (keys are left alone). Returns the same value when nothing matched. */
 export function redactValue<T>(value: T): { readonly value: T; readonly found: Found } {
   const found: Record<string, number> = {}
+  const skip = skippedKinds()
   const walk = (input: unknown): unknown => {
     if (typeof input === "string") {
-      const result = redactText(input)
+      const result = redactText(input, skip)
       merge(found, result.found)
       return result.text
     }
@@ -97,7 +114,7 @@ export function redactBody(body: string): { readonly body: string; readonly foun
   try {
     parsed = JSON.parse(body)
   } catch {
-    const result = redactText(body)
+    const result = redactText(body, skippedKinds())
     return { body: result.text, found: result.found }
   }
   const result = redactValue(parsed)

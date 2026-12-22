@@ -27,3 +27,9 @@ AWS access key ids (`AKIA…`, `ASIA…`), GitHub tokens (`ghp_…` and friends,
 ## Tests / Pruebas
 
 `packages/util/src/secrets.test.ts` (27): each detector, repeated and multi-line matches, the near misses above, JSON stays valid, a body with nothing to hide is sent byte for byte, string and byte bodies, requests without the session header untouched, one call to `fetch`, a throwing counter, failing closed, and the real global fetch with and without the variable. Tests build their fake keys at run time so no key-shaped text sits in the repository. `packages/tui/test/util/transfer-notice.test.ts` and a render test cover the screen line.
+
+## Turning off a detector that gets it wrong / Apagar un detector que se equivoca
+
+`NAUTACODE_REDACT_SKIP=jwt,openai-key` (comma-separated kinds, case-insensitive) switches off the detectors of those kinds while the rest stay on. Use it when a kind keeps hiding text that is not a secret. The kinds are `aws-access-key`, `github-token`, `slack-token`, `google-api-key`, `anthropic-key`, `openai-key`, `stripe-key`, `jwt` and `private-key`; a name that is not one of them is ignored, so a typo does not change anything. Set it where the server runs, like the other variables. It does not add detectors: custom patterns are not supported, because a user-written pattern can freeze the process.
+
+Still not done: skipping whole files (for example never sending `.env`) and showing which kinds were found. `packages/util/src/secrets.test.ts` covers the skip list.
