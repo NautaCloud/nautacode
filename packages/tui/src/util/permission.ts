@@ -205,32 +205,41 @@ function normalizeInput(action: string, value: unknown): Dict {
   }
 }
 
-const ARGUMENTS_LIMIT = 600
+const COMMAND_LIMIT = 600
+const ARGUMENT_LIMIT = 300
 
-// Control characters shown as visible `\xNN`, so a newline or escape sequence cannot hide text; long text is cut.
-function visibleBounded(raw: string) {
-  const visible = raw.replace(/[\u0000-\u001f\u007f-\u009f]/g, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`)
-  return visible.length > ARGUMENTS_LIMIT
-    ? `${visible.slice(0, ARGUMENTS_LIMIT)}… (${visible.length - ARGUMENTS_LIMIT} more characters)`
+// Control, format (zero-width, bidirectional) and line or paragraph separator characters are shown as visible
+// escapes, so neither a newline nor U+202E or U+200B can hide or reorder text in what a person is asked to approve.
+function visibleBounded(raw: string, limit: number) {
+  const visible = raw.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (char) => {
+    const code = char.codePointAt(0) ?? 0
+    return code <= 0xff ? `\\x${code.toString(16).padStart(2, "0")}` : `\\u{${code.toString(16)}}`
+  })
+  return visible.length > limit
+    ? `${visible.slice(0, limit)}… (${visible.length - limit} more characters; the full call is in the session)`
     : visible
 }
 
 /**
- * What would run again. Only the shell tool is shown as `$ command`, and every other argument it was given (working
- * directory, timeout, background) stays visible on its own line. Any other tool shows all of its arguments as JSON.
+ * What would run again. Only the shell tool is shown as `$ command`. Every other argument gets its own line and its own
+ * bound, so a long value cannot push another one (working directory, timeout, background) out of sight.
  */
 function describeArguments(tool: string, value: unknown): string[] {
   if (value === undefined) return []
   const input = dict(value)
-  const command = text(input.command)
-  if (canonicalToolName(tool) === "shell" && command) {
-    const { command: _command, ...rest } = input
-    const lines = [visibleBounded(`$ ${command}`)]
-    if (Object.keys(rest).length > 0) lines.push(visibleBounded(JSON.stringify(rest) ?? ""))
-    return lines
+  const entries = Object.entries(input)
+  if (entries.length === 0) {
+    const raw = JSON.stringify(value) ?? ""
+    return raw ? [visibleBounded(raw, ARGUMENT_LIMIT)] : []
   }
-  const raw = JSON.stringify(value) ?? ""
-  return raw ? [visibleBounded(raw)] : []
+  const command = text(input.command)
+  const shell = canonicalToolName(tool) === "shell" && command !== ""
+  const lines = shell ? [visibleBounded(`$ ${command}`, COMMAND_LIMIT)] : []
+  for (const [key, item] of entries) {
+    if (shell && key === "command") continue
+    lines.push(visibleBounded(`${key}: ${JSON.stringify(item) ?? "undefined"}`, ARGUMENT_LIMIT))
+  }
+  return lines
 }
 
 function dict(value: unknown): Dict {
