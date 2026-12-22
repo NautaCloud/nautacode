@@ -56,3 +56,7 @@ Before each model request NautaCode estimates its **input**: the size of the con
 - The warning line (`NAUTACODE_DATA_WARN_MB`) only shows a message; this one stops and asks. They can be used together.
 
 Tested in `packages/core/test/data-guard.test.ts` and a runner scenario. Not covered: the exact look of the question in the terminal UI (it is a normal permission request with action `data_threshold`), and Spanish text for it.
+
+## These questions cannot be switched off by "allow everything" / No las apaga "permitir todo"
+
+The cost question (`expensive_request`), the data question (`data_threshold`) and the repeat-an-interrupted-call question (`repeat_interrupted`) are **explicit-only actions**, like publishing an artifact: a blanket `"permission": "allow"` does **not** answer them, so you are still asked. Only an allow rule that names the action turns one off on purpose, and a deny by any pattern still stops the request. With nobody present (unattended runs) they are denied, so the request is not sent. If you do not want to be asked, do not set the threshold. Found by an automated security review of the data question; tested in `packages/core/test/permission.test.ts`.

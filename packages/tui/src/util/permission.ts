@@ -1,4 +1,5 @@
 import { Locale } from "./locale"
+import { t } from "./i18n"
 import { canonicalToolName, finiteNumber, webSearchProviderLabel } from "./tool-display"
 
 type Dict = Record<string, unknown>
@@ -142,6 +143,23 @@ export function permissionPresentation(
       title: "Continue after repeated failures",
       lines: ["This keeps the session running despite repeated failures."],
     }
+  }
+
+  // NautaCode's own questions: they must show what is being asked, not a generic tool name.
+  if (action === "repeat_interrupted") {
+    return {
+      icon: "↻",
+      title: t("permission.repeat.title", { tool: text(metadata.tool) || resources[0] || "" }),
+      lines: [t("permission.repeat.note")],
+    }
+  }
+
+  if (action === "expensive_request") {
+    return { icon: "$", title: t("permission.expensive.title"), lines: resources.map((item) => `- ${item}`) }
+  }
+
+  if (action === "data_threshold") {
+    return { icon: "↕", title: t("permission.data.title"), lines: resources.map((item) => `- ${item}`) }
   }
 
   return {
