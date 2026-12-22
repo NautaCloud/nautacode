@@ -2,11 +2,11 @@
 
 What NautaCode does today when the network is slow, drops, or the power is cut, what you can check yourself, and what is **not** available yet. Everything in "What works today" is implemented and covered by a test or a documented measurement; the other sections say so explicitly.
 
-Lo que NautaCode hace hoy cuando la red es lenta, se cae o se va la luz, lo que puedes revisar tu mismo y lo que **todavia no** esta disponible.
+Lo que NautaCode hace hoy cuando la red es lenta, se cae o se va la luz, lo que puedes revisar tu mismo y lo que **todavia no** esta disponible. Version completa en espanol: [`es/conexion-inestable.md`](es/conexion-inestable.md).
 
 ## The basic limit / El limite basico
 
-NautaCode runs on your machine, but the **model runs remotely**. Without a connection the agent cannot decide what to do next. Nothing in NautaCode generates new decisions offline, and there is no offline queue yet (NC-008). What it can do is survive the interruption and pick up when the link returns.
+NautaCode runs on your machine, but the **model runs remotely**. Without a connection the agent cannot decide what to do next. Nothing in NautaCode generates new decisions offline, and there is no separate offline list of prompts: a message you send is saved and retried (`docs/offline-queue.md`). What it can do is survive the interruption and pick up when the link returns.
 
 ## What works today / Lo que funciona hoy
 
