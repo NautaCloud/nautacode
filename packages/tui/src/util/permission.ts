@@ -207,6 +207,8 @@ function normalizeInput(action: string, value: unknown): Dict {
 
 const COMMAND_LIMIT = 600
 const ARGUMENT_LIMIT = 300
+// Argument lines shown; the rest are counted in one line above them.
+const ARGUMENT_LINES = 8
 
 // Control, format (zero-width, bidirectional) and line or paragraph separator characters are shown as visible
 // escapes, so neither a newline nor U+202E or U+200B can hide or reorder text in what a person is asked to approve.
@@ -234,12 +236,21 @@ function describeArguments(tool: string, value: unknown): string[] {
   }
   const command = text(input.command)
   const shell = canonicalToolName(tool) === "shell" && command !== ""
-  const lines = shell ? [visibleBounded(`$ ${command}`, COMMAND_LIMIT)] : []
-  for (const [key, item] of entries) {
-    if (shell && key === "command") continue
-    lines.push(visibleBounded(`${key}: ${JSON.stringify(item) ?? "undefined"}`, ARGUMENT_LIMIT))
+  // Arguments that change where or how long a call runs come first, whatever order the input had.
+  const priority = ["workdir", "cwd", "timeout", "background", "path", "filePath", "url"]
+  const rank = (key: string) => {
+    const index = priority.indexOf(key)
+    return index === -1 ? priority.length : index
   }
-  return lines
+  const rest = entries.filter(([key]) => !(shell && key === "command")).sort((left, right) => rank(left[0]) - rank(right[0]))
+  const shown = rest.slice(0, ARGUMENT_LINES)
+  const hidden = rest.length - shown.length
+  return [
+    ...(shell ? [visibleBounded(`$ ${command}`, COMMAND_LIMIT)] : []),
+    // Placed before the arguments so it cannot be pushed out of view by them.
+    ...(hidden > 0 ? [`… ${hidden} more argument${hidden === 1 ? "" : "s"} not shown; the full call is in the session`] : []),
+    ...shown.map(([key, item]) => visibleBounded(`${key}: ${JSON.stringify(item) ?? "undefined"}`, ARGUMENT_LIMIT)),
+  ]
 }
 
 function dict(value: unknown): Dict {
