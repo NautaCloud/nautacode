@@ -15,7 +15,19 @@ Cuanto pesa NautaCode: cifras medidas, no prometidas.
 | `.tar.gz` archive (for offline use, `docs/install-offline.md`) | 57.6 MB |
 | Installed on disk after `npm install` | **132.4 MB** |
 
-Not measured here: the other targets. The CI dry run (`0.1.0-rc.0`, run 50450656326) built all 12 targets and uploaded one artifact of about 1.6 GB holding all 25 packages and archives; per-platform figures need the individual files. The Windows and Linux binaries are expected to be of the same order, which is a guess until measured.
+Packed npm packages of every target, measured in the CI dry run `0.1.0-rc.3` (run 51126246191, built on Linux; 1 MB = 1,000,000 bytes):
+
+| Package | Size |
+|---|---:|
+| `cli-darwin-arm64` | 57.36 MB |
+| `cli-darwin-x64` | 61.12 MB |
+| `cli-linux-x64` (glibc) / `-musl` | 70.70 / 70.69 MB |
+| `cli-linux-arm64` / `-musl` | 68.79 / 68.41 MB |
+| `cli-windows-x64` | 73.35 MB |
+| `cli-windows-arm64` | 66.48 MB |
+| `-baseline` variants (x64) | identical to the normal ones, see #70 |
+
+A person downloads one of these plus the 4 KB launcher. The macOS arm64 package built on Linux (57.36 MB) matches the one built on macOS (57.35 MB).
 
 The binary has no bytecode, to keep the download small (decision for v1). It does not need Node or Bun on the machine.
 
@@ -50,7 +62,7 @@ What was **not** checked, so slimming is not ruled out: which bundled dependenci
 
 ## Keeping it from growing
 
-CI runs two jobs on every PR: `large-files` fails if you add a file above the limit that is not on `.github/large-files-allowlist.txt`, and `size-report` writes the table above to the job summary with the delta against the base branch. The report is **informational and never fails a build**. Separately, the **Release workflow** (manual, it builds every target) now runs `script/size-budget.ts` after packing: it fails when a package is over its limit in `docs/maintainer/size-budget.json` or a budgeted package was not produced, and prints every package's size in the job summary. Only `nautacode` and `nautacode-cli-darwin-arm64` have a limit so far (10% above the measured size); the other targets are listed as "none yet" until a Release run measures them. It does not run on every pull request, because building every target is slow.
+CI runs two jobs on every PR: `large-files` fails if you add a file above the limit that is not on `.github/large-files-allowlist.txt`, and `size-report` writes the table above to the job summary with the delta against the base branch. The report is **informational and never fails a build**. Separately, the **Release workflow** (manual, it builds every target) now runs `script/size-budget.ts` after packing: it fails when a package is over its limit in `docs/maintainer/size-budget.json` or a budgeted package was not produced, and prints every package's size in the job summary. Every package has a limit 10% above the size measured in the `0.1.0-rc.3` dry run. It does not run on every pull request, because building every target is slow.
 
 ## If installation scripts are disabled
 
