@@ -49,7 +49,22 @@ What was checked and found already lean:
 - **No web UI is embedded.** Building with and without `--skip-web-ui` gives the same binary (the app archive is empty), so there is nothing to remove there.
 - Sizes here use 1 MB = 1,000,000 bytes. `script/size-report.ts` prints binary megabytes (1,048,576 bytes) under the same label, so its figures look about 5% smaller.
 
-What was **not** checked, so slimming is not ruled out: which bundled dependencies make up the 49.6 MB (a bundle analysis was not done), and whether provider SDKs or the tool set could be loaded on demand. Those would be the next places to look.
+**Bundle analysis (measured 2026-12-22).** `NAUTACODE_BUNDLE_REPORT=1 bun run script/build.ts --single --skip-install --skip-web-ui` (in `packages/cli`) prints which packages contribute to the bundle, from Bun's metafile. The bundled **JavaScript is 17.4 MB minified, in 299 packages**; the other ~32 MB of NautaCode's 49.6 MB share are native libraries and embedded assets, not JavaScript. The biggest contributors:
+
+| Package | MB | Share of the JavaScript |
+|---|---:|---:|
+| NautaCode `core` | 2.63 | 15.1% |
+| `effect` | 2.20 | 12.6% |
+| NautaCode `tui` | 1.31 | 7.5% |
+| `@anthropic-ai/claude-agent-sdk` | 1.27 | 7.3% |
+| `@opentui/core` | 1.23 | 7.1% |
+| `ai` (provider layer) | 0.56 | 3.2% |
+| `psychoscript` | 0.52 | 3.0% |
+| `iconv-lite` | 0.50 | 2.9% |
+| `@modelcontextprotocol/client` + `server` | 0.62 | 3.6% |
+| `@babel/*` (parser, types, core, helpers, traverse, generator) | about 1.1 | about 6% |
+
+No dependency outside the program's own code and `effect` is above 8%, and the compressed share of all JavaScript is a small part of the 57 MB download. Loading provider SDKs or `@babel` only on demand would save at most one or two megabytes of the download and would change how upstream code is loaded, so it was **not done** (decision for v1: not worth the risk to upstream compatibility). The next place to look, if the download must shrink, is the ~32 MB of native libraries and assets, which this report does not break down.
 
 ## What a contributor downloads
 
