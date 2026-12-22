@@ -40,6 +40,7 @@ const en = {
   "firstrun.offline": "Without a connection the agent cannot continue, but your sessions are saved here and resume when it returns.",
   "hint.declined": "The request was not sent because it was declined. Send a message again to ask once more.",
   "transfer.redacted": "Secret hiding is on: {count} possible secrets hidden from the provider so far (best effort).",
+  "transfer.redacted.kinds": "Secret hiding is on: {count} possible secrets hidden from the provider so far (best effort): {kinds}.",
   "transfer.line": "Data this session: ↑ {sent} sent, ↓ {received} received",
   "transfer.warn": "⚠ This session has moved {used} of data (your limit is {limit}). This is NautaCode's own count, not your carrier's.",
 } as const
@@ -81,6 +82,8 @@ const es: Record<Key, string> = {
     "Sin conexión el agente no puede continuar, pero tus sesiones se guardan aquí y se retoman cuando vuelva.",
   "hint.declined": "La solicitud no se envió porque se rechazó. Envía otro mensaje para volver a preguntar.",
   "transfer.redacted": "Ocultar secretos está activo: {count} posibles secretos ocultados al proveedor hasta ahora (mejor esfuerzo).",
+  "transfer.redacted.kinds":
+    "Ocultar secretos está activo: {count} posibles secretos ocultados al proveedor hasta ahora (mejor esfuerzo): {kinds}.",
   "transfer.line": "Datos de esta sesión: ↑ {sent} enviados, ↓ {received} recibidos",
   "transfer.warn":
     "⚠ Esta sesión ha movido {used} de datos (tu límite es {limit}). Es la cuenta de NautaCode, no la de tu operadora.",

@@ -1,6 +1,6 @@
 import { translate, type Lang } from "./i18n"
 
-export type Totals = { readonly sent: number; readonly received: number; readonly unmeasured?: number; readonly redacted?: number }
+export type Totals = { readonly sent: number; readonly received: number; readonly unmeasured?: number; readonly redacted?: number; readonly redactedKinds?: Readonly<Record<string, number>> }
 
 const truthy = (value: string | undefined) => ["1", "true", "yes", "on"].includes((value ?? "").trim().toLowerCase())
 
@@ -46,6 +46,16 @@ export function describe(
       ? { warning: translate(lang, "transfer.warn", { used: bytes(used), limit: bytes(config.thresholdBytes) }) }
       : {}),
     // Shown whenever hiding is on, even at zero, so the user can see it is active.
-    ...(config.redacting ? { redaction: translate(lang, "transfer.redacted", { count: totals.redacted ?? 0 }) } : {}),
+    ...(config.redacting ? { redaction: redactionLine(lang, totals) } : {}),
   }
+}
+
+/** The count, then which kinds were hidden when any were (names only, never values). */
+function redactionLine(lang: Lang, totals: Totals) {
+  const count = totals.redacted ?? 0
+  const kinds = Object.entries(totals.redactedKinds ?? {})
+    .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
+    .map(([kind, value]) => `${kind} ×${value}`)
+    .join(", ")
+  return kinds === "" ? translate(lang, "transfer.redacted", { count }) : translate(lang, "transfer.redacted.kinds", { count, kinds })
 }

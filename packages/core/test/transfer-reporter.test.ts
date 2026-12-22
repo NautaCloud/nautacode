@@ -40,6 +40,21 @@ describe("TransferReporter", () => {
     }).pipe(Effect.provide(layer))
   })
 
+  it.effect("includes which kinds of secret were hidden, by name, only when some were", () => {
+    const { meter, events, layer } = harness()
+    return Effect.gen(function* () {
+      const reporter = yield* TransferReporter.Service
+      meter.addKinds("ses_a", { jwt: 1, "aws-access-key": 2 })
+      meter.addKinds("ses_a", { jwt: 1 })
+      meter.add({ host: "h", session: "ses_a" }, { requests: 1, redacted: 4 })
+      meter.add({ host: "h", session: "ses_b" }, { requests: 1 })
+      yield* reporter.flush
+      const byID = new Map(events.map((event) => [event.data.sessionID, event.data]))
+      expect(byID.get("ses_a")).toMatchObject({ redacted: 4, redactedKinds: { jwt: 2, "aws-access-key": 2 } })
+      expect(byID.get("ses_b")).not.toHaveProperty("redactedKinds")
+    }).pipe(Effect.provide(layer))
+  })
+
   it.effect("keeps sessions apart and ignores traffic that has no session", () => {
     const { meter, events, layer } = harness()
     return Effect.gen(function* () {

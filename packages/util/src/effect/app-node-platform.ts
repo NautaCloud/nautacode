@@ -26,8 +26,11 @@ export const fetchLayer = (fetch?: Fetch) =>
       // Opt-in (NC-027): hide recognizable credentials from model requests. Counted after redaction, so `sent` is what left.
       const guarded = Secrets.enabled()
         ? Secrets.wrap(base as never, {
-            onRedacted: (info) =>
-              Transfer.meter.add({ host: info.host, ...(info.session ? { session: info.session } : {}) }, { redacted: Secrets.count(info.found) }),
+            onRedacted: (info) => {
+              // Kinds first, so a listener woken by the count already sees them.
+              if (info.session) Transfer.meter.addKinds(info.session, info.found)
+              Transfer.meter.add({ host: info.host, ...(info.session ? { session: info.session } : {}) }, { redacted: Secrets.count(info.found) })
+            },
           })
         : (base as never)
       return Transfer.measure(guarded) as typeof globalThis.fetch

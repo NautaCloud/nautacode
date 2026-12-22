@@ -17,6 +17,8 @@ export const Updated = Event.ephemeral({
     unmeasured: Schema.Int,
     /** Possible secrets hidden from requests before they left the machine (NC-027); zero unless redaction is on. */
     redacted: Schema.Int,
+    /** How many of each kind of secret were hidden (names such as `jwt`, never values); absent when none. */
+    redactedKinds: Schema.optional(Schema.Record(Schema.String, Schema.Int)),
   },
 })
 

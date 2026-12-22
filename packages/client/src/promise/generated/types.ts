@@ -2544,7 +2544,15 @@ export type TransferUpdated = {
   metadata?: { [x: string]: any }
   type: "transfer.updated"
   location?: LocationRef
-  data: { sessionID: string; requests: number; sent: number; received: number; unmeasured: number; redacted: number }
+  data: {
+    sessionID: string
+    requests: number
+    sent: number
+    received: number
+    unmeasured: number
+    redacted: number
+    redactedKinds?: { [x: string]: number } | undefined
+  }
 }
 
 export type ExperimentalSpaceResync = {
