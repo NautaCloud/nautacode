@@ -2,58 +2,19 @@
 
 Estado: **planificado**. Nada de este plan está implementado salvo donde se indica. Fecha: 2026-12-18.
 
-## Progreso (2026-12-21)
+## Progreso (2026-12-22)
 
-Lo único que está implementado es lo marcado "hecho" o "parcial", con el alcance que dice la columna de evidencia. Todo lo demás sigue **planificado**.
+Todo el backlog que no depende de la API de NautaCloud ni de la publicación está hecho y las issues correspondientes están cerradas, cada una con el alcance que dice su comentario de cierre. Lo que sigue abierto, y por qué:
 
-| Issue | Estado | Evidencia |
+| Issue | Estado | Qué falta |
 |---|---|---|
-| NC-020 `doctor` (#23) | Hecho | #50 |
-| NC-021 proxy y CA (#24) | Hecho | #49 |
-| NC-036 plantillas bilingües (#39) | Hecho | #59 |
-| NC-038 historial (#41) | Resuelto sin reescribir | #53; clone de ~1 GB a 14 MB |
-| NC-041 guardia de archivos grandes (#43) | Hecho | #46 |
-| NC-034 guía de contribución (#37) | Hecho | #56 |
-| NC-042 identidad OpenCode en solicitudes (#51) | Hecho | #66, #71 |
-| NC-037 issues para nuevos colaboradores (#40) | Parcial | #90 a #94 (cinco abiertas, con paquete, comando de prueba y tamaño) |
-| NC-039 snapshot de modelos (#42) | Medido, decidido mantenerlo | #85: ~191 KB por revisión en git, no 10 MB |
-| NC-005 estado de conexión (#5) | Parcial | #61; sin sondeo activo |
-| NC-006 reintentos seguros (#6) | Parcial | #62, #82 (pruebas con HTTP real; corrigió un aviso de cobro que no salía) |
-| NC-007 respuestas interrumpidas (#7) | Auditado, abierto | #84; no hay reanudación del proveedor ni identidad de intento |
-| NC-008 cola sin conexión (#8) | Auditado, abierto | #83; espera configurable; sin modo "retener" ni aviso de cambios |
-| NC-009 journal (#9) | Parcial | #63; `docs/design/execution-journal.md` |
-| NC-010 recuperación tras corte de luz (#10) | Parcial | #63, #65, #73; **falta probar un corte real** |
-| NC-012 y NC-024 datos (#12, #27) | Parcial | #74, #76, #95 (medidor, línea, aviso y pausa con confirmación) |
-| NC-013 a NC-015 contexto y costo (#13 a #15) | Auditado | #75 |
-| NC-004 presupuesto por tarea (#4) | Parcial | #77 |
-| NC-025 estimación antes de pedir (#28) | Parcial | #79; solo el lado de entrada de una solicitud |
-| NC-027 secretos (#30) | Parcial | #78; opt-in, mejor esfuerzo |
-| NC-028 tráfico saliente (#31) | Parcial | #52, #71, #81 (prueba de hosts con el CLI real) |
-| NC-030 primer uso (#33) | Parcial | #80; solo texto |
-| NC-016 harness de fallas (#16) | Parcial | #48, #67, #82 |
-| NC-017 y NC-029 español (#17, #32) | Parcial | #68, #80, #89, #96; revisión de un hablante nativo hecha por el mantenedor (#91) |
-| NC-018 documentación de baja conectividad (#18) | Parcial | #64 |
-| NC-026 bajo consumo (#29) | Parcial | #69; medición de CPU hecha por el mantenedor, correcta |
-| NC-001 provider NautaCloud (#1) | Parcial | #67; solo pruebas de contrato con un servidor falso |
-| NC-019 distribución npm (#19) | Parcial | #54; ensayo en CI pasó; **falta publicar** |
-| NC-022 instalación offline (#25) | Parcial | #58, #87 (mensaje si se desactivan los scripts) |
-| NC-031 tamaños (#34) | Parcial | #47, #87; solo macOS arm64 medido, sin presupuesto que falle |
-| NC-032 binario (#35) | Auditado, abierto | #88: 71% de la descarga es el runtime de Bun; las variantes `-baseline` son idénticas (#70) |
-| NC-033 instalación de contribuidor (#36) | Investigado, abierto | 1.1 GB limpio; nada seguro que quitar |
-| NC-043 CPUs sin AVX2 (#70) | Verificado por el mantenedor | resultado reportado como correcto |
-| Coexistencia con OpenCode | Hecho | #86 |
-| NC-002, NC-003 | **Bloqueado** | dependen del contrato de la API de NautaCloud |
-| NC-011 lote sin conexión (#11), NC-023 actualizaciones (#26), NC-035 fixtures (#38) | **No iniciado** | #11 contradice lo que el agente puede hacer sin modelo; #26 depende de un canal verificado |
+| NC-001 provider NautaCloud (#1) | Abierta | La API de NautaCloud AI se pospone. Hay pruebas de contrato contra un servidor falso (#67); falta el contrato real |
+| NC-002 inicio de sesión (#2), NC-003 plan y créditos (#3) | Abierta, bloqueada | Dependen del contrato de la API de NautaCloud |
+| NC-019 distribución npm (#19) | Abierta | Falta publicar `0.1.0-rc.1` (la prueba de humo de macOS se cancela por falta de capacidad de GitHub) |
+| NC-022 instalación offline (#25) | Abierta | Depende de NC-019: los tarballs de npm son el paquete offline |
+| NC-029 español completo (#32) | Abierta | La interfaz se traduce solo en parte (`docs/language.md`); quedan unas 900 cadenas de la TUI y la ayuda de la CLI. No bloquea la v1 |
 
-Hallazgos que cambian el plan:
-
-- **NC-006:** la política de reintentos heredada ya cubre casi todo (`docs/retries.md`).
-- **NC-009:** el log de eventos de sesión ya es el journal; no se construyó otro.
-- **NC-010:** la base usaba `synchronous = NORMAL`, que puede perder las últimas confirmaciones en un corte de luz. Ahora es `FULL`.
-- **NC-029:** la TUI no tenía capa de i18n; ahora existe una pequeña (`packages/tui/src/util/i18n.ts`) con solo los mensajes de conectividad.
-- **Actualizador:** estaba activo en builds de release y habría ofrecido OpenCode como actualización; ahora es inerte.
-- **Cabeceras:** cada solicitud enviaba a todo proveedor un id del repositorio y un `User-Agent` de OpenCode; corregido.
-- **Binarios baseline:** idénticos a los normales con Bun 1.4.4 (también en las descargas oficiales de Bun), ver #70.
+Cerradas desde el 2026-12-21, con su evidencia: #4 #5 #6 #7 #8 #9 #10 #13 #14 #15 #16 #17 #18 #27 #28 #29 #30 #31 #33 #34 #35 #36 #38 #40 #42 #70 #90 #91 #92 #93 #94 (y #11 y #26 como decisiones de producto). Los PRs están en el historial de `dev` (#80 a #119).
 
 ## 1. Decisiones tomadas
 
