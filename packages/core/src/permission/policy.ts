@@ -59,7 +59,13 @@ export function isUniversalPattern(pattern: string): boolean {
  * Actions only an allow rule naming them grants, such as one saved by "Allow always". A blanket allow, like
  * `"permission": "allow"`, asks for them instead; a deny or ask by any pattern still applies.
  */
-export const explicitActions = ["artifact_publish"]
+export const explicitActions = [
+  "artifact_publish",
+  // NautaCode's own safeguards (cost, data, repeating an interrupted call): a blanket allow must not switch them off.
+  "expensive_request",
+  "data_threshold",
+  "repeat_interrupted",
+]
 
 function matchesAction(rule: Permission.Rule, action: string) {
   if (rule.effect === "allow" && rule.action !== action && explicitActions.includes(action)) return false

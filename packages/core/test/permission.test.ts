@@ -156,6 +156,20 @@ test("grants artifact_publish only through an allow that names it", () => {
   expect(Permission.evaluate("read", "src/index.ts", [all]).effect).toBe("allow")
 })
 
+test("NautaCode's own safeguard questions are not switched off by a blanket allow", () => {
+  const all = { action: "*", resource: "*", effect: "allow" } as const
+  for (const action of ["expensive_request", "data_threshold", "repeat_interrupted"]) {
+    const named = { action, resource: "*", effect: "allow" } as const
+    // `"permission": "allow"` (allow everything) still asks.
+    expect(Permission.evaluate(action, "about 1 token", [all]).effect).toBe("ask")
+    // Naming the action is how a person turns the question off on purpose.
+    expect(Permission.evaluate(action, "about 1 token", [all, named]).effect).toBe("allow")
+    // A deny by any pattern still applies.
+    expect(Permission.evaluate(action, "about 1 token", [named, { action: "*", resource: "*", effect: "deny" }]).effect).toBe("deny")
+  }
+  expect(Permission.evaluate("read", "src/index.ts", [all]).effect).toBe("allow")
+})
+
 test("leaves artifact_publish out of the rules a blanket allow scopes", () => {
   const policy = Permission.Policy.fromRules([{ action: "*", resource: "console:*", effect: "allow" }])
   expect(Permission.Policy.scopedRules(policy, "artifact_publish")).toEqual([])
