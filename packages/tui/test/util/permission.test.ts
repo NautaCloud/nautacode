@@ -53,6 +53,18 @@ test("NautaCode's own questions show what is asked instead of a generic tool nam
   expect(long.lines[1]).toContain("more characters")
   expect(long.lines[1]!.length).toBeLessThan(420)
   expect(long.lines[2]).toBe("dryRun: false")
+  // Many arguments: the ones that change where or how long it runs come first, and the overflow is counted above them.
+  const many = permissionPresentation({
+    action: "repeat_interrupted",
+    resources: ["deploy"],
+    metadata: {
+      tool: "deploy",
+      input: { ...Object.fromEntries(Array.from({ length: 20 }, (_, index) => [`a${index}`, index])), timeout: 5, workdir: "/prod" },
+    },
+  })
+  expect(many.lines[0]).toBe("… 14 more arguments not shown; the full call is in the session")
+  expect(many.lines.slice(1, 3)).toEqual(['workdir: "/prod"', "timeout: 5"])
+  expect(many.lines.length).toBeLessThanOrEqual(1 + 8 + 1)
   // Invisible and direction-changing characters are shown, not applied.
   const hidden = permissionPresentation({
     action: "repeat_interrupted",
