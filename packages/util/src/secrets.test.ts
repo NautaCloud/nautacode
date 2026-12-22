@@ -223,4 +223,25 @@ describe("the global fetch", () => {
     // The meter heard about it, for this session.
     expect(Transfer.meter.bySession().get("ses_global")?.redacted).toBe(1)
   })
+
+  test("NAUTACODE_REDACT_SKIP turns off the kinds named, ignores unknown names and leaves the rest on", () => {
+    expect([...Secrets.skippedKinds({})]).toEqual([])
+    expect([...Secrets.skippedKinds({ NAUTACODE_REDACT_SKIP: " JWT , openai-key,nonsense,," })].sort()).toEqual(["jwt", "openai-key"])
+    const text = `a ${fake.aws} b ${fake.github}`
+    const skipped = Secrets.redactText(text, new Set(["aws-access-key"]))
+    expect(skipped.text).toContain(fake.aws)
+    expect(skipped.text).toContain("[REDACTED:github-token]")
+    expect(skipped.found).toEqual({ "github-token": 1 })
+    // Through the environment, for the whole request body.
+    const before = process.env.NAUTACODE_REDACT_SKIP
+    process.env.NAUTACODE_REDACT_SKIP = "aws-access-key"
+    try {
+      const body = Secrets.redactBody(JSON.stringify({ t: fake.aws, u: fake.github }))
+      expect(body.body).toContain(fake.aws)
+      expect(body.body).toContain("[REDACTED:github-token]")
+    } finally {
+      if (before === undefined) delete process.env.NAUTACODE_REDACT_SKIP
+      else process.env.NAUTACODE_REDACT_SKIP = before
+    }
+  })
 })
