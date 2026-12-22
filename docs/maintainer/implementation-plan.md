@@ -2,7 +2,7 @@
 
 Estado: **planificado**. Nada de este plan está implementado salvo donde se indica. Fecha: 2026-12-18.
 
-## Progreso (2026-12-19, segunda actualización)
+## Progreso (2026-12-21)
 
 Lo único que está implementado es lo marcado "hecho" o "parcial", con el alcance que dice la columna de evidencia. Todo lo demás sigue **planificado**.
 
@@ -14,25 +14,36 @@ Lo único que está implementado es lo marcado "hecho" o "parcial", con el alcan
 | NC-038 historial (#41) | Resuelto sin reescribir | #53; clone de ~1 GB a 14 MB |
 | NC-041 guardia de archivos grandes (#43) | Hecho | #46 |
 | NC-034 guía de contribución (#37) | Hecho | #56 |
-| NC-042 identidad OpenCode en solicitudes (#51) | Hecho | #66 y #71 (también se quitó el id de proyecto de las cabeceras) |
-| NC-005 estado de conexión (#5) | Parcial | #61; evento `connection.state.changed` y servicio, 14 tests; sin sondeo |
-| NC-006 reintentos seguros (#6) | Parcial | #62; ya existía una política madura (`docs/retries.md`); se añadió el aviso de posible cobro doble |
-| NC-009 journal (#9) | Parcial | #63; el log de eventos ya es el journal; ventanas de crash documentadas en `docs/design/execution-journal.md` |
-| NC-010 recuperación tras corte de luz (#10) | Parcial | #63 (`synchronous = FULL`, mensajes "efectos desconocidos") y #65 (confirmación antes de repetir una llamada interrumpida); falta escritura atómica de archivos y probar un corte real |
-| NC-017 textos en español (#17) | Parcial | #68; aviso de conexión y línea de reintento en español; sin revisar por un hablante nativo |
+| NC-042 identidad OpenCode en solicitudes (#51) | Hecho | #66, #71 |
+| NC-037 issues para nuevos colaboradores (#40) | Parcial | #90 a #94 (cinco abiertas, con paquete, comando de prueba y tamaño) |
+| NC-039 snapshot de modelos (#42) | Medido, decidido mantenerlo | #85: ~191 KB por revisión en git, no 10 MB |
+| NC-005 estado de conexión (#5) | Parcial | #61; sin sondeo activo |
+| NC-006 reintentos seguros (#6) | Parcial | #62, #82 (pruebas con HTTP real; corrigió un aviso de cobro que no salía) |
+| NC-007 respuestas interrumpidas (#7) | Auditado, abierto | #84; no hay reanudación del proveedor ni identidad de intento |
+| NC-008 cola sin conexión (#8) | Auditado, abierto | #83; espera configurable; sin modo "retener" ni aviso de cambios |
+| NC-009 journal (#9) | Parcial | #63; `docs/design/execution-journal.md` |
+| NC-010 recuperación tras corte de luz (#10) | Parcial | #63, #65, #73; **falta probar un corte real** |
+| NC-012 y NC-024 datos (#12, #27) | Parcial | #74, #76, #95 (medidor, línea, aviso y pausa con confirmación) |
+| NC-013 a NC-015 contexto y costo (#13 a #15) | Auditado | #75 |
+| NC-004 presupuesto por tarea (#4) | Parcial | #77 |
+| NC-025 estimación antes de pedir (#28) | Parcial | #79; solo el lado de entrada de una solicitud |
+| NC-027 secretos (#30) | Parcial | #78; opt-in, mejor esfuerzo |
+| NC-028 tráfico saliente (#31) | Parcial | #52, #71, #81 (prueba de hosts con el CLI real) |
+| NC-030 primer uso (#33) | Parcial | #80; solo texto |
+| NC-016 harness de fallas (#16) | Parcial | #48, #67, #82 |
+| NC-017 y NC-029 español (#17, #32) | Parcial | #68, #80, #89, #96; **sin revisión de un hablante nativo** (#91) |
 | NC-018 documentación de baja conectividad (#18) | Parcial | #64 |
-| NC-026 modo de bajo consumo (#29) | Parcial | #69; **sin medición de CPU** |
-| NC-001 provider NautaCloud (#1) | Parcial | #67; solo pruebas de contrato con un servidor falso y la forma de configuración; **no hay código de NautaCloud** porque el contrato no existe |
-| NC-016 harness de fallas (#16) | Parcial | #48, usado ahora por #67 |
+| NC-026 bajo consumo (#29) | Parcial | #69; **sin medición de CPU** |
+| NC-001 provider NautaCloud (#1) | Parcial | #67; solo pruebas de contrato con un servidor falso |
 | NC-019 distribución npm (#19) | Parcial | #54; ensayo en CI pasó; **falta publicar** |
-| NC-022 instalación offline (#25) | Parcial | #58 |
-| NC-028 tráfico saliente (#31) | Parcial | #52 (actualizador inerte) y #71; falta una prueba de hosts inesperados de sesión completa |
-| NC-031 reporte de tamaño (#34) | Parcial | #47; faltan presupuestos |
-| NC-032 binario (#35) | Auditado, abierto | las variantes `-baseline` son idénticas a las normales (#70) |
+| NC-022 instalación offline (#25) | Parcial | #58, #87 (mensaje si se desactivan los scripts) |
+| NC-031 tamaños (#34) | Parcial | #47, #87; solo macOS arm64 medido, sin presupuesto que falle |
+| NC-032 binario (#35) | Auditado, abierto | #88: 71% de la descarga es el runtime de Bun; las variantes `-baseline` son idénticas (#70) |
 | NC-033 instalación de contribuidor (#36) | Investigado, abierto | 1.1 GB limpio; nada seguro que quitar |
-| NC-043 CPUs sin AVX2 (#70) | Abierta | requiere probar en hardware o emulación |
-| NC-002, NC-003, NC-004, NC-007, NC-008, NC-011 | **No iniciado** | NC-002 a NC-004 dependen del contrato de NautaCloud; NC-007, 008 y 011 dependen de lo que falta de NC-009/010 |
-| NC-012 a NC-015, NC-023 a NC-025, NC-027, NC-029, NC-030, NC-035, NC-037, NC-039 | **No iniciado** | NC-037 tiene dos issues marcadas `good first issue` (#38) |
+| NC-043 CPUs sin AVX2 (#70) | Abierta | requiere hardware o emulación |
+| Coexistencia con OpenCode | Hecho | #86 |
+| NC-002, NC-003 | **Bloqueado** | dependen del contrato de la API de NautaCloud |
+| NC-011 lote sin conexión (#11), NC-023 actualizaciones (#26), NC-035 fixtures (#38) | **No iniciado** | #11 contradice lo que el agente puede hacer sin modelo; #26 depende de un canal verificado |
 
 Hallazgos que cambian el plan:
 
