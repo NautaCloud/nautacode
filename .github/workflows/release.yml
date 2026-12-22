@@ -108,7 +108,7 @@ jobs:
           tag=latest
           case "$VERSION" in *-*) tag=next ;; esac
           cd dist/npm
-          for file in nautacode-cli-*.tgz; do
+          for file in nautacloud-nautacode-cli-*.tgz; do
             npm publish "$file" --access public --provenance --tag "$tag"
           done
-          npm publish "nautacode-$VERSION.tgz" --access public --provenance --tag "$tag"
+          npm publish "nautacloud-nautacode-$VERSION.tgz" --access public --provenance --tag "$tag"

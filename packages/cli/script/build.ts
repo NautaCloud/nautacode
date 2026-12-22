@@ -262,7 +262,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     path.join(outdir, name, "package.json"),
     JSON.stringify(
       {
-        name: `@nautacode/${name}`,
+        name: `@nautacloud/nautacode-${name}`,
         version: Script.version,
         license: "MIT",
         repository: { type: "git", url: "git+https://github.com/NautaCloud/nautacode.git" },
