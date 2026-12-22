@@ -30,7 +30,7 @@ The line reads `Data this session: ↑ 12 KB sent, ↓ 340 KB received` (Spanish
 
 ## What the low-bandwidth profile does and does not do / Que hace el perfil
 
-`NAUTACODE_LOW_BANDWIDTH` today **only shows the data line**. The other things the issue mentions were checked and need no switch: NautaCode makes no background polling or automatic downloads in its default configuration (the model catalog refresh is opt-in, the updater is inert, no language server is downloaded; see `docs/outbound-traffic.md`), and tool output is already bounded (`docs/context-and-cost.md`). Not done: lowering output limits for this profile, compressing requests (not controlled by NautaCode), and **pausing** at the threshold: it warns but does not stop the agent.
+`NAUTACODE_LOW_BANDWIDTH` today **only shows the data line**. The other things the issue mentions were checked and need no switch: NautaCode makes no background polling or automatic downloads in its default configuration (the model catalog refresh is opt-in, the updater is inert, no language server is downloaded; see `docs/outbound-traffic.md`), and tool output is already bounded (`docs/context-and-cost.md`). Not done: lowering output limits for this profile, compressing requests (not controlled by NautaCode), and a pause tied to the warning threshold. Pausing exists separately: `NAUTACODE_DATA_PAUSE_MB` asks before the next request once the session has moved that much (`docs/budgets.md`).
 
 ## Tests / Pruebas
 

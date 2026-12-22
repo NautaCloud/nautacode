@@ -33,3 +33,13 @@ AWS access key ids (`AKIA…`, `ASIA…`), GitHub tokens (`ghp_…` and friends,
 `NAUTACODE_REDACT_SKIP=jwt,openai-key` (comma-separated kinds, case-insensitive) switches off the detectors of those kinds while the rest stay on. Use it when a kind keeps hiding text that is not a secret. The kinds are `aws-access-key`, `github-token`, `slack-token`, `google-api-key`, `anthropic-key`, `openai-key`, `stripe-key`, `jwt` and `private-key`; a name that is not one of them is ignored, so a typo does not change anything. Set it where the server runs, like the other variables. It does not add detectors: custom patterns are not supported, because a user-written pattern can freeze the process.
 
 Still not done: skipping whole files (for example never sending `.env`) and showing which kinds were found. `packages/util/src/secrets.test.ts` covers the skip list.
+
+## Files with secrets / Archivos con secretos
+
+By default the read tool **asks** before reading `.env` and `.env.*` files (`.env.example` is allowed), so their contents do not reach the model without your yes (`packages/core/src/plugin/agent.ts`). That rule is separate from the redaction above and works with it switched off. Limits:
+
+- A blanket `"permission": "allow"` or `--auto` removes that question; a rule you write can too.
+- It covers the read tool only. A shell command such as `cat .env` is judged as a shell command, not as a read of that file, and redaction (when on) only finds well-known formats in it.
+- No other file name (`credentials.json`, `id_rsa`, `*.pem`) is protected by name. A private key *is* found by content when redaction is on.
+
+If you need more files protected, add `read` rules for them in your permission settings; NautaCode does not ship a longer list.
