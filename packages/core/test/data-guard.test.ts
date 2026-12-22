@@ -69,7 +69,13 @@ describe("confirm", () => {
       asked.length = 0
       expect(yield* confirm("allow")(input())).toEqual({ status: "continue", confirmed: 1 })
       expect(asked).toHaveLength(1)
-      expect(asked[0]).toMatchObject({ sessionID, action: "data_threshold", save: [] })
+      expect(asked[0]).toMatchObject({
+        sessionID,
+        action: "data_threshold",
+        save: [],
+        // Automatic acceptance (`--auto`, the TUI auto-accept mode) skips requests unless they are marked required.
+        metadata: { required: true },
+      })
       expect(asked[0]?.resources[0]).toContain("12 MB")
       expect(asked[0]?.resources[0]).toContain("not your carrier's")
     }),

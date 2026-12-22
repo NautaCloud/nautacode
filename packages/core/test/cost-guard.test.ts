@@ -121,7 +121,7 @@ describe("confirm", () => {
         action: CostGuard.ACTION,
         resources: ["about 180,000 input tokens ≈ $0.54 on acme/big, an estimate"],
         save: [],
-        metadata: { tokens: 180_000, usd: 0.54 },
+        metadata: { tokens: 180_000, usd: 0.54, required: true },
       })
     }),
   )

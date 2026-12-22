@@ -150,7 +150,8 @@ export function permissionPresentation(
     return {
       icon: "↻",
       title: t("permission.repeat.title", { tool: text(metadata.tool) || resources[0] || "" }),
-      lines: [t("permission.repeat.note")],
+      // What would run again, so the person is not approving a bare tool name.
+      lines: [...describeArguments(metadata.input), t("permission.repeat.note")],
     }
   }
 
@@ -202,6 +203,19 @@ function normalizeInput(action: string, value: unknown): Dict {
     ...(["read", "edit", "list", "lsp"].includes(action) && path ? { path } : {}),
     ...(action === "subagent" && agent ? { agent } : {}),
   }
+}
+
+const ARGUMENTS_LIMIT = 600
+
+/** A shell command as `$ command`, anything else as bounded JSON. JSON escapes control characters, so a newline cannot hide text. */
+function describeArguments(value: unknown): string[] {
+  const input = dict(value)
+  const command = text(input.command)
+  const raw = command ? `$ ${command}` : value === undefined ? "" : (JSON.stringify(value) ?? "")
+  // A command may hold newlines and escape sequences; show them as visible characters.
+  const visible = raw.replace(/[\u0000-\u001f\u007f-\u009f]/g, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`)
+  if (!visible) return []
+  return [visible.length > ARGUMENTS_LIMIT ? `${visible.slice(0, ARGUMENTS_LIMIT)}… (${visible.length - ARGUMENTS_LIMIT} more characters)` : visible]
 }
 
 function dict(value: unknown): Dict {
