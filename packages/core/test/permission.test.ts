@@ -158,7 +158,7 @@ test("grants artifact_publish only through an allow that names it", () => {
 
 test("NautaCode's own safeguard questions are not switched off by a blanket allow", () => {
   const all = { action: "*", resource: "*", effect: "allow" } as const
-  for (const action of ["expensive_request", "data_threshold", "repeat_interrupted"]) {
+  for (const action of ["expensive_request", "data_threshold", "repeat_interrupted", "resume_after_outage"]) {
     const named = { action, resource: "*", effect: "allow" } as const
     // `"permission": "allow"` (allow everything) still asks.
     expect(Permission.evaluate(action, "about 1 token", [all]).effect).toBe("ask")

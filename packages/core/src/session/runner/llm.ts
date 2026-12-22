@@ -9,6 +9,7 @@ import { Permission } from "../../permission.js"
 import { InterruptedRepeat } from "./interrupted-repeat.js"
 import { CostGuard } from "./cost-guard.js"
 import { DataGuard } from "./data-guard.js"
+import { HoldGuard } from "./hold-guard.js"
 import type { SessionError } from "@opencode/schema/session-error"
 import { TaskBudget } from "./task-budget.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
@@ -402,6 +403,27 @@ const layer = Layer.effect(
               Effect.suspend(() => {
                 const stop = TaskBudget.check(TaskBudget.fromEnv(), loaded.messages)
                 if (stop !== undefined) return Effect.succeed(stop)
+                const holdThreshold = HoldGuard.fromEnv()
+                const holdCheck: Effect.Effect<SessionError.Error | undefined> =
+                  holdThreshold === undefined
+                    ? Effect.succeed(undefined)
+                    : Effect.gen(function* () {
+                        const provider = loaded.model.ref.providerID
+                        const outage = yield* connection.outage(provider)
+                        // The start time identifies the outage: a later, different outage asks again.
+                        const startedAt = outage?.startedAt
+                        const result = yield* confirmHold({
+                          sessionID,
+                          agent: loaded.agent.id,
+                          provider,
+                          outageMs: outage?.elapsedMs,
+                          thresholdMs: holdThreshold,
+                          alreadyConfirmed: startedAt !== undefined && holdConfirmed.get(provider) === startedAt,
+                        })
+                        if (result.status === "declined") return result.error
+                        if (result.asked && startedAt !== undefined) holdConfirmed.set(provider, startedAt)
+                        return undefined
+                      })
                 const threshold = DataGuard.fromEnv()
                 const dataCheck: Effect.Effect<SessionError.Error | undefined> =
                   threshold === undefined
@@ -436,7 +458,10 @@ const layer = Layer.effect(
                     ),
                   )
                 })
-                return dataCheck.pipe(Effect.flatMap((declined) => (declined !== undefined ? Effect.succeed(declined) : costCheck)))
+                return holdCheck.pipe(
+                  Effect.flatMap((held) => (held !== undefined ? Effect.succeed(held) : dataCheck)),
+                  Effect.flatMap((declined) => (declined !== undefined ? Effect.succeed(declined) : costCheck)),
+                )
               }),
             retry: (cause, error, proposed) =>
               // Every failed call tells us whether the host was reachable; only connectivity failures degrade the state.
@@ -594,6 +619,9 @@ const layer = Layer.effect(
     const interrupted = InterruptedRepeat.make(permission)
     const confirmCost = CostGuard.confirm(permission)
     const confirmData = DataGuard.confirm(permission)
+    const confirmHold = HoldGuard.confirm(permission)
+    // The outage (by provider) whose pause the person already answered, so it is asked once per outage.
+    const holdConfirmed = new Map<string, number>()
     // Thresholds of data already confirmed, per session, for as long as the process lives (as long as the meter).
     const dataConfirmed = new Map<string, number>()
 

@@ -18,8 +18,19 @@ Que pasa con un mensaje que envias cuando no se puede alcanzar al proveedor: se 
 
 ## What does not exist / Lo que no existe
 
-- **A hold mode.** There is no setting to keep prompts parked while offline and send them only when you confirm after reconnecting. Today a reachable provider receives them as soon as the retry succeeds. Decided on 2026-12-22: if built, it will be optional and off by default; it is not implemented.
+- **A hold mode that is on by default.** It exists, but it is off: see "Hold after a long outage" below.
 - **A full staleness check.** NautaCode does not compare files. What it does: when a connection that was down for **five minutes or more** comes back, the session shows `You were offline for N minutes. Files may have changed since your last message; check before the agent continues.` (English and Spanish, shown for five minutes). The five minutes is a judgment, the reminder only sees outages this window watched, and it does not stop the agent from continuing.
 - **Edit and reorder of a pending message.** Cancel and resend is the way to change one.
 - **Waiting beyond a day**, or surviving a day-long outage without the process being restarted by something.
 - **Running anything while offline.** The agent cannot decide the next step without the model, so nothing runs by itself during the wait (#11).
+
+## Hold after a long outage / Retener tras una caída larga
+
+`NAUTACODE_HOLD_AFTER_MINUTES=<minutes>` (a number above 0; unset or invalid leaves it off) asks before the pending request is sent once the provider has been unreachable for that long. The question says how long it was down and that files may have changed since you wrote your message; yes sends it, no ends the turn with `request.declined` and sends nothing.
+
+- It asks **once per outage**. An outage ends only when the provider has answered twice (healthy again), so a request that goes through and then fails again soon after is still the same outage and does not ask again.
+- The question is asked on the retry that follows the wait, **before** it is sent, so the connection may already be back. A yes while the link is still down just lets the retries continue.
+- Automatic acceptance (`--auto`, the terminal UI's auto-accept mode) does not answer it, and a blanket `allow` does not either (like the other safeguards, `docs/budgets.md`). With nobody present the request is not sent.
+- It knows only outages this process saw, and it compares no files: it asks, it does not check. Set it where the server runs, like the other variables.
+
+Tested in `packages/core/test/hold-guard.test.ts`, the outage clock in `connection-state.test.ts` and a runner scenario that drives eight failed attempts with the test clock.

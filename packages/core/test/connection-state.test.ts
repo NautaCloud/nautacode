@@ -1,7 +1,8 @@
 import { describe, expect } from "bun:test"
 import { AIError } from "@opencode/ai/effect"
 import { ConnectionEvent } from "@opencode/schema/connection-event"
-import { Effect, Layer } from "effect"
+import { Duration, Effect, Layer } from "effect"
+import { TestClock } from "effect/testing"
 import { Bus } from "../src/bus"
 import { ConnectionState } from "../src/connection-state"
 import { testEffect } from "./lib/effect"
@@ -162,6 +163,32 @@ describe("service", () => {
       yield* connection.observe("alpha", "reached")
       yield* connection.observe("alpha", "reached")
       expect(events.map((event) => event.data.state)).toEqual(["degraded", "disconnected", "recovering", "healthy"])
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect("measures an outage from the moment the provider became disconnected until it is healthy again", () => {
+    const { layer } = harness()
+    return Effect.gen(function* () {
+      const connection = yield* ConnectionState.Service
+      expect(yield* connection.outage("alpha")).toBeUndefined()
+      yield* connection.observeFailure("alpha", reasons.unreachable)
+      yield* connection.observeFailure("alpha", reasons.unreachable)
+      // Degraded is not an outage yet.
+      expect(yield* connection.outage("alpha")).toBeUndefined()
+      yield* TestClock.adjust(Duration.minutes(1))
+      yield* connection.observeFailure("alpha", reasons.unreachable)
+      const started = yield* connection.outage("alpha")
+      expect(started?.elapsedMs).toBe(0)
+      yield* TestClock.adjust(Duration.minutes(7))
+      yield* connection.observeFailure("alpha", reasons.unreachable)
+      const later = yield* connection.outage("alpha")
+      // Same outage: the start does not move while it goes on, and the elapsed time grows.
+      expect(later).toEqual({ startedAt: started!.startedAt, elapsedMs: 7 * 60_000 })
+      // Still an outage while recovering, until a second answer confirms it.
+      yield* connection.observe("alpha", "reached")
+      expect((yield* connection.outage("alpha"))?.startedAt).toBe(started!.startedAt)
+      yield* connection.observe("alpha", "reached")
+      expect(yield* connection.outage("alpha")).toBeUndefined()
     }).pipe(Effect.provide(layer))
   })
 })
