@@ -2450,6 +2450,8 @@ test("the first-run guide shows on the home screen when no model is chosen, in E
     await setup.ready
     await setup.waitForFrame((frame) => frame.includes("¿Primera vez? Dos pasos:"))
     expect(setup.captureCharFrame()).toContain("1. Escribe /connect y elige tu proveedor de modelos.")
+    // The prompt's own labels follow the language too, not only the guide.
+    expect(setup.captureCharFrame()).toMatch(/Arregla un TODO|¿Cuál es el stack|Arregla las pruebas|Conecta un proveedor/)
   })
 })
 
