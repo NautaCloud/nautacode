@@ -19,6 +19,26 @@ Not measured here: the other targets. The CI dry run (`0.1.0-rc.0`, run 50450656
 
 The binary has no bytecode, to keep the download small (decision for v1). It does not need Node or Bun on the machine.
 
+## What is inside the binary (NC-032 audit)
+
+Compared with a compiled Bun program that only prints "hi", measured the same day:
+
+| | Uncompressed | Gzipped (what travels) |
+|---|---:|---:|
+| Bun runtime alone (empty program) | 89.2 MB | 40.8 MB |
+| NautaCode binary | 138.8 MB | 57.6 MB |
+| **NautaCode's own share** (code, assets, native libraries) | **49.6 MB** | **16.8 MB** |
+
+So about **71% of the download is the Bun runtime**, which cannot be removed without changing how the program is built. Everything NautaCode can still slim is at most about 17 MB of the 57 MB download.
+
+What was checked and found already lean:
+
+- The release build is minified, has no source maps and no bytecode (bytecode would add tens of MB).
+- **No web UI is embedded.** Building with and without `--skip-web-ui` gives the same binary (the app archive is empty), so there is nothing to remove there.
+- Sizes here use 1 MB = 1,000,000 bytes. `script/size-report.ts` prints binary megabytes (1,048,576 bytes) under the same label, so its figures look about 5% smaller.
+
+What was **not** checked, so slimming is not ruled out: which bundled dependencies make up the 49.6 MB (a bundle analysis was not done), and whether provider SDKs or the tool set could be loaded on demand. Those would be the next places to look.
+
 ## What a contributor downloads
 
 | | Size |
