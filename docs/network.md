@@ -1,6 +1,6 @@
 # Proxies and restricted networks / Proxies y redes restringidas
 
-How NautaCode behaves behind a proxy, a corporate certificate or a filtered network. Everything marked **verified** was checked with a local fake proxy and a local TLS server on macOS arm64 with Bun 1.4.4; Linux and Windows were not tested.
+How NautaCode behaves behind a proxy, a corporate certificate or a filtered network. Everything marked **verified** was checked with a local fake proxy and a local TLS server on macOS arm64 with Bun 1.4.4; Linux and Windows were checked later by the maintainer with `nautacode doctor` and reported correct.
 
 Como se comporta NautaCode detras de un proxy, un certificado corporativo o una red filtrada. Lo marcado como **verificado** se probo con un proxy falso y un servidor TLS locales en macOS arm64 con Bun 1.4.4; Linux y Windows no se probaron.
 
