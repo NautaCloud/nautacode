@@ -8,6 +8,8 @@ import { Bus } from "../../bus.js"
 import { Permission } from "../../permission.js"
 import { InterruptedRepeat } from "./interrupted-repeat.js"
 import { CostGuard } from "./cost-guard.js"
+import { DataGuard } from "./data-guard.js"
+import type { SessionError } from "@opencode/schema/session-error"
 import { TaskBudget } from "./task-budget.js"
 import { CodeModeAgents } from "../../codemode/agents.js"
 import { ConnectionState } from "../../connection-state.js"
@@ -400,21 +402,41 @@ const layer = Layer.effect(
               Effect.suspend(() => {
                 const stop = TaskBudget.check(TaskBudget.fromEnv(), loaded.messages)
                 if (stop !== undefined) return Effect.succeed(stop)
-                if (costConfirmed) return Effect.void as Effect.Effect<undefined>
-                const value = SessionCompaction.estimatePrompt(loaded)
-                return confirmCost({
-                  sessionID,
-                  agent: loaded.agent.id,
-                  model: `${loaded.model.ref.providerID}/${loaded.model.ref.id}`,
-                  estimate: CostGuard.estimate(loaded.model.cost, value.measured + value.estimated),
-                  threshold: CostGuard.fromEnv(),
-                }).pipe(
-                  Effect.tap((declined) =>
-                    Effect.sync(() => {
-                      if (declined === undefined) costConfirmed = true
-                    }),
-                  ),
-                )
+                const threshold = DataGuard.fromEnv()
+                const dataCheck: Effect.Effect<SessionError.Error | undefined> =
+                  threshold === undefined
+                    ? Effect.succeed(undefined)
+                    : confirmData({
+                        sessionID,
+                        agent: loaded.agent.id,
+                        used: DataGuard.usedBy(sessionID),
+                        threshold,
+                        confirmed: dataConfirmed.get(sessionID) ?? 0,
+                      }).pipe(
+                        Effect.map((result) => {
+                          if (result.status === "declined") return result.error
+                          dataConfirmed.set(sessionID, result.confirmed)
+                          return undefined
+                        }),
+                      )
+                const costCheck = Effect.suspend((): Effect.Effect<SessionError.Error | undefined> => {
+                  if (costConfirmed) return Effect.succeed(undefined)
+                  const value = SessionCompaction.estimatePrompt(loaded)
+                  return confirmCost({
+                    sessionID,
+                    agent: loaded.agent.id,
+                    model: `${loaded.model.ref.providerID}/${loaded.model.ref.id}`,
+                    estimate: CostGuard.estimate(loaded.model.cost, value.measured + value.estimated),
+                    threshold: CostGuard.fromEnv(),
+                  }).pipe(
+                    Effect.tap((declined) =>
+                      Effect.sync(() => {
+                        if (declined === undefined) costConfirmed = true
+                      }),
+                    ),
+                  )
+                })
+                return dataCheck.pipe(Effect.flatMap((declined) => (declined !== undefined ? Effect.succeed(declined) : costCheck)))
               }),
             retry: (cause, error, proposed) =>
               // Every failed call tells us whether the host was reachable; only connectivity failures degrade the state.
@@ -571,6 +593,9 @@ const layer = Layer.effect(
 
     const interrupted = InterruptedRepeat.make(permission)
     const confirmCost = CostGuard.confirm(permission)
+    const confirmData = DataGuard.confirm(permission)
+    // Thresholds of data already confirmed, per session, for as long as the process lives (as long as the meter).
+    const dataConfirmed = new Map<string, number>()
 
     const settleStaleToolCalls = Effect.fn("SessionRunner.settleStaleToolCalls")(function* (
       sessionID: SessionSchema.ID,
