@@ -44,6 +44,7 @@ import { useLocal } from "../../context/local"
 import { Locale } from "../../util/locale"
 import { detect as detectLang, errorHints, t as translate } from "../../util/i18n"
 import { pick as pickConnectionNotice, type ConnectionState } from "../../util/connection-notice"
+import { tracker as outageTracker } from "../../util/outage"
 import { describe as describeTransfer, type Totals as TransferTotals } from "../../util/transfer-notice"
 import { FilePath } from "../../ui/file-path"
 import {
@@ -708,10 +709,20 @@ export function Session(props: {
   const handledLimits = new Set<string>()
   // The connection state per provider, from the server's `connection.state.changed` events (no polling).
   const [connections, setConnections] = createSignal<Record<string, ConnectionState>>({})
+  // After a long outage, a reminder that the files may have changed while the agent waited (NC-008).
+  const outages = outageTracker()
+  const [outageMinutes, setOutageMinutes] = createSignal<number>()
+  let outageTimer: ReturnType<typeof setTimeout> | undefined
+  onCleanup(() => outageTimer && clearTimeout(outageTimer))
   onCleanup(
-    data.on("connection.state.changed", (event) =>
-      setConnections((current) => ({ ...current, [event.data.provider]: event.data.state })),
-    ),
+    data.on("connection.state.changed", (event) => {
+      setConnections((current) => ({ ...current, [event.data.provider]: event.data.state }))
+      const minutes = outages.observe(event.data.provider, event.data.state, Date.now())
+      if (minutes === undefined) return
+      setOutageMinutes(minutes)
+      if (outageTimer) clearTimeout(outageTimer)
+      outageTimer = setTimeout(() => setOutageMinutes(undefined), 5 * 60_000)
+    }),
   )
   const connectionNotice = createMemo(() => pickConnectionNotice(connections(), detectLang()))
   // Bytes this session has moved, from `transfer.updated` (at most one a second). Shown only when asked for.
@@ -1822,6 +1833,15 @@ export function Session(props: {
                         <Show when={notice().warning}>
                           {(warning) => <text fg={theme.text.feedback.warning.base}>{warning()}</text>}
                         </Show>
+                      </box>
+                    )}
+                  </Show>
+                  <Show when={outageMinutes()}>
+                    {(minutes) => (
+                      <box paddingLeft={3}>
+                        <text fg={theme.text.feedback.warning.base}>
+                          {`⚠ ${translate("outage.long", { minutes: minutes() })}`}
+                        </text>
                       </box>
                     )}
                   </Show>

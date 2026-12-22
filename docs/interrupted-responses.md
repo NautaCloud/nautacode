@@ -20,7 +20,7 @@ Que pasa cuando una respuesta del modelo se corta a la mitad: el texto recibido 
 
 - **No resume of the provider's response.** A standard SSE stream cannot be continued, and no provider NautaCode talks to is known to offer it here, so a cut response is **re-requested from the start**. The tokens already received are paid for and are not reused for the new answer. Do not expect an exact continuation.
 - **No attempt identity of its own.** Attempts are counted in the retry events (`attempt`), but there is no stored request id that lets you tell a provider "this is the same request"; without provider support it would not prevent a second charge.
-- **No explicit "retry or keep the partial" choice.** The automatic retry decides; the person cannot choose to keep a half answer instead of retrying, and the terminal UI shows the cut message as an error rather than labelling it "incomplete".
+- **No explicit "retry or keep the partial" choice.** The automatic retry decides; the person cannot choose to keep a half answer instead of retrying. What changed on 2026-12-22: when a connection is lost while the answer was arriving, the retry line now says `The response was cut off. What arrived is kept above; a retry starts the answer again.` (English and Spanish).
 - **Not exercised end to end on the wire for tool calls.** The wire test (`model-retry-http.test.ts`) covers the cut and the retry decision; "the call never runs" is proven at the runner level with a fake stream, not through a real socket.
 
 These are the reason NC-007 is not closed. Closing it needs a provider that supports resuming, or a product decision to offer keep-or-retry in the UI.

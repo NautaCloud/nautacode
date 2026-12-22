@@ -18,8 +18,8 @@ Que pasa con un mensaje que envias cuando no se puede alcanzar al proveedor: se 
 
 ## What does not exist / Lo que no existe
 
-- **A hold mode.** There is no setting to keep prompts parked while offline and send them only when you confirm after reconnecting. Today a reachable provider receives them as soon as the retry succeeds.
-- **A staleness check.** If you edit files while a prompt waits, nothing warns that the prompt was written against older state. This is the main risk of long waits.
+- **A hold mode.** There is no setting to keep prompts parked while offline and send them only when you confirm after reconnecting. Today a reachable provider receives them as soon as the retry succeeds. Decided on 2026-12-22: if built, it will be optional and off by default; it is not implemented.
+- **A full staleness check.** NautaCode does not compare files. What it does: when a connection that was down for **five minutes or more** comes back, the session shows `You were offline for N minutes. Files may have changed since your last message; check before the agent continues.` (English and Spanish, shown for five minutes). The five minutes is a judgment, the reminder only sees outages this window watched, and it does not stop the agent from continuing.
 - **Edit and reorder of a pending message.** Cancel and resend is the way to change one.
 - **Waiting beyond a day**, or surviving a day-long outage without the process being restarted by something.
 - **Running anything while offline.** The agent cannot decide the next step without the model, so nothing runs by itself during the wait (#11).
