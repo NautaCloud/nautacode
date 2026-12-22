@@ -29,29 +29,38 @@ test("NautaCode's own questions show what is asked instead of a generic tool nam
     metadata: { tool: "shell", input: { command: "rm -rf build\n\u001b[2Jecho done" } },
   })
   expect(shell.lines[0]).toBe("$ rm -rf build\\x0a\\x1b[2Jecho done")
-  // Other arguments of a shell call are not hidden behind the command.
+  // Other arguments of a shell call are not hidden behind the command, each on its own line.
   const withOptions = permissionPresentation({
     action: "repeat_interrupted",
     resources: ["shell"],
     metadata: { tool: "shell", input: { command: "make", workdir: "/prod", timeout: 600000, background: true } },
   })
-  expect(withOptions.lines[0]).toBe("$ make")
-  expect(withOptions.lines[1]).toBe('{"workdir":"/prod","timeout":600000,"background":true}')
+  expect(withOptions.lines.slice(0, 4)).toEqual(["$ make", 'workdir: "/prod"', "timeout: 600000", "background: true"])
   // A tool that merely has a `command` field is not presented as a shell command.
   const other = permissionPresentation({
     action: "repeat_interrupted",
     resources: ["deploy"],
     metadata: { tool: "deploy", input: { command: "ship", target: "prod" } },
   })
-  expect(other.lines[0]).toBe('{"command":"ship","target":"prod"}')
-  const edit = permissionPresentation({
+  expect(other.lines.slice(0, 2)).toEqual(['command: "ship"', 'target: "prod"'])
+  // A very long value is cut on its own line and cannot push the others out of view.
+  const long = permissionPresentation({
     action: "repeat_interrupted",
     resources: ["edit"],
-    metadata: { tool: "edit", input: { filePath: "/src/a.ts", newString: "x".repeat(2000) } },
+    metadata: { tool: "edit", input: { filePath: "/src/a.ts", newString: "x".repeat(2000), dryRun: false } },
   })
-  expect(edit.lines[0]).toContain('"filePath":"/src/a.ts"')
-  expect(edit.lines[0]).toContain("more characters")
-  expect(edit.lines[0]!.length).toBeLessThan(700)
+  expect(long.lines[0]).toBe('filePath: "/src/a.ts"')
+  expect(long.lines[1]).toContain("more characters")
+  expect(long.lines[1]!.length).toBeLessThan(420)
+  expect(long.lines[2]).toBe("dryRun: false")
+  // Invisible and direction-changing characters are shown, not applied.
+  const hidden = permissionPresentation({
+    action: "repeat_interrupted",
+    resources: ["shell"],
+    metadata: { tool: "shell", input: { command: "echo \u202egnp.exe\u200b ok\u2028x" } },
+  })
+  expect(hidden.lines[0]).toBe("$ echo \\u{202e}gnp.exe\\u{200b} ok\\u{2028}x")
+  expect(hidden.lines[0]).not.toMatch(/[\u202e\u200b\u2028]/)
 })
 
 test("preserves permission roots and self-contained metadata", () => {
