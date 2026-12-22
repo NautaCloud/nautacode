@@ -11,6 +11,7 @@ import type { BunPlugin } from "bun"
 import pkg from "../package.json"
 import { discoverPluginRuntimeSpecifiers, pluginRuntimeLoaderCode } from "@opencode/plugin/runtime-modules"
 import { buildAppArchive } from "./app-assets"
+import { format, summarize } from "./bundle-report"
 import { verifyArtifact, verifySimulationGraph } from "./verify-artifact"
 import { resolveOpencodePty } from "./opencode-pty"
 import { resolveRipgrep } from "./ripgrep"
@@ -219,6 +220,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     minify: true,
     // Bytecode adds ~60 MB (~19 MB compressed) to the binary for ~80 ms faster startup, so it stays off to keep the download small.
     bytecode: false,
+    // `NAUTACODE_BUNDLE_REPORT=1` prints which packages make up the bundle (docs/size.md).
+    ...(process.env.NAUTACODE_BUNDLE_REPORT ? { metafile: true } : {}),
     sourcemap: Script.channel === "dev" || Script.channel === "local" ? "inline" : "none",
     splitting: true,
     compile: {
@@ -255,6 +258,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
     for (const log of result.logs) console.error(log)
     process.exit(1)
   }
+  if (process.env.NAUTACODE_BUNDLE_REPORT && result.metafile) console.log(format(summarize(result.metafile)))
   verifySimulationGraph(simulationInputs)
   await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${binary}.exe` : binary), item.arch)
 
