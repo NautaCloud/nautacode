@@ -22,6 +22,8 @@ export const detectors: ReadonlyArray<Detector> = [
   { kind: "openai-key", pattern: /\bsk-proj-[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])/g },
   { kind: "openai-key", pattern: /\bsk-[A-Za-z0-9]{32,}\b/g },
   { kind: "stripe-key", pattern: /\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}\b/g },
+  { kind: "gitlab-token", pattern: /\bglpat-[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])/g },
+  { kind: "npm-token", pattern: /\bnpm_[A-Za-z0-9]{36}\b/g },
   { kind: "jwt", pattern: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g },
   {
     kind: "private-key",

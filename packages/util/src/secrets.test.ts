@@ -15,6 +15,8 @@ const fake = {
   openaiProject: "sk" + "-proj-" + alnum(40, "Lm4_-"),
   openai: "sk" + "-" + alnum(48),
   stripe: "sk" + "_live_" + alnum(24),
+  gitlab: "glp" + "at-" + alnum(26, "Rt5_-"),
+  npm: "np" + "m_" + alnum(36),
   jwt: ["eyJ" + alnum(20), "eyJ" + alnum(20), alnum(20)].join("."),
   privateKey: ["-----BEGIN RSA PRIVATE" + " KEY-----", alnum(60), alnum(60), "-----END RSA PRIVATE" + " KEY-----"].join("\n"),
 }
@@ -30,6 +32,8 @@ describe("detectors", () => {
     ["openai-key", fake.openaiProject],
     ["openai-key", fake.openai],
     ["stripe-key", fake.stripe],
+    ["gitlab-token", fake.gitlab],
+    ["npm-token", fake.npm],
     ["jwt", fake.jwt],
     ["private-key", fake.privateKey],
   ])("redacts a %s", (kind, secret) => {
@@ -58,6 +62,7 @@ describe("detectors", () => {
       "id: 550e8400-e29b-41d4-a716-446655440000",
       "AKIA in lowercase: akiaiosfodnn7example",
       "ghp_short",
+      "glpat-short and npm_short and npm_" + alnum(20),
       "xoxb-",
       "eyJhbGciOiJIUzI1NiJ9 is only the header of a token",
       "data:image/png;base64," + alnum(200, "iVBORw0KGgo"),
