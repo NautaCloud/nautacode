@@ -34,6 +34,10 @@ bun run script/verify-package.ts
 
 (`OPENCODE_VERSION` and `OPENCODE_CHANNEL` keep their upstream names because the build scripts still read them.)
 
+## Size budgets
+
+The workflow checks the packed packages against `docs/maintainer/size-budget.json` before uploading them and fails if one is over its limit. After a dry run, copy the sizes from the job summary into that file (with some margin) for the targets that still say "none yet". Raise a limit only on purpose, in a pull request, with the reason.
+
 ## Publish
 
 Run the same workflow with `publish` on and approve the `npm` environment. Platform packages are published first and `nautacode` last, so an install never sees a main package whose binary package is missing. A version with a `-` (for example `0.1.0-rc.1`) is published under the `next` tag; a plain version under `latest`.

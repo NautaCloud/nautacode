@@ -47,6 +47,8 @@ jobs:
           OPENCODE_CHANNEL: latest
           OPENCODE_VERSION: ${{ inputs.version }}
         run: bun run script/pack.ts
+      - name: Check package size budgets
+        run: bun run script/size-budget.ts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
