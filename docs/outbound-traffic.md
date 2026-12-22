@@ -58,3 +58,12 @@ nautacode doctor --url https://your-provider.example
 To see real traffic, run NautaCode through a local proxy you control (`HTTPS_PROXY`, see `docs/network.md`) and read its log. A test that fails on unexpected hosts in a full session is still to do; this document does not replace it.
 
 Para ver el trafico real, ejecuta NautaCode a traves de un proxy local tuyo (`HTTPS_PROXY`, ver `docs/network.md`) y lee su registro. Falta una prueba que falle ante hosts inesperados en una sesion completa.
+
+
+## Resumen en español
+
+- **Se envía por defecto:** las solicitudes al modelo (tus prompts y el contenido de los archivos que el agente lee) solo al proveedor que configuraste, y lo que tú pidas explícitamente (MCP, búsqueda web, plugins).
+- **No se envía por defecto:** comprobación de actualizaciones (desactivada), actualización del catálogo de modelos (hay que activarla con `NAUTACODE_ENABLE_MODELS_FETCH`), telemetría (ninguna en el código revisado; el exportador de OpenTelemetry solo funciona si tú defines `OTEL_EXPORTER_OTLP_ENDPOINT`) y los modelos gratuitos de OpenCode (ocultos).
+- **Cada solicitud lleva** un `User-Agent` `nautacode/<canal>/<versión>/<cliente>`, un identificador de sesión aleatorio y, en subagentes, el identificador de la sesión padre. El identificador de proyecto de versiones anteriores se eliminó.
+- **Cómo verificarlo:** `nautacode doctor` no hace ninguna solicitud de red; la prueba `packages/cli/test/no-unexpected-hosts.test.ts` falla si el CLI real contacta un host al arrancar, al pedir ayuda o al quedarse inactivo. Para ver tráfico real, usa un proxy local tuyo (`HTTPS_PROXY`, ver [`network.md`](network.md)).
+- **Límite:** es una lectura del código y no una captura de paquetes, y no cubre lo que ocurre solo después de conectar un proveedor o usar una herramienta.

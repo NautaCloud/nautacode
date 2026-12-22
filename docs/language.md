@@ -33,4 +33,4 @@ The server's own message (for example "Can't reach api.example.com") is shown as
 
 ## Adding or fixing a translation / Agregar o corregir una traduccion
 
-The catalogs are in `packages/tui/src/util/i18n.ts`: English is the source and the fallback. A test checks that Spanish has exactly the same keys and placeholders as English (`packages/tui/test/util/i18n.test.ts`). A native speaker should review the Spanish text; it has not been reviewed.
+The catalogs are in `packages/tui/src/util/i18n.ts`: English is the source and the fallback. A test checks that Spanish has exactly the same keys and placeholders as English (`packages/tui/test/util/i18n.test.ts`). The Spanish text was reviewed by a native speaker (reported by the maintainer, #91); corrections are welcome as issues or PRs.
