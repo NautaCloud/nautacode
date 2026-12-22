@@ -31,16 +31,16 @@ Lo único que está implementado es lo marcado "hecho" o "parcial", con el alcan
 | NC-028 tráfico saliente (#31) | Parcial | #52, #71, #81 (prueba de hosts con el CLI real) |
 | NC-030 primer uso (#33) | Parcial | #80; solo texto |
 | NC-016 harness de fallas (#16) | Parcial | #48, #67, #82 |
-| NC-017 y NC-029 español (#17, #32) | Parcial | #68, #80, #89, #96; **sin revisión de un hablante nativo** (#91) |
+| NC-017 y NC-029 español (#17, #32) | Parcial | #68, #80, #89, #96; revisión de un hablante nativo hecha por el mantenedor (#91) |
 | NC-018 documentación de baja conectividad (#18) | Parcial | #64 |
-| NC-026 bajo consumo (#29) | Parcial | #69; **sin medición de CPU** |
+| NC-026 bajo consumo (#29) | Parcial | #69; medición de CPU hecha por el mantenedor, correcta |
 | NC-001 provider NautaCloud (#1) | Parcial | #67; solo pruebas de contrato con un servidor falso |
 | NC-019 distribución npm (#19) | Parcial | #54; ensayo en CI pasó; **falta publicar** |
 | NC-022 instalación offline (#25) | Parcial | #58, #87 (mensaje si se desactivan los scripts) |
 | NC-031 tamaños (#34) | Parcial | #47, #87; solo macOS arm64 medido, sin presupuesto que falle |
 | NC-032 binario (#35) | Auditado, abierto | #88: 71% de la descarga es el runtime de Bun; las variantes `-baseline` son idénticas (#70) |
 | NC-033 instalación de contribuidor (#36) | Investigado, abierto | 1.1 GB limpio; nada seguro que quitar |
-| NC-043 CPUs sin AVX2 (#70) | Abierta | requiere hardware o emulación |
+| NC-043 CPUs sin AVX2 (#70) | Verificado por el mantenedor | resultado reportado como correcto |
 | Coexistencia con OpenCode | Hecho | #86 |
 | NC-002, NC-003 | **Bloqueado** | dependen del contrato de la API de NautaCloud |
 | NC-011 lote sin conexión (#11), NC-023 actualizaciones (#26), NC-035 fixtures (#38) | **No iniciado** | #11 contradice lo que el agente puede hacer sin modelo; #26 depende de un canal verificado |
