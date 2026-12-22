@@ -35,7 +35,7 @@ Compaction summarizes older turns when the context nears the model's limit. It i
 
 ## Not implemented / No implementado
 
-- A configurable, lower default output limit for low-bandwidth use (the limit exists and is configurable; no profile sets it).
+- A lower output limit for the `read` tool in low-bandwidth use. The shell, grep and generic result limits do drop with `NAUTACODE_LOW_BANDWIDTH` (500 lines, 16 KiB), see `docs/transfer.md`.
 - Measuring the quality effect of the limits on real tasks (the issue asks for a comparative baseline on representative repositories; none was made).
 - Dropping or summarizing old tool outputs without a model call (compaction needs one).
 - A cost estimate before a long task (NC-025) and a budget (NC-004): usage is shown after the fact only.

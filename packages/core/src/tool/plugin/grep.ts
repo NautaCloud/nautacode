@@ -53,7 +53,7 @@ const notice = (shown: number) =>
   `(Results are truncated: showing first ${shown} results. Consider using a more specific path or pattern.)`
 
 // Shows whole matches up to the tool output byte limit, leaving room for the truncation notice.
-const render = (matches: EncodedOutput, truncated: boolean, maxBytes = ToolOutput.MAX_BYTES) => {
+const render = (matches: EncodedOutput, truncated: boolean, maxBytes = ToolOutput.defaults().maxBytes) => {
   const lines = matches.length === 0 ? ["No matches found"] : [`Found ${matches.length} matches`]
   const budget = maxBytes - Buffer.byteLength(`\n\n${notice(matches.length)}`)
   let bytes = Buffer.byteLength(lines[0]!)

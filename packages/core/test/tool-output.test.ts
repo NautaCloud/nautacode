@@ -381,3 +381,14 @@ describe("ToolOutput", () => {
     ),
   )
 })
+
+describe("ToolOutput.defaults", () => {
+  it.effect("are 2,000 lines and 50 KiB, and lower when NAUTACODE_LOW_BANDWIDTH is on", () =>
+    Effect.sync(() => {
+      expect(ToolOutput.defaults({})).toEqual({ maxLines: 2_000, maxBytes: 50 * 1024 })
+      expect(ToolOutput.defaults({ NAUTACODE_LOW_BANDWIDTH: "0" })).toEqual({ maxLines: 2_000, maxBytes: 50 * 1024 })
+      expect(ToolOutput.defaults({ NAUTACODE_LOW_BANDWIDTH: "1" })).toEqual({ maxLines: 500, maxBytes: 16 * 1024 })
+      expect(ToolOutput.defaults({ NAUTACODE_LOW_BANDWIDTH: " On " })).toEqual({ maxLines: 500, maxBytes: 16 * 1024 })
+    }),
+  )
+})
