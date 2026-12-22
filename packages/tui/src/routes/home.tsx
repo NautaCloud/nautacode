@@ -1,5 +1,5 @@
 import { Prompt, type PromptRef } from "../component/prompt"
-import { detect as detectLang } from "../util/i18n"
+import { detect as detectLang, t } from "../util/i18n"
 import * as FirstRun from "../util/first-run"
 import { createEffect, createMemo, createSignal, onMount, Show, untrack } from "solid-js"
 import { Logo } from "../component/logo"
@@ -18,10 +18,10 @@ import { useUpdateNotification } from "../context/update-notification"
 import { useExit } from "../context/exit"
 import { FadeInText } from "../component/fade-in-text"
 
-const placeholder = {
-  normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
+const placeholder = () => ({
+  normal: [t("placeholder.todo"), t("placeholder.stack"), t("placeholder.tests")],
   shell: ["ls -la", "git status", "pwd"],
-}
+})
 
 export function Home() {
   const route = useRouteData("home")
@@ -105,7 +105,7 @@ export function Home() {
         <box height={1} flexShrink={0} />
         <UpdateNotification width={logoWidth()} />
         <box width="100%" maxWidth={75} zIndex={1000} paddingTop={1} flexShrink={0} position="relative">
-          <Prompt ref={bind} placeholders={placeholder} disabled={forms().length > 0} />
+          <Prompt ref={bind} placeholders={placeholder()} disabled={forms().length > 0} />
         </box>
         <Show when={FirstRun.visible({ catalogReady: local.model.catalogReady, selected: !!local.model.current() })}>
           <box width="100%" maxWidth={75} paddingTop={1} paddingLeft={1} paddingRight={1} flexShrink={0} flexDirection="column">

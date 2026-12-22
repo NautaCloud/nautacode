@@ -1,6 +1,6 @@
 # Interface language / Idioma de la interfaz
 
-Status (2026-12-19): **only the connectivity and recovery messages, the data and secret-hiding lines, and the first-run guide of the terminal UI are translated.** The rest of the interface, the command help and the server's own messages are still English (NC-029). Nothing else in NautaCode is available in Spanish yet.
+Status (2026-12-19): **only the connectivity and recovery messages, the data and secret-hiding lines, the first-run guide, the prompt examples and the no-model labels of the terminal UI are translated. `nautacode doctor` is bilingual too.** The rest of the interface, the command help and the server's own messages are still English (NC-029). Nothing else in NautaCode is available in Spanish yet.
 
 Estado: **solo se traducen los mensajes de conectividad y recuperacion de la TUI.** El resto de la interfaz, la ayuda de los comandos y los mensajes propios del servidor siguen en ingles (NC-029).
 
@@ -23,6 +23,7 @@ NAUTACODE_LANG=en nautacode      # English, even on a Spanish system
 | Connection notice (above the prompt) | `⚠ Trouble reaching acme. Trying again.` | `⚠ Hay problemas para conectar con acme. Reintentando.` |
 | | `✖ No connection to acme. Your session is saved on this computer; NautaCode keeps trying.` | `✖ Sin conexión con acme. Tu sesión está guardada en esta computadora; NautaCode sigue intentando.` |
 | | `↻ acme answered again. Confirming the connection.` | `↻ acme volvió a responder. Confirmando la conexión.` |
+| Prompt examples on the home screen and the no-model labels (`Connect a provider`, `No provider selected`) | as written | `Arregla un TODO del código`, `¿Cuál es el stack tecnológico de este proyecto?`, `Arregla las pruebas que fallan`, `Conecta un proveedor`, `Ningún proveedor seleccionado` |
 | First-run guide (home screen, until a model is chosen) | `First time here? Two steps: 1. Type /connect and choose your model provider. 2. Type /models to pick a model, then describe your task.` plus where your data goes and what happens offline | `¿Primera vez? Dos pasos: 1. Escribe /connect y elige tu proveedor de modelos. 2. Escribe /models …` |
 | Hints under a failed request (Spanish only) | – | transport, rate limit, rejected credential, no quota, and "retrying may be charged again" |
 
