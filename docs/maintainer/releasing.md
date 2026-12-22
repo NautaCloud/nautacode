@@ -34,6 +34,10 @@ bun run script/verify-package.ts
 
 (`OPENCODE_VERSION` and `OPENCODE_CHANNEL` keep their upstream names because the build scripts still read them.)
 
+## If the macOS job is cancelled
+
+In four of the last six dry runs `smoke (macos-latest)` ended `cancelled` with no step run. The job annotation says `The job was not acquired by Runner of type hosted even after multiple attempts` (GitHub's macOS arm64 capacity), not a failure of the code. Because `publish` waits for every smoke job, a cancelled one blocks publishing. Rerun only the failed job: `gh run rerun <run-id> --failed`. It passed on the first rerun (run 51138041294). Do not publish while any smoke job is cancelled.
+
 ## Size budgets
 
 The workflow checks the packed packages against `docs/maintainer/size-budget.json` before uploading them and fails if one is over its limit. After a dry run, copy the sizes from the job summary into that file (with some margin) for the targets that still say "none yet". Raise a limit only on purpose, in a pull request, with the reason.
