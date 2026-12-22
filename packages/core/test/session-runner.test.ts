@@ -100,6 +100,7 @@ import {
 import { TestClock } from "effect/testing"
 import { and, asc, desc, eq, sql } from "drizzle-orm"
 import { TestDatabase } from "./lib/database"
+import { Transfer } from "@opencode/util/transfer"
 import { testEffect } from "./lib/effect"
 import { promptLocationNode } from "./fixture/prompt-location"
 import { httpFailure } from "./fixture/provider-failure"
@@ -5740,6 +5741,55 @@ describe("SessionRunnerLLM", () => {
     yield* s.llm.push(TestLLM.text("Must not be sent", "text-no"))
     yield* s.runPrompt("Another request")
     expect(permissionAsks.filter((ask) => ask.action === "expensive_request")).toHaveLength(1)
+    expect(yield* text()).not.toContain("Must not be sent")
+    const errors = (yield* s.messages).flatMap((message) => (message.type === "assistant" && message.error ? [message.error] : []))
+    expect(errors.map((error) => error.type)).toContain("request.declined")
+  })
+
+  scenario("asks once when the session has moved the configured amount of data, and does not send if declined", function* (s) {
+    const before = process.env.NAUTACODE_DATA_PAUSE_MB
+    process.env.NAUTACODE_DATA_PAUSE_MB = "1"
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => {
+        permissionDecline = false
+        Transfer.meter.reset()
+        if (before === undefined) delete process.env.NAUTACODE_DATA_PAUSE_MB
+        else process.env.NAUTACODE_DATA_PAUSE_MB = before
+      }),
+    )
+    const text = () =>
+      s.messages.pipe(
+        Effect.map((messages) =>
+          messages.flatMap((message) =>
+            message.type === "assistant" ? message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])) : [],
+          ),
+        ),
+      )
+    // Under the pause point nothing is asked.
+    permissionAsks.length = 0
+    yield* s.llm.push(TestLLM.text("Under the line", "text-under"))
+    yield* s.runPrompt("First")
+    expect(permissionAsks.filter((ask) => ask.action === "data_threshold")).toHaveLength(0)
+
+    // The session has now moved 2 MB: the next request is asked about once, and a yes lets it go.
+    Transfer.meter.add({ host: "provider.example", session: sessionID }, { sent: 1.5 * 1024 * 1024, received: 0.5 * 1024 * 1024 })
+    yield* s.llm.push(TestLLM.text("After yes", "text-after-yes"))
+    yield* s.runPrompt("Second")
+    expect(permissionAsks.filter((ask) => ask.action === "data_threshold")).toHaveLength(1)
+    expect(yield* text()).toContain("After yes")
+
+    // Not asked again until another full megabyte has moved.
+    permissionAsks.length = 0
+    yield* s.llm.push(TestLLM.text("No new question", "text-no-question"))
+    yield* s.runPrompt("Third")
+    expect(permissionAsks.filter((ask) => ask.action === "data_threshold")).toHaveLength(0)
+
+    // Another megabyte, and the user says no: nothing is sent and the turn says why.
+    Transfer.meter.add({ host: "provider.example", session: sessionID }, { sent: 1024 * 1024 })
+    permissionDecline = true
+    yield* s.llm.push(TestLLM.text("Must not be sent", "text-blocked"))
+    yield* s.runPrompt("Fourth")
+    expect(permissionAsks.filter((ask) => ask.action === "data_threshold")).toHaveLength(1)
     expect(yield* text()).not.toContain("Must not be sent")
     const errors = (yield* s.messages).flatMap((message) => (message.type === "assistant" && message.error ? [message.error] : []))
     expect(errors.map((error) => error.type)).toContain("request.declined")

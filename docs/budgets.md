@@ -44,3 +44,15 @@ Before each model request NautaCode estimates its **input**: the size of the con
 - **No invented prices.** If the model has no catalog rate the question says `(price unknown)` and a dollar threshold is not applied; use the token threshold for those models.
 - Tests: `packages/core/test/cost-guard.test.ts` (13) and a runner scenario where a yes sends the request and a no sends nothing.
 - Not done: showing the estimate before every request without a threshold, an estimate for a whole task, and a configuration-file key (it is an environment variable of the server process, like the budget).
+
+## Pause at a data amount / Pausa al llegar a una cantidad de datos
+
+`NAUTACODE_DATA_PAUSE_MB=<megabytes>` (a number above 0; anything else turns it off) asks before the next model request once a session has moved that much data. Set it for the background server like the other variables (`nautacode service set env`, then `restart`).
+
+- The count is the **same one the data line shows** (`docs/transfer.md`): request and response bodies this process sent and received for the session, after decompression, without headers or TLS. It is not what your carrier bills.
+- It is checked **before each request**, so one long answer can pass the line before you are asked. The question says how much was moved.
+- A yes lets the request go and the next question comes after **another full threshold**, not on every request. A no sends nothing and ends the turn with `request.declined`; send a message again to be asked once more. The question never saves a rule to skip it.
+- The count restarts when the process restarts, like the meter. It is per session.
+- The warning line (`NAUTACODE_DATA_WARN_MB`) only shows a message; this one stops and asks. They can be used together.
+
+Tested in `packages/core/test/data-guard.test.ts` and a runner scenario. Not covered: the exact look of the question in the terminal UI (it is a normal permission request with action `data_threshold`), and Spanish text for it.
