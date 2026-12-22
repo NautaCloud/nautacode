@@ -38,6 +38,8 @@ export interface Meter {
   /** Which kinds of secret were hidden for a session, and how many of each. Names only, never a value. */
   readonly addKinds: (session: string, found: Readonly<Record<string, number>>) => void
   readonly kindsBySession: () => ReadonlyMap<string, Readonly<Record<string, number>>>
+  /** Loads totals saved by an earlier run into the sessions and the total. Listeners are not told; hosts are not restored. */
+  readonly restore: (saved: Readonly<Record<string, Partial<Totals>>>, savedKinds?: Readonly<Record<string, Readonly<Record<string, number>>>>) => void
   readonly reset: () => void
 }
 
@@ -81,6 +83,25 @@ export function make(): Meter {
       kinds.set(session, current)
     },
     kindsBySession: () => new Map([...kinds].map(([session, value]) => [session, { ...value }])),
+    restore: (saved, savedKinds = {}) => {
+      const clean = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0)
+      for (const [session, value] of Object.entries(saved)) {
+        const delta = {
+          requests: clean(value.requests),
+          sent: clean(value.sent),
+          received: clean(value.received),
+          unmeasured: clean(value.unmeasured),
+          redacted: clean(value.redacted),
+        }
+        total = sum(total, delta)
+        sessions.set(session, sum(sessions.get(session) ?? empty, delta))
+      }
+      for (const [session, value] of Object.entries(savedKinds)) {
+        const current = kinds.get(session) ?? {}
+        for (const [kind, count] of Object.entries(value)) current[kind] = (current[kind] ?? 0) + clean(count)
+        kinds.set(session, current)
+      }
+    },
     reset: () => {
       kinds.clear()
       total = empty

@@ -2,6 +2,9 @@ import { describe, expect } from "bun:test"
 import { TransferEvent } from "@opencode/schema/transfer-event"
 import { Transfer } from "@opencode/util/transfer"
 import { Effect, Layer } from "effect"
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import path from "node:path"
 import { Bus } from "../src/bus"
 import { TransferReporter } from "../src/transfer-reporter"
 import { testEffect } from "./lib/effect"
@@ -93,4 +96,76 @@ describe("TransferReporter", () => {
       expect(events.filter((event) => event.type === TransferEvent.Updated.type)).toEqual([])
     }).pipe(Effect.provide(layer))
   })
+})
+
+describe("TransferReporter saved totals", () => {
+  const withFile = <A, E, R>(use: (file: string) => Effect.Effect<A, E, R>) =>
+    Effect.acquireUseRelease(
+      Effect.promise(() => mkdtemp(path.join(tmpdir(), "transfer-")).then((directory) => path.join(directory, "state", "transfer.json"))),
+      use,
+      (file) => Effect.promise(() => rm(path.dirname(path.dirname(file)), { recursive: true, force: true })),
+    )
+  const start = (meter: Transfer.Meter, file: string) => {
+    const bus = Bus.Service.of({ publish: () => Effect.void } as unknown as Bus.Interface)
+    return TransferReporter.layer(meter, file).pipe(Layer.provide(Layer.succeed(Bus.Service, bus)))
+  }
+
+  it.effect("a new process starts from the totals the last one saved, kinds included", () =>
+    withFile((file) =>
+      Effect.gen(function* () {
+        const first = Transfer.make()
+        yield* Effect.gen(function* () {
+          const reporter = yield* TransferReporter.Service
+          first.add({ host: "api.example", session: "ses_a" }, { requests: 2, sent: 300, received: 500, redacted: 1 })
+          first.addKinds("ses_a", { jwt: 1 })
+          yield* reporter.flush
+        }).pipe(Effect.provide(start(first, file)), Effect.scoped)
+
+        const second = Transfer.make()
+        yield* Effect.gen(function* () {
+          yield* TransferReporter.Service
+          expect(second.bySession().get("ses_a")).toEqual({ requests: 2, sent: 300, received: 500, unmeasured: 0, redacted: 1 })
+          expect(second.kindsBySession().get("ses_a")).toEqual({ jwt: 1 })
+          expect(second.total().sent).toBe(300)
+          second.add({ host: "api.example", session: "ses_a" }, { sent: 10 })
+          expect(second.bySession().get("ses_a")?.sent).toBe(310)
+        }).pipe(Effect.provide(start(second, file)), Effect.scoped)
+      }),
+    ),
+  )
+
+  it.effect("a file that is missing or damaged starts from zero without failing", () =>
+    withFile((file) =>
+      Effect.gen(function* () {
+        const meter = Transfer.make()
+        yield* Effect.gen(function* () {
+          yield* TransferReporter.Service
+          expect(meter.total().sent).toBe(0)
+        }).pipe(Effect.provide(start(meter, file)), Effect.scoped)
+        yield* Effect.promise(async () => {
+          await Bun.write(file, "{not json")
+        })
+        const again = Transfer.make()
+        yield* Effect.gen(function* () {
+          yield* TransferReporter.Service
+          expect(again.total().sent).toBe(0)
+        }).pipe(Effect.provide(start(again, file)), Effect.scoped)
+      }),
+    ),
+  )
+
+  it.effect("never writes a value that is not a count, and ignores negative or non-numeric ones when loading", () =>
+    withFile((file) =>
+      Effect.gen(function* () {
+        yield* Effect.promise(async () => {
+          await Bun.write(file, JSON.stringify({ sessions: { ses_a: { sent: -5, received: "x", requests: 3 } }, kinds: {} }))
+        })
+        const meter = Transfer.make()
+        yield* Effect.gen(function* () {
+          yield* TransferReporter.Service
+          expect(meter.bySession().get("ses_a")).toEqual({ requests: 3, sent: 0, received: 0, unmeasured: 0, redacted: 0 })
+        }).pipe(Effect.provide(start(meter, file)), Effect.scoped)
+      }),
+    ),
+  )
 })
