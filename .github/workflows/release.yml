@@ -82,8 +82,8 @@ jobs:
 
   publish:
     # Only from the default branch: a dispatch from any other ref can build and smoke-test, never publish.
-    # A failed smoke job blocks the publish; a job that never got a runner does not.
-    if: ${{ always() && inputs.publish && github.ref == 'refs/heads/dev' && needs.build.result == 'success' && needs.smoke.result != 'failure' }}
+    # A failed or skipped smoke job blocks the publish; a job that never got a runner (cancelled) does not.
+    if: ${{ always() && inputs.publish && github.ref == 'refs/heads/dev' && needs.build.result == 'success' && contains(fromJSON('["success", "cancelled"]'), needs.smoke.result) }}
     needs: [build, smoke]
     runs-on: ubuntu-latest
     # Requires a required reviewer on the `npm` environment, so a person approves every publish.
