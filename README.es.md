@@ -31,30 +31,28 @@ nautacode
 
 Versión actual: `0.1.0-rc.1` (candidata). Necesita Node.js y npm. Probada en macOS arm64; Linux x64 y Windows x64 en CI. Las demás plataformas están publicadas pero sin ejecutar (detalle en [docs/install-offline.md](docs/install-offline.md)).
 
-## Qué añade a OpenCode
+## Qué añade NautaCode a OpenCode
 
-**Aguanta las caídas**
-- Si se cae el enlace, reintenta con espera creciente y sigue intentando una hora por defecto.
-- Guarda la sesión en tu equipo y la retoma tras un fallo, un reinicio o un corte de luz.
-- Nunca ejecuta una llamada a herramienta que llegó incompleta, ni repite un comando que estaba corriendo sin que lo confirmes.
-- Te avisa cuando un reintento puede cobrarse otra vez.
+Todo es opcional salvo lo marcado "por defecto". Las variables se definen donde corre el servidor.
 
-**Gasta menos datos y menos dinero**
-- Medidor de datos por sesión, con aviso y pausa opcionales.
-- Presupuesto por tarea y pregunta antes de una solicitud cara.
-- Modo de poco ancho de banda: salidas de herramientas más cortas.
-- Oculta credenciales conocidas antes de que una solicitud salga de tu equipo (opcional).
+| Área | Qué hace | Ajuste |
+|---|---|---|
+| **Reintentos** | Hasta 10 reintentos con espera de 2 a 10 s y jitter; respeta `Retry-After` (máx. 15 min). Si el host no responde (DNS, sin ruta) reintenta hasta 1 h (por defecto). Nunca reintenta errores de certificado. | `NAUTACODE_OFFLINE_WAIT_MINUTES` (1–1440) |
+| **Cobro doble** | Si la solicitud pudo llegar al proveedor, el reintento avisa de que puede cobrarse otra vez. | por defecto |
+| **Durabilidad** | Registro de eventos en SQLite con `synchronous=FULL`; escritura atómica de archivos (temporal, fsync y rename); un turno huérfano se retoma al reiniciar (máx. 10 veces). | `NAUTACODE_DB_SYNCHRONOUS` |
+| **Llamadas incompletas** | Una llamada a herramienta cuyo input llegó cortado no se ejecuta; una que corría al detenerse se informa como "efectos desconocidos" y repetirla pide confirmación. | por defecto |
+| **Respuestas cortadas** | Marca la respuesta como cortada; opcionalmente pregunta si reintentar o conservar lo recibido. | `NAUTACODE_ASK_ON_CUT` |
+| **Estado de conexión** | `healthy`, `degraded`, `disconnected`, `recovering` por proveedor, deducido de solicitudes reales (sin sondeo); aviso tras una caída de 5 min o más, con pausa opcional. | `NAUTACODE_HOLD_AFTER_MINUTES` |
+| **Datos** | Medidor de bytes enviados y recibidos por sesión, con aviso y pausa; en modo de poco ancho de banda las salidas de herramientas bajan de 2.000 líneas / 50 KiB a 500 / 16 KiB. | `NAUTACODE_LOW_BANDWIDTH`, `NAUTACODE_DATA_WARN_MB`, `NAUTACODE_DATA_PAUSE_MB` |
+| **Costo** | Tope de costo o tokens por tarea; pregunta antes de una solicitud estimada por encima de un umbral (solo con tarifas conocidas). | `NAUTACODE_TASK_BUDGET_USD/TOKENS`, `NAUTACODE_CONFIRM_ABOVE_USD/TOKENS` |
+| **Secretos** | Oculta 11 formatos de credenciales (AWS, GitHub, GitLab, npm, Slack, Google, Anthropic, OpenAI, Stripe, JWT, claves privadas) antes de enviar; muestra cuántos y de qué tipo. Mejor esfuerzo. | `NAUTACODE_REDACT_SECRETS`, `NAUTACODE_REDACT_SKIP` |
+| **Diagnóstico** | `nautacode doctor [--url] [--json]`: DNS, conexión rechazada, tiempo agotado, TLS, proxy 407, 429, reloj y disco. Soporta `HTTP(S)_PROXY`, `NO_PROXY` y `NODE_EXTRA_CA_CERTS`. | |
+| **Privacidad** | Sin telemetría ni búsqueda de actualizaciones; el catálogo de modelos solo se descarga si lo activas; una prueba falla si el CLI contacta un host inesperado. | `NAUTACODE_ENABLE_MODELS_FETCH` |
+| **Consumo** | Modo de bajo consumo con menos animación y refresco. | `NAUTACODE_LOW_POWER` |
+| **Español** | Interfaz (~900 textos) y ayuda de todos los comandos. | `NAUTACODE_LANG=es` |
+| **Distribución** | Binario sin bytecode por plataforma (57–73 MB), paquetes npm con procedencia, sumas SHA-256 e instalación offline desde los `.tgz`. | |
 
-**Te dice qué pasa**
-- `nautacode doctor` distingue DNS, proxy, certificado, reloj y disco.
-
-**En español**
-- Interfaz y ayuda de comandos: `NAUTACODE_LANG=es`.
-
-**Discreto y ligero**
-- Sin telemetría ni búsqueda de actualizaciones: solo habla con el proveedor que configures.
-- Convive con OpenCode: comando, configuración y datos propios.
-- Descarga de 57 a 73 MB por plataforma, también instalable sin internet.
+Las preguntas de seguridad (repetir un comando, solicitud cara, pausa de datos, reintento tras un corte) no las responde `--auto` ni un `allow` general. Detalle de cada función en [docs/](docs/).
 
 ## Primeros pasos
 

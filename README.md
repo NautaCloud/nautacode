@@ -31,30 +31,28 @@ nautacode
 
 Current version: `0.1.0-rc.1` (release candidate). Needs Node.js and npm. Tested on macOS arm64; Linux x64 and Windows x64 in CI. The other platforms are published but were not run (details in [docs/install-offline.md](docs/install-offline.md)).
 
-## What it adds to OpenCode
+## What NautaCode adds to OpenCode
 
-**Survives outages**
-- If the link drops, it retries with growing waits and keeps trying for an hour by default.
-- Saves the session on your machine and picks it up after a crash, a restart or a power cut.
-- Never runs a tool call that arrived incomplete, and never repeats a command that was running without your confirmation.
-- Warns you when a retry may be charged again.
+Everything is optional unless marked "default". Set the variables where the server runs.
 
-**Spends less data and money**
-- Data meter per session, with an optional warning and pause.
-- Budget per task, and a question before an expensive request.
-- Low-bandwidth mode: shorter tool output.
-- Hides known credential formats before a request leaves your machine (optional).
+| Area | What it does | Setting |
+|---|---|---|
+| **Retries** | Up to 10 retries with 2 to 10 s waits and jitter; honors `Retry-After` (max 15 min). If the host is unreachable (DNS, no route) it keeps trying for up to 1 h (default). Never retries certificate errors. | `NAUTACODE_OFFLINE_WAIT_MINUTES` (1–1440) |
+| **Double charge** | If the request may have reached the provider, the retry warns that it can be charged again. | default |
+| **Durability** | SQLite event log with `synchronous=FULL`; atomic file writes (temporary file, fsync and rename); an orphaned turn is resumed on restart (max 10 times). | `NAUTACODE_DB_SYNCHRONOUS` |
+| **Incomplete calls** | A tool call whose input arrived cut off is not run; one that was running when the program stopped is reported as "effects unknown" and repeating it asks for confirmation. | default |
+| **Cut-off answers** | Marks the answer as cut off; optionally asks whether to retry or keep what arrived. | `NAUTACODE_ASK_ON_CUT` |
+| **Connection state** | `healthy`, `degraded`, `disconnected`, `recovering` per provider, inferred from real requests (no polling); a reminder after an outage of 5 min or more, with an optional hold. | `NAUTACODE_HOLD_AFTER_MINUTES` |
+| **Data** | Bytes sent and received per session, with a warning and a pause; in low-bandwidth mode tool output drops from 2,000 lines / 50 KiB to 500 / 16 KiB. | `NAUTACODE_LOW_BANDWIDTH`, `NAUTACODE_DATA_WARN_MB`, `NAUTACODE_DATA_PAUSE_MB` |
+| **Cost** | Cost or token ceiling per task; asks before a request estimated above a threshold (only with known rates). | `NAUTACODE_TASK_BUDGET_USD/TOKENS`, `NAUTACODE_CONFIRM_ABOVE_USD/TOKENS` |
+| **Secrets** | Hides 11 credential formats (AWS, GitHub, GitLab, npm, Slack, Google, Anthropic, OpenAI, Stripe, JWT, private keys) before sending; shows how many and of which kind. Best effort. | `NAUTACODE_REDACT_SECRETS`, `NAUTACODE_REDACT_SKIP` |
+| **Diagnostics** | `nautacode doctor [--url] [--json]`: DNS, refused connection, timeout, TLS, proxy 407, 429, clock and disk. Supports `HTTP(S)_PROXY`, `NO_PROXY` and `NODE_EXTRA_CA_CERTS`. | |
+| **Privacy** | No telemetry and no update checks; the model catalog is only downloaded if you enable it; a test fails if the CLI contacts an unexpected host. | `NAUTACODE_ENABLE_MODELS_FETCH` |
+| **Power** | Low-power mode with less animation and a lower refresh rate. | `NAUTACODE_LOW_POWER` |
+| **Spanish** | Interface (~900 texts) and the help of every command. | `NAUTACODE_LANG=es` |
+| **Distribution** | Per-platform binary without bytecode (57–73 MB), npm packages with provenance, SHA-256 sums and offline install from the `.tgz` files. | |
 
-**Tells you what is wrong**
-- `nautacode doctor` tells DNS, proxy, certificate, clock and disk problems apart.
-
-**In Spanish**
-- Interface and command help: `NAUTACODE_LANG=es`.
-
-**Quiet and light**
-- No telemetry and no update checks: it only talks to the provider you configure.
-- Lives next to OpenCode: its own command, configuration and data.
-- 57 to 73 MB download per platform, and installable without internet.
+The safety questions (repeating a command, an expensive request, the data pause, a retry after a cut) are not answered by `--auto` or a blanket `allow`. Details of each feature are in [docs/](docs/).
 
 ## First steps
 
