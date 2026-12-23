@@ -8,7 +8,7 @@ To update, use npm, when you choose and on a connection you can afford:
 npm install -g @nautacloud/nautacode@latest
 ```
 
-(`npm update -g @nautacloud/nautacode` should do the same; neither command was run against a published package, because nothing is published yet.) The download is the platform package, about 57 MB on macOS arm64 (`docs/size.md`). npm resumes nothing: if the download is cut, run it again. For a machine without internet, copy the `.tgz` files or the archive from another machine (`docs/install-offline.md`) and check them against `SHA256SUMS`.
+(`npm update -g @nautacloud/nautacode` should do the same. The first install from the registry was run on macOS arm64 with `0.1.0-rc.1`; updating from one published version to the next has not been run yet, because there is only one version.) The download is the platform package, about 57 MB on macOS arm64 (`docs/size.md`). npm resumes nothing: if the download is cut, run it again. For a machine without internet, copy the `.tgz` files or the archive from another machine (`docs/install-offline.md`) and check them against `SHA256SUMS`.
 
 Not done, on purpose: update checks, delta or resumable updates, and automatic installs. They need a channel that is verified and cheap to query, which does not exist in v1.
 

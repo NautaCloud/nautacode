@@ -32,7 +32,23 @@ Es un fork independiente de [OpenCode](https://github.com/anomalyco/opencode), p
 
 ## Cómo empezar
 
-Necesitas Git, la versión de Bun indicada en el campo `packageManager` de [package.json](package.json) y conexión para descargar las dependencias.
+### Instalar
+
+NautaCode `0.1.0-rc.1` es una versión candidata y está publicada en npm. Necesita Node.js 18 o superior y npm.
+
+```sh
+npm install -g @nautacloud/nautacode
+nautacode --version
+nautacode
+```
+
+El comando es `nautacode`. npm descarga el programa para tu plataforma (de 57 a 73 MB aproximadamente, ver [docs/size.md](docs/size.md)); si la descarga se corta, vuelve a ejecutar el comando. Para una máquina sin internet, mira [docs/install-offline.md](docs/install-offline.md). NautaCode no busca actualizaciones por sí solo ([docs/updates.md](docs/updates.md)).
+
+Lo que se ejecutó con los paquetes ya publicados: la instalación, `nautacode --version`, `nautacode doctor` y la ayuda en español (`--help`) en macOS arm64 (Apple silicon). Linux x64 y Windows x64 se instalaron y ejecutaron en las pruebas de CI de la versión. Las demás plataformas (macOS Intel, Linux arm64, musl, Windows arm64 y las variantes `-baseline`) están publicadas, pero no se ejecutaron; si alguna no arranca, abre una issue con la salida de `nautacode doctor`.
+
+### Ejecutarlo desde el código fuente
+
+Usa esta vía si quieres contribuir. Necesitas Git, la versión de Bun indicada en el campo `packageManager` de [package.json](package.json) y conexión para descargar las dependencias.
 
 > [!IMPORTANT]
 > Si también usas OpenCode, ejecuta NautaCode desde una cuenta de usuario separada. Ambos programas pueden compartir rutas de configuración y almacenamiento.

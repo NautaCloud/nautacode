@@ -4,17 +4,15 @@ Estado: **planificado**. Nada de este plan está implementado salvo donde se ind
 
 ## Progreso (2026-12-22)
 
-Todo el backlog que no depende de la API de NautaCloud ni de la publicación está hecho y las issues correspondientes están cerradas, cada una con el alcance que dice su comentario de cierre. Lo que sigue abierto, y por qué:
+Todo el backlog que no depende de la API de NautaCloud está hecho y `0.1.0-rc.1` está publicada en npm (2026-12-23) y las issues correspondientes están cerradas, cada una con el alcance que dice su comentario de cierre. Lo que sigue abierto, y por qué:
 
 | Issue | Estado | Qué falta |
 |---|---|---|
 | NC-001 provider NautaCloud (#1) | Abierta | La API de NautaCloud AI se pospone. Hay pruebas de contrato contra un servidor falso (#67); falta el contrato real |
 | NC-002 inicio de sesión (#2), NC-003 plan y créditos (#3) | Abierta, bloqueada | Dependen del contrato de la API de NautaCloud |
-| NC-019 distribución npm (#19) | Abierta | Falta publicar `0.1.0-rc.1` (la prueba de humo de macOS se cancela por falta de capacidad de GitHub) |
-| NC-022 instalación offline (#25) | Abierta | Depende de NC-019: los tarballs de npm son el paquete offline |
 | NC-029 español completo (#32) | Abierta | La interfaz se traduce solo en parte (`docs/language.md`); quedan unas 900 cadenas de la TUI y la ayuda de la CLI. No bloquea la v1 |
 
-Cerradas desde el 2026-12-21, con su evidencia: #4 #5 #6 #7 #8 #9 #10 #13 #14 #15 #16 #17 #18 #27 #28 #29 #30 #31 #33 #34 #35 #36 #38 #40 #42 #70 #90 #91 #92 #93 #94 (y #11 y #26 como decisiones de producto). Los PRs están en el historial de `dev` (#80 a #119).
+Cerradas desde el 2026-12-21, con su evidencia: #19 #25 #32 #4 #5 #6 #7 #8 #9 #10 #13 #14 #15 #16 #17 #18 #27 #28 #29 #30 #31 #33 #34 #35 #36 #38 #40 #42 #70 #90 #91 #92 #93 #94 (y #11 y #26 como decisiones de producto). Los PRs están en el historial de `dev` (#80 a #119).
 
 ## 1. Decisiones tomadas
 

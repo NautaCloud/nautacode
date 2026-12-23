@@ -1,15 +1,19 @@
 # Releasing NautaCode to npm / Publicar NautaCode en npm
 
-Status (2026-12-19): the pipeline is built and a full dry run passed in CI ([run 50450656326](https://github.com/NautaCloud/nautacode/actions/runs/50450656326), version `0.1.0-rc.0`, `publish` off). It cross-compiled all 12 targets on Linux, wrote 25 checksums, then on **Ubuntu (linux-x64), macOS (darwin-arm64) and Windows (windows-x64)** runners verified the checksums, installed the tarballs with npm and ran `nautacode --version`, `--help` and `doctor`. The first real publish has **not** happened. Nothing is published.
+Status (2026-12-23): **`0.1.0-rc.1` is published** on npm (CI run [51213126320](https://github.com/NautaCloud/nautacode/actions/runs/51213126320), from `dev` at `0de3d70b1a`), all 13 packages with provenance, under the tags `next` and `latest`. After publishing, `npm install -g @nautacloud/nautacode@next` was run on macOS arm64 and `nautacode --version`, `doctor` and the Spanish `--help` worked. Earlier, the dry run `0.1.0-rc.0` ([run 50450656326](https://github.com/NautaCloud/nautacode/actions/runs/50450656326)) cross-compiled all 12 targets and verified the install on Linux, macOS and Windows runners.
 
-Estado (2026-12-19): el pipeline esta construido y una corrida completa de prueba paso en CI (version `0.1.0-rc.0`, `publish` apagado): compilo los 12 targets, escribio 25 checksums y en runners de Ubuntu, macOS y Windows verifico los checksums, instalo los tarballs con npm y ejecuto `nautacode --version`, `--help` y `doctor`. La primera publicacion real **no** ha ocurrido. No se ha publicado nada.
+Estado (2026-12-23): **`0.1.0-rc.1` esta publicada** en npm (los 13 paquetes, con procedencia), con las etiquetas `next` y `latest`. Despues de publicar se instalo en macOS arm64 con `npm install -g @nautacloud/nautacode@next` y funcionaron `nautacode --version`, `doctor` y `--help` en espanol.
+
+Right after the first publish npm answered 404 for a few minutes, although the job had finished: wait before concluding that it failed. The registry also shows a `0.0.0-stage` version next to `0.1.0-rc.1`; it was not created by this repository's workflow.
+
+Un 404 durante los primeros minutos despues de publicar es normal: espera antes de concluir que fallo.
 
 ## What is published
 
 - `@nautacloud/nautacode`: the main package. It contains only `package.json`, `postinstall.mjs`, `LICENSE` and a placeholder `bin/nautacode.exe`; `postinstall` replaces the placeholder with a link to the right binary at install time. Its `bin` is `nautacode`.
 - `@nautacloud/nautacode-cli-<os>-<arch>[-baseline][-musl]`: one package per target with the compiled binary (macOS, Linux glibc and musl, Windows; arm64 and x64; x64 `baseline` variants for CPUs without AVX2).
 
-Workspace packages (`@opencode/*`) are compiled into the binary and are **not** published. The scope is `@nautacloud`, the npm account that publishes (`nautacloud`; no organization is needed for public packages under a user scope). The command a person types is still `nautacode`. `@nautacloud/nautacode` returned E404 on npm when checked on 2026-12-22, which only means nothing is published under it yet.
+Workspace packages (`@opencode/*`) are compiled into the binary and are **not** published. The scope is `@nautacloud`, the npm account that publishes (`nautacloud`; no organization is needed for public packages under a user scope). The command a person types is still `nautacode`. 
 
 ## Before the first publish (needs a maintainer)
 
