@@ -52,4 +52,66 @@ Each feature, with its settings, is in [docs/](docs/).
 
 It works with compatible remote providers. NautaCloud AI is not available yet.
 
+## Setup for a bad connection
+
+An example profile for expensive data; the numbers are illustrative, adjust them to your case. Every variable is optional and is set where the server runs (`nautacode service set env NAME value`, then `nautacode service restart`).
+
+```sh
+NAUTACODE_LOW_BANDWIDTH=1        # data meter and shorter tool output
+NAUTACODE_DATA_WARN_MB=20        # warns past 20 MB in a session
+NAUTACODE_DATA_PAUSE_MB=50       # asks before continuing past 50 MB
+NAUTACODE_TASK_BUDGET_USD=2      # stops asking the model at 2 USD per task
+NAUTACODE_CONFIRM_ABOVE_USD=0.5  # asks before a request estimated above 0.5 USD
+NAUTACODE_REDACT_SECRETS=1       # hides known credentials before sending
+NAUTACODE_LOW_POWER=1            # less animation and refresh
+```
+
+## Useful commands
+
+| Command | Use |
+|---|---|
+| `nautacode doctor --url <provider>` | Find out why it cannot connect: DNS, proxy, certificate, clock, disk |
+| `nautacode -c` | Continue the last session |
+| `nautacode run "message"` | One message without the full UI |
+| `nautacode session list` | See your saved sessions |
+| `nautacode models` | See the available models |
+| `nautacode service status` | See the background server |
+
+## FAQ
+
+**How much does it cost?** NautaCode is free and needs no subscription. Your model provider may charge for requests, retries included.
+
+**Which providers work?** The compatible remote ones supported by the provider layer inherited from OpenCode. NautaCloud AI will come when its API is ready.
+
+**Does it work offline?** The agent needs the model to decide each step, so no. What NautaCode does is wait, retry and resume the session when the connection returns, without losing what you had.
+
+**Do I lose my work in a power cut?** Files the agent writes are written atomically and the session is saved on disk. A command that was running is not repeated without your permission, because nobody knows whether it finished.
+
+**What leaves my machine?** Your message and what the agent reads or runs, only to the provider you configured. No telemetry. Full list in [docs/outbound-traffic.md](docs/outbound-traffic.md).
+
+**How is it different from OpenCode?** It is a fork with the same agent, plus what is listed above: retries and recovery made for bad connections, data and spending control, secret hiding, diagnostics and Spanish.
+
+**Can I use it next to OpenCode?** Yes: it has its own command, configuration and data. To be safe, use a separate user account.
+
+**What if it fails on my platform?** Open an issue with the output of `nautacode doctor`. Which platforms were run is in the Install section.
+
+## Still to do
+
+- NautaCloud AI as a provider, when its API is ready ([docs/nautacloud.md](docs/nautacloud.md)).
+- A complete Spanish translation: model output, provider messages and the `mini` interface are still missing ([docs/language.md](docs/language.md)).
+- Running and fixing the platforms that are published but were not run.
+
+Roadmap: [ROADMAP.md](ROADMAP.md).
+
+## Contribute
+
+```sh
+git clone --depth 1 https://github.com/NautaCloud/nautacode
+cd nautacode
+bun install --frozen-lockfile --production   # drop --production to run the tests
+bun run dev "$PWD"
+```
+
+Needs Git and the Bun version in [package.json](package.json). Read the [contributing guide](CONTRIBUTING.md) (English and Spanish welcome).
+
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · MIT license, with OpenCode's copyright notices.
