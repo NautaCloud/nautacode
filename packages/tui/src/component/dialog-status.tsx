@@ -2,6 +2,7 @@ import { useTheme } from "../context/theme"
 import { DialogHeader, DialogLayout } from "../ui/dialog"
 import { useData } from "../context/data"
 import { For, Match, Switch, Show, createMemo } from "solid-js"
+import { tr } from "../util/phrases"
 
 export function DialogStatus() {
   const data = useData()
@@ -16,7 +17,7 @@ export function DialogStatus() {
   }
   return (
     <DialogLayout header={<DialogHeader title="Status" />}>
-      <Show when={mcp().length > 0} fallback={<text fg={theme.text.base}>No MCP servers</text>}>
+      <Show when={mcp().length > 0} fallback={<text fg={theme.text.base}>{tr("No MCP servers")}</text>}>
         <box>
           <text fg={theme.text.base}>
             {mcp().length} MCP server{mcp().length === 1 ? "" : "s"}
@@ -33,7 +34,7 @@ export function DialogStatus() {
                     <Switch fallback={item.status.status}>
                       <Match when={item.status.status === "connected"}>Connected</Match>
                       <Match when={item.status.status === "failed" && item.status}>{(val) => val().error}</Match>
-                      <Match when={item.status.status === "disabled"}>Disabled in configuration</Match>
+                      <Match when={item.status.status === "disabled"}>{tr("Disabled in configuration")}</Match>
                       <Match when={item.status.status === "needs_auth" && item.status}>
                         {(val) => `Needs authentication: ${val().error}`}
                       </Match>

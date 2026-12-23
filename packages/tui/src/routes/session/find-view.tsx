@@ -22,6 +22,7 @@ import { useDialog } from "../../ui/dialog"
 import { urlRanges } from "../../ui/link"
 import { displayRanges, findRanges, offsetRow, paintChunks, type FindPart, type FindRange } from "./find"
 import { use } from "./render-context"
+import { tr } from "../../util/phrases"
 
 export const FIND_MODE = "find"
 
@@ -51,9 +52,9 @@ export function FindBar(props: {
   Keymap.createLayer(() => ({
     mode: FIND_MODE,
     commands: [
-      { bind: "return,down", title: "Next match", group: "Find", run: () => props.onMove(1) },
-      { bind: "shift+return,up", title: "Previous match", group: "Find", run: () => props.onMove(-1) },
-      { bind: "escape", title: "Close find", group: "Find", run: props.onClose },
+      { bind: "return,down", title: tr("Next match"), group: "Find", run: () => props.onMove(1) },
+      { bind: "shift+return,up", title: tr("Previous match"), group: "Find", run: () => props.onMove(-1) },
+      { bind: "escape", title: tr("Close find"), group: "Find", run: props.onClose },
     ],
   }))
 
@@ -88,7 +89,7 @@ export function FindBar(props: {
             ref={input}
             width="100%"
             onInput={props.onInput}
-            placeholder="Find in session..."
+            placeholder={tr("Find in session...")}
             placeholderColor={theme.text.muted}
             backgroundColor="transparent"
             focusedBackgroundColor="transparent"
@@ -127,14 +128,14 @@ export function FindBar(props: {
       <box width="100%" height={1} flexDirection="row" justifyContent="flex-end" gap={2}>
         <Show when={dimensions().width >= 50}>
           <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
-            enter <span style={{ fg: theme.text.muted }}>next</span>
+            enter <span style={{ fg: theme.text.muted }}>{tr("next")}</span>
           </text>
           <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
-            shift+enter <span style={{ fg: theme.text.muted }}>previous</span>
+            shift+enter <span style={{ fg: theme.text.muted }}>{tr("previous")}</span>
           </text>
         </Show>
         <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
-          esc <span style={{ fg: theme.text.muted }}>close</span>
+          esc <span style={{ fg: theme.text.muted }}>{tr("close")}</span>
         </text>
       </box>
     </box>

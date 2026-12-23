@@ -8,6 +8,7 @@ import { Keymap } from "../../context/keymap"
 import { useTheme } from "../../context/theme"
 import { DialogFooter, DialogHeader, DialogLayout, type DialogFooterAction } from "../../ui/dialog"
 import { getScrollAcceleration } from "../../util/scroll"
+import { tr } from "../../util/phrases"
 
 /**
  * The goal `/goal` set on a Session, from the goal plugin's RPC: fetched when the Session changes or the server
@@ -97,7 +98,7 @@ export function GoalStatus(props: {
 /** Opens the goal dialog for a Session, or explains how to start one. */
 function showGoal(context: Plugin.Context, sessionID: string, goal: Accessor<Goal.State | undefined>) {
   if (!goal()) {
-    context.ui.toast.show({ message: "No goal is set. Start one with /goal <objective>.", variant: "info" })
+    context.ui.toast.show({ message: tr("No goal is set. Start one with /goal <objective>."), variant: "info" })
     return
   }
   context.ui.dialog.show(() => <GoalDialog context={context} sessionID={sessionID} goal={goal} />)
@@ -131,7 +132,7 @@ export function GoalDialog(props: {
     if (text === "clear") props.context.ui.dialog.clear()
     void props.context.client.session.command({ sessionID: props.sessionID, name: "goal", text }).catch((error) =>
       props.context.ui.toast.show({
-        title: "Failed to update the goal",
+        title: tr("Failed to update the goal"),
         message: error instanceof Error ? error.message : String(error),
         variant: "error",
       }),
@@ -152,30 +153,30 @@ export function GoalDialog(props: {
     commands: [
       {
         bind: "p",
-        title: "Pause goal",
+        title: tr("Pause goal"),
         group: "Dialog",
         enabled: goal()?.status === "active",
         run: () => run("pause"),
       },
       {
         bind: "r",
-        title: "Resume goal",
+        title: tr("Resume goal"),
         group: "Dialog",
         enabled: goal()?.status === "paused",
         run: () => run("resume"),
       },
-      { bind: "x", title: "Clear goal", group: "Dialog", enabled: goal() !== undefined, run: () => run("clear") },
-      ...["up", "k"].map((bind) => ({ bind, title: "Scroll up", group: "Dialog", run: () => scroll()?.scrollBy(-1) })),
+      { bind: "x", title: tr("Clear goal"), group: "Dialog", enabled: goal() !== undefined, run: () => run("clear") },
+      ...["up", "k"].map((bind) => ({ bind, title: tr("Scroll up"), group: "Dialog", run: () => scroll()?.scrollBy(-1) })),
       ...["down", "j"].map((bind) => ({
         bind,
-        title: "Scroll down",
+        title: tr("Scroll down"),
         group: "Dialog",
         run: () => scroll()?.scrollBy(1),
       })),
-      { bind: "pageup", title: "Previous page", group: "Dialog", run: () => scroll()?.scrollBy(-maxHeight()) },
-      { bind: "pagedown", title: "Next page", group: "Dialog", run: () => scroll()?.scrollBy(maxHeight()) },
-      { bind: "home", title: "Scroll to top", group: "Dialog", run: () => scroll()?.scrollTo(0) },
-      { bind: "end", title: "Scroll to bottom", group: "Dialog", run: () => scroll()?.scrollTo(Infinity) },
+      { bind: "pageup", title: tr("Previous page"), group: "Dialog", run: () => scroll()?.scrollBy(-maxHeight()) },
+      { bind: "pagedown", title: tr("Next page"), group: "Dialog", run: () => scroll()?.scrollBy(maxHeight()) },
+      { bind: "home", title: tr("Scroll to top"), group: "Dialog", run: () => scroll()?.scrollTo(0) },
+      { bind: "end", title: tr("Scroll to bottom"), group: "Dialog", run: () => scroll()?.scrollTo(Infinity) },
     ],
   }))
 

@@ -8,6 +8,7 @@ import { Keymap } from "../../../context/keymap"
 import { Locale } from "../../../util/locale"
 import { scriptLabel } from "../../../util/session"
 import { useComposerTab } from "./context"
+import { tr } from "../../../util/phrases"
 
 export function ScriptsTab(props: { sessionID: string }) {
   const data = useData()
@@ -86,7 +87,7 @@ export function ScriptsTab(props: { sessionID: string }) {
     commands: [
       {
         id: "composer.script.up",
-        title: "Previous script",
+        title: tr("Previous script"),
         group: "Composer",
         run() {
           if (store.selected === 0) {
@@ -98,7 +99,7 @@ export function ScriptsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.script.down",
-        title: "Next script",
+        title: tr("Next script"),
         group: "Composer",
         run() {
           const count = runningScripts().length
@@ -108,7 +109,7 @@ export function ScriptsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.script.cancel",
-        title: "Cancel script",
+        title: tr("Cancel script"),
         group: "Composer",
         run() {
           const job = runningScripts()[store.selected]

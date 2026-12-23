@@ -6,6 +6,7 @@ import { useLocation } from "../context/location"
 import { modelPreferenceKey } from "../model-preference"
 import { DialogSelect } from "../ui/dialog-select"
 import { FavoriteMarker, ModelDetail, isFreeModel, prioritizeFavorites } from "./model-options"
+import { tr } from "../util/phrases"
 
 /** Model picker for users without a connected provider, under the "new-designs" experiment. */
 export function DialogFreeModels(props: {
@@ -52,8 +53,8 @@ export function DialogFreeModels(props: {
 
   return (
     <DialogSelect
-      title="Free models"
-      description="Connect a provider for access to more models"
+      title={tr("Free models")}
+      description={tr("Connect a provider for access to more models")}
       options={options()}
       actions={[
         {

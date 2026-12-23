@@ -17,6 +17,7 @@ import { usePathFormatter } from "../../context/path-format"
 import { SimulationSemantics } from "../../simulation/semantics"
 import { PatchDiff } from "../../component/patch-diff"
 import { useToast } from "../../ui/toast"
+import { tr } from "../../util/phrases"
 
 type PermissionStage = "permission" | "reject"
 
@@ -80,7 +81,7 @@ function EditBody(props: { file?: string; diff?: string; patch?: string }) {
           when={props.patch}
           fallback={
             <box paddingLeft={1}>
-              <text fg={theme.text.muted}>No diff provided</text>
+              <text fg={theme.text.muted}>{tr("No diff provided")}</text>
             </box>
           }
         >
@@ -202,7 +203,7 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
             <box flexDirection="column" gap={0}>
               <box flexDirection="row" gap={1} flexShrink={0}>
                 <text fg={theme.text.feedback.warning.base}>{"△"}</text>
-                <text fg={theme.text.base}>Permission required</text>
+                <text fg={theme.text.base}>{tr("Permission required")}</text>
               </box>
               <Show when={props.request.action !== "shell" && current.title}>
                 <box flexDirection="row" gap={1} paddingLeft={2} flexShrink={0}>
@@ -217,7 +218,7 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
 
           const body = (
             <SessionQuestion
-              title="Permission required"
+              title={tr("Permission required")}
               semanticLabel={permissionSemanticLabel(props.request.action, current.title)}
               instance={props.request.id}
               header={header()}
@@ -287,7 +288,7 @@ function RejectPrompt(props: {
     commands: [
       {
         id: "app.exit",
-        title: "Cancel permission rejection",
+        title: tr("Cancel permission rejection"),
         group: "Permission",
         run(_input, event) {
           if (event?.ctrl && event.name === "c" && input.plainText) {
@@ -297,10 +298,10 @@ function RejectPrompt(props: {
           props.onCancel()
         },
       },
-      { bind: "escape", title: "Cancel permission rejection", group: "Permission", run: () => props.onCancel() },
+      { bind: "escape", title: tr("Cancel permission rejection"), group: "Permission", run: () => props.onCancel() },
       {
         bind: "return",
-        title: "Confirm permission rejection",
+        title: tr("Confirm permission rejection"),
         group: "Permission",
         run: () => props.onConfirm(input.plainText),
       },
@@ -323,10 +324,10 @@ function RejectPrompt(props: {
       <box gap={1} paddingLeft={1} paddingRight={3} paddingTop={1} paddingBottom={1}>
         <box flexDirection="row" gap={1} paddingLeft={1}>
           <text fg={theme.text.feedback.error.base}>{"△"}</text>
-          <text fg={theme.text.base}>Reject permission</text>
+          <text fg={theme.text.base}>{tr("Reject permission")}</text>
         </box>
         <box paddingLeft={1}>
-          <text fg={theme.text.muted}>Tell OpenCode what to do differently</text>
+          <text fg={theme.text.muted}>{tr("Tell OpenCode what to do differently")}</text>
         </box>
       </box>
       <box
@@ -348,7 +349,7 @@ function RejectPrompt(props: {
             SimulationSemantics.bind(() => ({
               instance: props.instance,
               role: "textbox",
-              label: "Rejection reason",
+              label: tr("Rejection reason"),
               focused: val.focused,
               disabled: false,
             }))(val)
@@ -365,7 +366,7 @@ function RejectPrompt(props: {
           ref={SimulationSemantics.bind(() => ({
             instance: props.instance,
             role: "group",
-            label: "Rejection actions",
+            label: tr("Rejection actions"),
           }))}
           flexDirection="row"
           gap={2}
@@ -376,13 +377,13 @@ function RejectPrompt(props: {
             ref={SimulationSemantics.bind(() => ({
               instance: props.instance,
               role: "button",
-              label: "Confirm rejection",
+              label: tr("Confirm rejection"),
               disabled: false,
             }))}
             onMouseUp={() => props.onConfirm(input.plainText)}
           >
             <text fg={theme.text.base}>
-              enter <span style={{ fg: theme.text.muted }}>confirm</span>
+              enter <span style={{ fg: theme.text.muted }}>{tr("confirm")}</span>
             </text>
           </box>
           <box
@@ -390,13 +391,13 @@ function RejectPrompt(props: {
             ref={SimulationSemantics.bind(() => ({
               instance: props.instance,
               role: "button",
-              label: "Cancel rejection",
+              label: tr("Cancel rejection"),
               disabled: false,
             }))}
             onMouseUp={props.onCancel}
           >
             <text fg={theme.text.base}>
-              esc <span style={{ fg: theme.text.muted }}>cancel</span>
+              esc <span style={{ fg: theme.text.muted }}>{tr("cancel")}</span>
             </text>
           </box>
         </box>
@@ -445,7 +446,7 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
         ? [
             {
               id: "app.exit",
-              title: "Reject permission",
+              title: tr("Reject permission"),
               group: group(),
               bind: false as const,
               run: dismiss,
@@ -456,7 +457,7 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
         ? [
             {
               id: "permission.prompt.fullscreen",
-              title: "Toggle permission fullscreen",
+              title: tr("Toggle permission fullscreen"),
               group: group(),
               bind: false as const,
               run: () => setStore("expanded", (value) => !value),
@@ -467,7 +468,7 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
         ? [
             {
               bind: "left,h",
-              title: "Previous option",
+              title: tr("Previous option"),
               group: group(),
               run: () => {
                 const index = keys.indexOf(store.selected)
@@ -476,7 +477,7 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
             },
             {
               bind: "right,l",
-              title: "Next option",
+              title: tr("Next option"),
               group: group(),
               run: () => {
                 const index = keys.indexOf(store.selected)
@@ -487,11 +488,11 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
         : []),
       {
         bind: "return",
-        title: "Select option",
+        title: tr("Select option"),
         group: group(),
         run: () => props.onSelect(store.selected),
       },
-      ...(props.escapeKey ? [{ bind: "escape", title: "Reject permission", group: group(), run: dismiss }] : []),
+      ...(props.escapeKey ? [{ bind: "escape", title: tr("Reject permission"), group: group(), run: dismiss }] : []),
     ],
     bindings: [...(props.escapeKey ? ["app.exit"] : []), ...(props.fullscreen ? ["permission.prompt.fullscreen"] : [])],
   }))
@@ -556,7 +557,7 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
           ref={SimulationSemantics.bind(() => ({
             instance: props.instance,
             role: "listbox",
-            label: props.choicesLabel ?? "Permission choices",
+            label: props.choicesLabel ?? tr("Permission choices"),
           }))}
           flexDirection="row"
           gap={1}
@@ -604,11 +605,11 @@ export function SessionQuestion<const T extends Record<string, string>>(props: {
           </Show>
           <Show when={keys.length > 1}>
             <text fg={theme.text.base}>
-              {"⇆"} <span style={{ fg: theme.text.muted }}>select</span>
+              {"⇆"} <span style={{ fg: theme.text.muted }}>{tr("select")}</span>
             </text>
           </Show>
           <text fg={theme.text.base}>
-            enter <span style={{ fg: theme.text.muted }}>confirm</span>
+            enter <span style={{ fg: theme.text.muted }}>{tr("confirm")}</span>
           </text>
         </box>
       </box>

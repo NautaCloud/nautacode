@@ -7,6 +7,7 @@ import { DIALOG_LIST_INSET } from "../ui/dialog"
 import { DialogSelect } from "../ui/dialog-select"
 import { useTheme } from "../context/theme"
 import { useToast } from "../ui/toast"
+import { tr } from "../util/phrases"
 
 type Experiment = {
   id: string
@@ -27,24 +28,24 @@ type Experiment = {
 export const experiments: Experiment[] = [
   {
     id: "new-designs",
-    title: "New designs",
-    description: "Preview the new TUI designs",
+    title: tr("New designs"),
+    description: tr("Preview the new TUI designs"),
     default: true,
   },
   {
     id: "client-mcp",
-    title: "TUI tools",
-    description: "Let the agent open terminals in this TUI (requires server support)",
+    title: tr("TUI tools"),
+    description: tr("Let the agent open terminals in this TUI (requires server support)"),
   },
   {
     id: "session-find",
-    title: "Find in session",
+    title: tr("Find in session"),
     description: "Search the open session's messages with /find or <leader>f",
   },
   {
     id: "rich_media",
-    title: "Rich media",
-    description: "Inline video, a fullscreen media viewer and picture-in-picture",
+    title: tr("Rich media"),
+    description: tr("Inline video, a fullscreen media viewer and picture-in-picture"),
     flag: "rich_media",
   },
 ]
@@ -101,7 +102,7 @@ export function DialogExperiments() {
       onSelect={(option) => void change(option.value)}
       emptyView={
         <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
-          <text fg={theme.text.muted}>No experiments available</text>
+          <text fg={theme.text.muted}>{tr("No experiments available")}</text>
         </box>
       }
       footerHints={experiments.length > 0 && !newDesigns() ? [{ title: "change", label: "←/→" }] : []}
@@ -110,13 +111,13 @@ export function DialogExperiments() {
           ? [
               {
                 bind: "left",
-                title: "Previous value",
+                title: tr("Previous value"),
                 group: "Experiments",
                 run: () => void change(),
               },
               {
                 bind: "right",
-                title: "Next value",
+                title: tr("Next value"),
                 group: "Experiments",
                 run: () => void change(),
               },

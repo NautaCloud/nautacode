@@ -9,6 +9,7 @@ import { Keymap } from "../context/keymap"
 import { useSessionTerminals } from "../context/session-terminals"
 import { useTheme, useThemes } from "../context/theme"
 import { errorMessage } from "../util/error"
+import { tr } from "../util/phrases"
 
 declare module "@opentui/solid" {
   interface OpenTUIComponents {
@@ -247,7 +248,7 @@ export function TerminalPane(props: {
       if (disposed) return
       const focused = terminal?.focused
       terminal = undefined
-      setFailure("Terminal connection failed")
+      setFailure(tr("Terminal connection failed"))
       if (focused) props.onDisconnect?.()
     })
     next.addEventListener("close", () => {
@@ -255,7 +256,7 @@ export function TerminalPane(props: {
       const focused = terminal?.focused
       terminal = undefined
       // The removal event arrives separately; keep the terminal visible until then.
-      if (!exited) setFailure("Terminal disconnected")
+      if (!exited) setFailure(tr("Terminal disconnected"))
       if (focused) props.onDisconnect?.()
     })
     socket = next

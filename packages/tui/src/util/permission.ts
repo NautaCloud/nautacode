@@ -1,5 +1,6 @@
 import { Locale } from "./locale"
 import { t } from "./i18n"
+import { tr, trp } from "./phrases"
 import { canonicalToolName, finiteNumber, webSearchProviderLabel } from "./tool-display"
 
 type Dict = Record<string, unknown>
@@ -36,7 +37,7 @@ export function permissionPresentation(
     const diff = text(first.patch) || text(first.diff) || text(metadata.diff) || undefined
     return {
       icon: "→",
-      title: `Edit ${formatPath(file)}`,
+      title: `${tr("Edit")} ${formatPath(file)}`,
       lines: [],
       diff,
       patch: diff ? undefined : text(input.patchText) || undefined,
@@ -46,11 +47,11 @@ export function permissionPresentation(
 
   if (action === "read" || action === "list") {
     const value = text(input.path) || resources[0] || ""
-    const title = action === "read" ? "Read" : "List"
+    const title = tr(action === "read" ? "Read" : "List")
     return {
       icon: "→",
       title: `${title} ${formatPath(value)}`,
-      lines: value ? [`Path: ${formatPath(value)}`] : [],
+      lines: value ? [`${tr("Path:")} ${formatPath(value)}`] : [],
     }
   }
 
@@ -60,7 +61,7 @@ export function permissionPresentation(
     return {
       icon: "✱",
       title: `${title} "${pattern}"`,
-      lines: pattern ? [`Pattern: ${pattern}`] : [],
+      lines: pattern ? [`${tr("Pattern:")} ${pattern}`] : [],
     }
   }
 
@@ -68,7 +69,7 @@ export function permissionPresentation(
     const command = text(input.command)
     return {
       icon: "#",
-      title: "Shell command",
+      title: tr("Shell command"),
       lines: command ? [`$ ${command}`] : resources.map((item) => `- ${item}`),
     }
   }
@@ -78,7 +79,7 @@ export function permissionPresentation(
     const description = text(input.description)
     return {
       icon: "#",
-      title: `${Locale.titlecase(agent)} Subagent`,
+      title: `${tr("Subagent")} ${Locale.titlecase(agent)}`,
       lines: description ? [`◉ ${description}`] : [],
     }
   }
@@ -98,7 +99,7 @@ export function permissionPresentation(
     return {
       icon: "◈",
       title: query ? `${title} "${query}"` : title,
-      lines: query ? [`Query: ${query}`] : [],
+      lines: query ? [`${tr("Query:")} ${query}`] : [],
     }
   }
 
@@ -112,9 +113,9 @@ export function permissionPresentation(
       icon: "→",
       title: `LSP ${operation}${file ? ` ${formatPath(file)}${position ? `:${position}` : ""}` : ""}`,
       lines: [
-        ...(input.operation ? [`Operation: ${operation}`] : []),
-        ...(file ? [`Path: ${formatPath(file)}`] : []),
-        ...(position ? [`Position: ${position}`] : []),
+        ...(input.operation ? [`${tr("Operation:")} ${operation}`] : []),
+        ...(file ? [`${tr("Path:")} ${formatPath(file)}`] : []),
+        ...(position ? [`${tr("Position:")} ${position}`] : []),
       ],
     }
   }
@@ -124,7 +125,7 @@ export function permissionPresentation(
     const directory = wildcardDirectory(raw)
     return {
       icon: "←",
-      title: `Access external directory ${formatPath(directory)}`,
+      title: `${tr("Access external directory")} ${formatPath(directory)}`,
       lines: resources.map((item) => `- ${item}`),
     }
   }
@@ -140,8 +141,8 @@ export function permissionPresentation(
   if (action === "doom_loop") {
     return {
       icon: "⟳",
-      title: "Continue after repeated failures",
-      lines: ["This keeps the session running despite repeated failures."],
+      title: tr("Continue after repeated failures"),
+      lines: [tr("This keeps the session running despite repeated failures.")],
     }
   }
 
@@ -173,8 +174,8 @@ export function permissionPresentation(
 
   return {
     icon: "⚙",
-    title: `Call tool ${source.action}`,
-    lines: [`Tool: ${source.action}`],
+    title: `${tr("Call tool")} ${source.action}`,
+    lines: [`${tr("Tool:")} ${source.action}`],
   }
 }
 
@@ -189,17 +190,17 @@ function wildcardDirectory(value: string) {
 export function permissionAlwaysLines(input: { action: string; save?: ReadonlyArray<string> }): string[] {
   const save = input.save ?? []
   if (save.length === 1 && save[0] === "*") {
-    return [`This will always allow ${input.action} for this project.`]
+    return [trp(`This will always allow ${input.action} for this project.`)]
   }
-  return ["This will always allow the following patterns for this project.", ...save.map((item) => `- ${item}`)]
+  return [tr("This will always allow the following patterns for this project."), ...save.map((item) => `- ${item}`)]
 }
 
 export function permissionOptionLabel(option: "once" | "always" | "reject" | "confirm" | "cancel") {
-  if (option === "once") return "Allow once"
-  if (option === "always") return "Always allow"
-  if (option === "reject") return "Reject"
-  if (option === "confirm") return "Confirm"
-  return "Cancel"
+  if (option === "once") return tr("Allow once")
+  if (option === "always") return tr("Always allow")
+  if (option === "reject") return tr("Reject")
+  if (option === "confirm") return tr("Confirm")
+  return tr("Cancel")
 }
 
 function normalizeInput(action: string, value: unknown): Dict {

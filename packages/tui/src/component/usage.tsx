@@ -28,6 +28,7 @@ import {
   usageLevel,
   type ModelUsage,
 } from "../util/usage-limits"
+import { tr } from "../util/phrases"
 
 /**
  * The OpenCode Console limits on this location's models. Limits load once; `refresh` reloads them, since spend moves
@@ -116,7 +117,7 @@ export function DialogUsage() {
             ]
               .filter(Boolean)
               .join(" · ")}
-            placeholder="Search models"
+            placeholder={tr("Search models")}
             options={[
               ...go().map((row) => ({
                 title: row.title,
@@ -156,7 +157,7 @@ export function DialogUsage() {
       </Match>
       <Match when={true}>
         <DialogLayout header={<DialogHeader title="Usage" />}>
-          <text fg={theme.text.muted}>Loading…</text>
+          <text fg={theme.text.muted}>{tr("Loading…")}</text>
         </DialogLayout>
       </Match>
     </Switch>
@@ -272,7 +273,7 @@ export function useUsageAlerts(sessionID: () => string) {
         title: `${model.name} limit reached`,
         message: `Resets ${formatReset(usage.resetsAt)}`,
         variant: "error",
-        action: { label: "Switch model", run: () => keymap.dispatch("model.list") },
+        action: { label: tr("Switch model"), run: () => keymap.dispatch("model.list") },
       })
       return
     }
@@ -280,7 +281,7 @@ export function useUsageAlerts(sessionID: () => string) {
       title: `Running low on ${model.name}`,
       message: `${formatDollars(usage.left)} left · resets ${formatReset(usage.resetsAt)}`,
       variant: "warning",
-      action: { label: "View usage", run: () => keymap.dispatch("usage.show") },
+      action: { label: tr("View usage"), run: () => keymap.dispatch("usage.show") },
     })
   })
 }
@@ -305,13 +306,13 @@ export function useLimitNotice(message: () => SessionMessageAssistant) {
         title: `OpenCode Go ${[goLimitName(error), "usage limit reached"].filter(Boolean).join(" ")}`,
         body: `${resets}Switch to a free model with`,
         key: shortcut() ?? "/models",
-        link: { label: "Or turn on Extra Usage on your Go page to keep going now:", href: goLimitLink(error) },
+        link: { label: tr("Or turn on Extra Usage on your Go page to keep going now:"), href: goLimitLink(error) },
       }
     if (error.type === "provider.model-budget-limit")
       return { title: `${name} usage limit reached`, body: `${resets}Switch model with`, key: shortcut() ?? "/models" }
     if (error.type === "provider.budget-limit")
       return {
-        title: "Usage limit reached",
+        title: tr("Usage limit reached"),
         body: `${resets}Paid models are paused. Switch to a free model with`,
         key: shortcut() ?? "/models",
       }

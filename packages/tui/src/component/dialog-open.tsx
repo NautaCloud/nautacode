@@ -24,6 +24,7 @@ import { withTimestampedFallback } from "@opencode/util/session-title-fallback"
 import { sessionStatusGutter } from "./dialog-session-list"
 import { Spinner } from "./spinner"
 import { projectName } from "../util/project"
+import { tr } from "../util/phrases"
 
 const RECENT_LIMIT = 8
 export const DialogOpenKey = Symbol("DialogOpen")
@@ -121,7 +122,7 @@ export function DialogOpen(props: { sessions: SessionInfo[]; onLoad: (sessions: 
   }
   const [worktrees, worktreeActions] = createResource(projectID, (projectID) =>
     client.api.worktree.list({ projectID }).catch((error: unknown) => {
-      toast.show({ title: "Loading worktrees failed", message: errorMessage(error), variant: "error" })
+      toast.show({ title: tr("Loading worktrees failed"), message: errorMessage(error), variant: "error" })
       return []
     }),
   )
@@ -335,7 +336,7 @@ export function DialogOpen(props: { sessions: SessionInfo[]; onLoad: (sessions: 
               restore(previous)
             }}
             title={projectID() ? `${projectName(data.project.get(projectID()!)) ?? "Project"} / Worktrees` : "Open"}
-            placeholder={projectID() ? "Search worktrees…" : "Search sessions and projects…"}
+            placeholder={projectID() ? tr("Search worktrees…") : tr("Search sessions and projects…")}
             options={projectID() ? worktreeOptions() : options()}
             current={
               currentSessionID() ? ({ type: "session", sessionID: currentSessionID()! } as OpenTarget) : undefined
@@ -352,7 +353,7 @@ export function DialogOpen(props: { sessions: SessionInfo[]; onLoad: (sessions: 
             emptyView={
               <Show when={!recent.loading && !projects.loading}>
                 <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
-                  <text fg={theme.text.muted}>No recent sessions or projects</text>
+                  <text fg={theme.text.muted}>{tr("No recent sessions or projects")}</text>
                 </box>
               </Show>
             }
@@ -366,10 +367,10 @@ export function DialogOpen(props: { sessions: SessionInfo[]; onLoad: (sessions: 
               >
                 <box>
                   <Show when={projectID() && worktrees.loading}>
-                    <Spinner color={theme.text.muted}>Loading worktrees…</Spinner>
+                    <Spinner color={theme.text.muted}>{tr("Loading worktrees…")}</Spinner>
                   </Show>
                   <Show when={!projectID() && (recent.loading || projects.loading)}>
-                    <Spinner color={theme.text.muted}>Refreshing sessions and projects…</Spinner>
+                    <Spinner color={theme.text.muted}>{tr("Refreshing sessions and projects…")}</Spinner>
                   </Show>
                   <Show when={!projectID() && (recent() === false || projects() === false)}>
                     <text fg={theme.text.feedback.error.base}>
@@ -385,7 +386,7 @@ export function DialogOpen(props: { sessions: SessionInfo[]; onLoad: (sessions: 
                 ? [
                     {
                       bind: "right",
-                      title: "Show project worktrees",
+                      title: tr("Show project worktrees"),
                       group: "Dialog",
                       run: () => {
                         const target = select?.selected?.value
@@ -407,11 +408,11 @@ export function DialogOpen(props: { sessions: SessionInfo[]; onLoad: (sessions: 
                 ? [
                     {
                       bind: "left",
-                      title: "Return to projects",
+                      title: tr("Return to projects"),
                       group: "Dialog",
                       run: back,
                     },
-                    { bind: "ctrl+n", title: "New worktree", group: "Dialog", run: newWorktree },
+                    { bind: "ctrl+n", title: tr("New worktree"), group: "Dialog", run: newWorktree },
                   ]
                 : []),
             ]}
@@ -421,10 +422,10 @@ export function DialogOpen(props: { sessions: SessionInfo[]; onLoad: (sessions: 
                 <text fg={theme.text.muted}>
                   {projectID()
                     ? worktrees.loading
-                      ? "Loading worktrees…"
-                      : "No matching worktrees"
+                      ? tr("Loading worktrees…")
+                      : tr("No matching worktrees")
                     : recent.loading || projects.loading || matched.loading
-                      ? "Searching sessions and projects…"
+                      ? tr("Searching sessions and projects…")
                       : shortcuts.get("session.list")
                         ? `No matches · search all sessions with ${shortcuts.get("session.list")}`
                         : "No matches"}
@@ -449,10 +450,10 @@ export function DialogOpen(props: { sessions: SessionInfo[]; onLoad: (sessions: 
         <DialogPrompt
           size="large"
           title={`${projectName(data.project.get(projectID()!)) ?? "Project"} / New worktree`}
-          placeholder="Worktree name (optional)"
-          description={() => <text fg={theme.text.muted}>Leave blank for a random name.</text>}
+          placeholder={tr("Worktree name (optional)")}
+          description={() => <text fg={theme.text.muted}>{tr("Leave blank for a random name.")}</text>}
           busy={creating()}
-          busyText="Creating worktree…"
+          busyText={tr("Creating worktree…")}
           onCancel={cancelCreation}
           onConfirm={(value) => {
             const id = projectID()!
@@ -473,7 +474,7 @@ export function DialogOpen(props: { sessions: SessionInfo[]; onLoad: (sessions: 
                 location.set(target)
               })
               .catch((error: unknown) =>
-                toast.show({ title: "Creating worktree failed", message: errorMessage(error), variant: "error" }),
+                toast.show({ title: tr("Creating worktree failed"), message: errorMessage(error), variant: "error" }),
               )
               .finally(() => setCreating(false))
           }}

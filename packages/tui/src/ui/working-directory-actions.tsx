@@ -5,10 +5,11 @@ import { useClipboard } from "../context/clipboard"
 import { useDialog, type DialogContext } from "./dialog"
 import { DialogSelect } from "./dialog-select"
 import { useToast } from "./toast"
+import { tr } from "../util/phrases"
 
 export function useWorkingDirectoryActions(input: { directory: () => string | undefined; onMove?: () => void }) {
   return usePathActions({
-    title: () => "Working directory",
+    title: () => tr("Working directory"),
     path: input.directory,
     folder: input.directory,
     onMove: input.onMove,
@@ -31,7 +32,7 @@ export function usePathActions(input: {
   const toast = useToast()
   const [hovered, setHovered] = createSignal(false)
 
-  const copied = () => toast.show({ message: "Path copied to clipboard", variant: "info" })
+  const copied = () => toast.show({ message: tr("Path copied to clipboard"), variant: "info" })
 
   function openMenu() {
     if (renderer.getSelection()?.getSelectedText()) return
@@ -44,7 +45,7 @@ export function usePathActions(input: {
         renderFilter={false}
         options={[
           {
-            title: "Copy path",
+            title: tr("Copy path"),
             value: "location.copy",
             description: path,
             onSelect: (dialog) => {
@@ -57,7 +58,7 @@ export function usePathActions(input: {
           ...(folder
             ? [
                 {
-                  title: "Open folder",
+                  title: tr("Open folder"),
                   value: "location.open",
                   description: "in system file manager",
                   onSelect: (dialog: DialogContext) => {

@@ -1,4 +1,5 @@
 import { CliRenderEvents, InputRenderable, RGBA, ScrollBoxRenderable, TextAttributes } from "@opentui/core"
+import { tr } from "../util/phrases"
 import { Keymap, type KeymapCommand } from "../context/keymap"
 import { useTheme } from "../context/theme"
 import { entries, filter, flatMap, groupBy, pipe } from "remeda"
@@ -493,7 +494,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
       commands: [
         {
           id: "dialog.select.prev",
-          title: "Previous item",
+          title: tr("Previous item"),
           group: "Dialog",
           run() {
             move(-1)
@@ -501,7 +502,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
         },
         {
           id: "dialog.select.next",
-          title: "Next item",
+          title: tr("Next item"),
           group: "Dialog",
           run() {
             move(1)
@@ -509,7 +510,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
         },
         {
           id: "dialog.select.page_up",
-          title: "Page up",
+          title: tr("Page up"),
           group: "Dialog",
           run() {
             move(-10)
@@ -517,7 +518,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
         },
         {
           id: "dialog.select.page_down",
-          title: "Page down",
+          title: tr("Page down"),
           group: "Dialog",
           run() {
             move(10)
@@ -525,7 +526,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
         },
         {
           id: "dialog.select.home",
-          title: "First item",
+          title: tr("First item"),
           group: "Dialog",
           run() {
             if (props.locked) return
@@ -534,7 +535,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
         },
         {
           id: "dialog.select.end",
-          title: "Last item",
+          title: tr("Last item"),
           group: "Dialog",
           run() {
             if (props.locked) return
@@ -543,7 +544,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
         },
         {
           id: "dialog.select.submit",
-          title: "Select item",
+          title: tr("Select item"),
           group: "Dialog",
           run: submit,
         },
@@ -576,13 +577,13 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
           ? [
               {
                 bind: "alt+up",
-                title: "Previous section",
+                title: tr("Previous section"),
                 group: "Dialog",
                 run: () => moveSection(-1),
               },
               {
                 bind: "alt+down",
-                title: "Next section",
+                title: tr("Next section"),
                 group: "Dialog",
                 run: () => moveSection(1),
               },
@@ -624,7 +625,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
   const footerActions = createMemo(() =>
     visibleActions().map((item) => {
       if (!isActionItem(item))
-        return { side: item.side, group: item.group ?? "secondary", action: { title: item.title, key: item.label } }
+        return { side: item.side, group: item.group ?? "secondary", action: { title: tr(item.title), key: item.label } }
       return {
         side: item.side,
         group: item.group ?? (item.selection === "none" ? "secondary" : "primary"),
@@ -654,7 +655,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
   }
 
   function actionTitle(item: Action) {
-    return typeof item.title === "function" ? item.title(selected()) : item.title
+    return tr(typeof item.title === "function" ? item.title(selected()) : item.title)
   }
 
   function isActionItem(item: VisibleAction): item is Action & { label: string } {
@@ -694,7 +695,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
           r.focus()
         }, 1)
       }}
-      placeholder={(searchInTitle() ? props.titlePlaceholder : undefined) ?? props.placeholder ?? "Search"}
+      placeholder={(searchInTitle() ? props.titlePlaceholder : undefined) ?? tr(props.placeholder ?? "Search")}
       placeholderColor={theme.text.muted}
     />
   )
@@ -764,14 +765,14 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
               fallback={
                 props.emptyView ?? (
                   <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
-                    <text fg={theme.text.muted}>No items available</text>
+                    <text fg={theme.text.muted}>{tr("No items available")}</text>
                   </box>
                 )
               }
             >
               {props.noMatchView ?? (
                 <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
-                  <text fg={theme.text.muted}>No results found</text>
+                  <text fg={theme.text.muted}>{tr("No results found")}</text>
                 </box>
               )}
             </Show>
@@ -888,7 +889,7 @@ function DialogSelectCategory(props: { title: string; first: boolean }) {
   return (
     <box paddingTop={props.first ? 0 : 1} paddingLeft={DIALOG_LIST_INSET - (newDesigns() ? 0 : 1)}>
       <text fg={newDesigns() ? theme.text.muted : theme.hue.accent[200]} attributes={TextAttributes.BOLD}>
-        {props.title}
+        {tr(props.title)}
       </text>
     </box>
   )
@@ -961,17 +962,17 @@ function DialogSelectRow(props: {
       >
         {props.titleView ??
           (props.truncateTitle === false
-            ? props.title
+            ? tr(props.title)
             : props.truncateTitle === "left"
-              ? Locale.truncateLeft(props.title, props.titleWidth ?? 61)
-              : Locale.truncate(props.title, props.titleWidth ?? 61))}
+              ? Locale.truncateLeft(tr(props.title), props.titleWidth ?? 61)
+              : Locale.truncate(tr(props.title), props.titleWidth ?? 61))}
         <Show when={props.description}>
-          <span style={{ fg: secondary() }}>{" " + props.description}</span>
+          <span style={{ fg: secondary() }}>{" " + tr(props.description ?? "")}</span>
         </Show>
       </text>
       <Show when={props.footer}>
         <box flexShrink={0} marginRight={props.footerOverhang ? -props.footerOverhang : undefined}>
-          <text fg={props.active || !props.footerColor ? secondary() : props.footerColor}>{props.footer}</text>
+          <text fg={props.active || !props.footerColor ? secondary() : props.footerColor}>{typeof props.footer === "string" ? tr(props.footer) : props.footer}</text>
         </box>
       </Show>
     </box>

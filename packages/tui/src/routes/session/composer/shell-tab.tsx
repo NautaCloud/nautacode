@@ -8,6 +8,7 @@ import { Keymap } from "../../../context/keymap"
 import { useComposerTab } from "./context"
 import { useDialog } from "../../../ui/dialog"
 import { DialogShellOutput } from "../../../component/dialog-shell-output"
+import { tr } from "../../../util/phrases"
 
 export function ShellTab(props: { sessionID: string }) {
   const data = useData()
@@ -68,7 +69,7 @@ export function ShellTab(props: { sessionID: string }) {
     commands: [
       {
         id: "composer.shell.up",
-        title: "Previous shell",
+        title: tr("Previous shell"),
         group: "Composer",
         run() {
           if (store.selected === 0) {
@@ -80,7 +81,7 @@ export function ShellTab(props: { sessionID: string }) {
       },
       {
         id: "composer.shell.down",
-        title: "Next shell",
+        title: tr("Next shell"),
         group: "Composer",
         run() {
           const list = entries()
@@ -90,13 +91,13 @@ export function ShellTab(props: { sessionID: string }) {
       },
       {
         id: "composer.shell.select",
-        title: "View shell output",
+        title: tr("View shell output"),
         group: "Composer",
         run: open,
       },
       {
         id: "composer.shell.kill",
-        title: "Kill shell command",
+        title: tr("Kill shell command"),
         group: "Composer",
         run() {
           const entry = selectedEntry()

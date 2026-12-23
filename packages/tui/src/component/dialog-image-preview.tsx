@@ -4,6 +4,7 @@ import { Keymap } from "../context/keymap"
 import { useTheme } from "../context/theme"
 import { DialogHeader, DialogLayout, useDialog } from "../ui/dialog"
 import { createMediaSource } from "./media-source"
+import { tr } from "../util/phrases"
 
 type ImagePreviewItem = Readonly<{
   uri: string
@@ -30,8 +31,8 @@ export function DialogImagePreview(props: { images: readonly ImagePreviewItem[];
   Keymap.createLayer(() => ({
     mode: "modal",
     commands: [
-      { bind: "left", title: "Previous image", group: "Dialog", run: () => move(-1) },
-      { bind: "right", title: "Next image", group: "Dialog", run: () => move(1) },
+      { bind: "left", title: tr("Previous image"), group: "Dialog", run: () => move(-1) },
+      { bind: "right", title: tr("Next image"), group: "Dialog", run: () => move(1) },
     ],
   }))
 
@@ -52,7 +53,7 @@ export function DialogImagePreview(props: { images: readonly ImagePreviewItem[];
         get children() {
           return (
             <text fg={media.failed() ? theme.text.feedback.error.base : theme.text.muted} wrapMode="none" truncate>
-              {media.failed() ? "No preview" : (current().mention?.text ?? `Image ${index() + 1}`)}
+              {media.failed() ? tr("No preview") : (current().mention?.text ?? `Image ${index() + 1}`)}
             </text>
           )
         },
@@ -63,7 +64,7 @@ export function DialogImagePreview(props: { images: readonly ImagePreviewItem[];
             {props.images.length > 1 ? "← previous" : ""}
           </text>
           <text fg={media.failed() ? theme.text.feedback.error.base : theme.text.muted} wrapMode="none" truncate>
-            {media.failed() ? "No preview" : (current().mention?.text ?? `Image ${index() + 1}`)}
+            {media.failed() ? tr("No preview") : (current().mention?.text ?? `Image ${index() + 1}`)}
           </text>
           <text fg={theme.text.muted} onMouseUp={() => move(1)}>
             {props.images.length > 1 ? "next →" : ""}

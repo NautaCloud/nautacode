@@ -36,6 +36,7 @@ import {
   isFormAnswerField,
 } from "../../util/form"
 import type { FormAnswerField } from "../../util/form"
+import { tr } from "../../util/phrases"
 
 export const FORM_MODE = "form"
 
@@ -183,7 +184,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
       if (minimum !== undefined) return `at least ${minimum}`
       if (maximum !== undefined) return `at most ${maximum}`
     }
-    return "Type your answer"
+    return tr("Type your answer")
   })
   const other = createMemo(() => custom() && store.selected === rows().length)
   const input = createMemo(() => store.custom[answerField()?.key ?? ""] ?? "")
@@ -200,7 +201,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
     const external = externalField()
     if (external) {
       if (store.answers[external.key] === true) return "continue"
-      return store.externalReady[external.key] ? "I finished" : "open link"
+      return store.externalReady[external.key] ? tr("I finished") : "open link"
     }
     if (multi()) {
       if (other() && store.editing) return "done"
@@ -483,7 +484,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
     setStore("error", "")
     void openUrl(current.url)
       .then(() => setStore("externalReady", { ...store.externalReady, [current.key]: true }))
-      .catch(() => setStore("error", "Could not open the browser. Copy the URL and continue manually."))
+      .catch(() => setStore("error", tr("Could not open the browser. Copy the URL and continue manually.")))
   }
 
   function copyExternal() {
@@ -493,7 +494,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
       .write(current.url)
       .then(() => {
         setStore("externalReady", { ...store.externalReady, [current.key]: true })
-        toast.show({ message: "Copied URL to clipboard", variant: "info" })
+        toast.show({ message: tr("Copied URL to clipboard"), variant: "info" })
       })
       .catch(toast.error)
   }
@@ -523,7 +524,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
       .filter(isFormAnswerField)
       .find((field) => formValidateValue(field, store.answers[field.key]))
     if (invalid) {
-      setStore("error", formValidateValue(invalid, store.answers[invalid.key]) ?? "Invalid answer")
+      setStore("error", formValidateValue(invalid, store.answers[invalid.key]) ?? tr("Invalid answer"))
       return
     }
     reply(
@@ -544,7 +545,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
     commands: [
       {
         id: "prompt.paste",
-        title: "Paste from clipboard",
+        title: tr("Paste from clipboard"),
         group: "Form",
         run: (_input, event) => {
           event?.preventDefault()
@@ -562,7 +563,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
     commands: [
       {
         id: "prompt.clear",
-        title: "Clear answer edit",
+        title: tr("Clear answer edit"),
         group: "Form",
         run() {
           const text = textarea?.plainText ?? ""
@@ -579,7 +580,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
       },
       {
         bind: "escape",
-        title: textual() ? "Dismiss form" : "Close answer edit",
+        title: textual() ? tr("Dismiss form") : tr("Close answer edit"),
         group: "Form",
         run: () => {
           if (textual()) {
@@ -591,7 +592,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
       },
       {
         bind: "tab",
-        title: "Next field",
+        title: tr("Next field"),
         group: "Form",
         run: () => {
           const text = textarea?.plainText?.trim() ?? ""
@@ -600,7 +601,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
       },
       {
         bind: "shift+tab",
-        title: "Previous field",
+        title: tr("Previous field"),
         group: "Form",
         run: () => {
           const text = textarea?.plainText?.trim() ?? ""
@@ -609,7 +610,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
       },
       {
         bind: "up",
-        title: "Leave answer edit",
+        title: tr("Leave answer edit"),
         group: "Form",
         run: () => {
           if (textual() || !textarea || textarea.isDestroyed || store.selected === 0) return false
@@ -620,7 +621,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
       },
       {
         bind: "return",
-        title: "Submit answer edit",
+        title: tr("Submit answer edit"),
         group: "Form",
         run: () => {
           const text = textarea?.plainText?.trim() ?? ""
@@ -653,33 +654,33 @@ export function FormPrompt(props: { form: FormWithLocation }) {
       commands: [
         {
           id: "app.exit",
-          title: "Dismiss form",
+          title: tr("Dismiss form"),
           group: "Form",
           run: cancel,
         },
         {
           bind: "left",
-          title: "Previous field",
+          title: tr("Previous field"),
           group: "Form",
           run: () => selectTab((store.tab - 1 + tabs()) % tabs()),
         },
         {
           bind: "h",
-          title: "Previous field",
+          title: tr("Previous field"),
           group: "Form",
           run: () => selectTab((store.tab - 1 + tabs()) % tabs()),
         },
-        { bind: "right", title: "Next field", group: "Form", run: () => selectTab((store.tab + 1) % tabs()) },
-        { bind: "l", title: "Next field", group: "Form", run: () => selectTab((store.tab + 1) % tabs()) },
+        { bind: "right", title: tr("Next field"), group: "Form", run: () => selectTab((store.tab + 1) % tabs()) },
+        { bind: "l", title: tr("Next field"), group: "Form", run: () => selectTab((store.tab + 1) % tabs()) },
         {
           bind: "tab",
-          title: "Next field",
+          title: tr("Next field"),
           group: "Form",
           run: () => selectTab((store.tab + 1) % tabs()),
         },
         {
           bind: "shift+tab",
-          title: "Previous field",
+          title: tr("Previous field"),
           group: "Form",
           run: () => selectTab((store.tab - 1 + tabs()) % tabs()),
         },
@@ -691,32 +692,32 @@ export function FormPrompt(props: { form: FormWithLocation }) {
                   store.answers[external.key] === true
                     ? "Continue"
                     : store.externalReady[external.key]
-                      ? "Confirm completion"
+                      ? tr("Confirm completion")
                       : "Open link",
                 group: "Form",
                 run: acknowledgeExternal,
               },
-              { bind: "c", title: "Copy link", group: "Form", run: copyExternal },
-              { bind: "escape", title: "Dismiss form", group: "Form", run: cancel },
+              { bind: "c", title: tr("Copy link"), group: "Form", run: copyExternal },
+              { bind: "escape", title: tr("Dismiss form"), group: "Form", run: cancel },
             ]
           : confirm()
             ? [
                 {
                   bind: "return",
-                  title: "Submit form",
+                  title: tr("Submit form"),
                   group: "Form",
                   run: submit,
                 },
                 {
                   bind: "escape",
-                  title: "Dismiss form",
+                  title: tr("Dismiss form"),
                   group: "Form",
                   run: cancel,
                 },
-                { bind: "up", title: "Scroll review", group: "Form", run: () => review?.scrollBy(-1) },
-                { bind: "k", title: "Scroll review", group: "Form", run: () => review?.scrollBy(-1) },
-                { bind: "down", title: "Scroll review", group: "Form", run: () => review?.scrollBy(1) },
-                { bind: "j", title: "Scroll review", group: "Form", run: () => review?.scrollBy(1) },
+                { bind: "up", title: tr("Scroll review"), group: "Form", run: () => review?.scrollBy(-1) },
+                { bind: "k", title: tr("Scroll review"), group: "Form", run: () => review?.scrollBy(-1) },
+                { bind: "down", title: tr("Scroll review"), group: "Form", run: () => review?.scrollBy(1) },
+                { bind: "j", title: tr("Scroll review"), group: "Form", run: () => review?.scrollBy(1) },
               ]
             : [
                 ...Array.from({ length: max }, (_, index) => ({
@@ -730,35 +731,35 @@ export function FormPrompt(props: { form: FormWithLocation }) {
                 })),
                 {
                   bind: "up",
-                  title: "Previous answer",
+                  title: tr("Previous answer"),
                   group: "Form",
                   run: () => setStore("selected", (store.selected - 1 + total) % total),
                 },
                 {
                   bind: "k",
-                  title: "Previous answer",
+                  title: tr("Previous answer"),
                   group: "Form",
                   run: () => setStore("selected", (store.selected - 1 + total) % total),
                 },
                 {
                   bind: "down",
-                  title: "Next answer",
+                  title: tr("Next answer"),
                   group: "Form",
                   run: () => setStore("selected", (store.selected + 1) % total),
                 },
                 {
                   bind: "j",
-                  title: "Next answer",
+                  title: tr("Next answer"),
                   group: "Form",
                   run: () => setStore("selected", (store.selected + 1) % total),
                 },
-                { bind: "return", title: "Select answer", group: "Form", run: () => selectOption() },
+                { bind: "return", title: tr("Select answer"), group: "Form", run: () => selectOption() },
                 ...(multi()
-                  ? [{ bind: "space", title: "Toggle answer", group: "Form", run: () => selectOption() }]
+                  ? [{ bind: "space", title: tr("Toggle answer"), group: "Form", run: () => selectOption() }]
                   : []),
                 {
                   bind: "escape",
-                  title: "Dismiss form",
+                  title: tr("Dismiss form"),
                   group: "Form",
                   run: cancel,
                 },
@@ -873,8 +874,8 @@ export function FormPrompt(props: { form: FormWithLocation }) {
                 {store.answers[external().key] === true
                   ? "✓ Acknowledged"
                   : store.externalReady[external().key]
-                    ? "Complete the external action, then press enter to confirm."
-                    : "Open or copy the URL, complete the external action, then confirm."}
+                    ? tr("Complete the external action, then press enter to confirm.")
+                    : tr("Open or copy the URL, complete the external action, then confirm.")}
               </text>
             </box>
           )}
@@ -1018,7 +1019,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
                           fallback={
                             <>
                               <text fg={other() ? theme.text.formfield.focused : theme.text.formfield.base}>
-                                {input() || "Type your own answer"}
+                                {input() || tr("Type your own answer")}
                               </text>
                               <Show when={!multi() && customPicked()}>
                                 <text fg={theme.text.formfield.selected}>✓</text>
@@ -1040,7 +1041,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
                               })
                             }}
                             initialValue={input()}
-                            placeholder="Type your own answer"
+                            placeholder={tr("Type your own answer")}
                             placeholderColor={theme.text.muted}
                             minHeight={1}
                             maxHeight={6}
@@ -1142,12 +1143,12 @@ export function FormPrompt(props: { form: FormWithLocation }) {
           </Show>
           <Show when={!confirm() && !textual() && !externalField() && !store.editing}>
             <text fg={theme.text.base}>
-              {"↑↓"} <span style={{ fg: theme.text.muted }}>select</span>
+              {"↑↓"} <span style={{ fg: theme.text.muted }}>{tr("select")}</span>
             </text>
           </Show>
           <Show when={confirm() && reviewContentHeight() > reviewMaxHeight()}>
             <text fg={theme.text.base}>
-              {"↑↓"} <span style={{ fg: theme.text.muted }}>scroll</span>
+              {"↑↓"} <span style={{ fg: theme.text.muted }}>{tr("scroll")}</span>
             </text>
           </Show>
           <text
@@ -1162,7 +1163,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
           </text>
           <Show when={externalField()}>
             <text fg={theme.text.base} onMouseUp={copyExternal}>
-              c <span style={{ fg: theme.text.muted }}>copy</span>
+              c <span style={{ fg: theme.text.muted }}>{tr("copy")}</span>
             </text>
           </Show>
           <text fg={theme.text.base} onMouseUp={cancel}>

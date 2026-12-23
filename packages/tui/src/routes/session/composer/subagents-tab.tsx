@@ -13,6 +13,7 @@ import { Keymap } from "../../../context/keymap"
 import { useComposerTab } from "./context"
 import { withTimestampedFallback } from "@opencode/util/session-title-fallback"
 import { ownedJobs, sessionFamily } from "../../../util/session"
+import { tr } from "../../../util/phrases"
 
 interface SubagentEntry {
   sessionID: string
@@ -147,7 +148,7 @@ export function SubagentsTab(props: { sessionID: string }) {
     commands: [
       {
         id: "composer.subagent.up",
-        title: "Previous subagent",
+        title: tr("Previous subagent"),
         group: "Composer",
         run() {
           if (store.selected === 0) {
@@ -159,7 +160,7 @@ export function SubagentsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.subagent.down",
-        title: "Next subagent",
+        title: tr("Next subagent"),
         group: "Composer",
         run() {
           const list = entries()
@@ -169,7 +170,7 @@ export function SubagentsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.subagent.select",
-        title: "Navigate to subagent",
+        title: tr("Navigate to subagent"),
         group: "Composer",
         run() {
           const entry = entries()[store.selected]
@@ -178,7 +179,7 @@ export function SubagentsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.subagent.toggle-activity",
-        title: "Toggle active subagents",
+        title: tr("Toggle active subagents"),
         group: "Composer",
         bind: "ctrl+a",
         run() {
@@ -189,7 +190,7 @@ export function SubagentsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.subagent.interrupt",
-        title: "Interrupt subagent",
+        title: tr("Interrupt subagent"),
         group: "Composer",
         run() {
           const entry = selectedEntry()

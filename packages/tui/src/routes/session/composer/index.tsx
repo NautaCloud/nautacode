@@ -9,6 +9,7 @@ import { ScriptsTab } from "./scripts-tab"
 import { TerminalsTab } from "./terminals-tab"
 import { ComposerContext } from "./context"
 import { createComposerTabs } from "./tabs"
+import { tr } from "../../../util/phrases"
 
 export type ComposerProps = {
   sessionID: string
@@ -58,10 +59,10 @@ export function Composer(props: ComposerProps) {
     enabled: () => props.open,
     priority: 1,
     commands: [
-      { bind: "left", title: "Previous tab", group: "Composer", run: () => switchTab(-1) },
-      { bind: "right", title: "Next tab", group: "Composer", run: () => switchTab(1) },
-      { bind: "escape", title: "Close composer", group: "Composer", run: close },
-      { bind: "ctrl+c", title: "Close composer", group: "Composer", run: close },
+      { bind: "left", title: tr("Previous tab"), group: "Composer", run: () => switchTab(-1) },
+      { bind: "right", title: tr("Next tab"), group: "Composer", run: () => switchTab(1) },
+      { bind: "escape", title: tr("Close composer"), group: "Composer", run: close },
+      { bind: "ctrl+c", title: tr("Close composer"), group: "Composer", run: close },
     ],
   }))
 
@@ -129,7 +130,7 @@ export function Composer(props: ComposerProps) {
               <Show when={tabList().length > 1}>
                 <text>
                   <span style={{ fg: theme.text.base }}>
-                    <b>tabs</b>{" "}
+                    <b>{tr("tabs")}</b>{" "}
                   </span>
                   <span style={{ fg: theme.text.muted }}>←/→</span>
                 </text>

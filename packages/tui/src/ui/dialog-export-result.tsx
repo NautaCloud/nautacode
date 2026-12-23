@@ -5,6 +5,7 @@ import { Keymap } from "../context/keymap"
 import { useTheme } from "../context/theme"
 import { DialogHeader, DialogLayout, useDialog, type DialogContext } from "./dialog"
 import { useToast } from "./toast"
+import { tr } from "../util/phrases"
 
 export function DialogExportResult(props: { path: string; onClose?: () => void }) {
   const dialog = useDialog()
@@ -31,7 +32,7 @@ export function DialogExportResult(props: { path: string; onClose?: () => void }
     commands: [
       {
         bind: "return",
-        title: "Close export result",
+        title: tr("Close export result"),
         group: "Dialog",
         run: close,
       },
@@ -41,12 +42,12 @@ export function DialogExportResult(props: { path: string; onClose?: () => void }
   Keymap.createLayer(() => ({
     mode: "modal",
     enabled: newDesigns(),
-    commands: [{ bind: "c", title: "Copy export path", group: "Dialog", run: copy }],
+    commands: [{ bind: "c", title: tr("Copy export path"), group: "Dialog", run: copy }],
   }))
 
   return (
     <DialogLayout
-      header={<DialogHeader title="Session exported" onClose={close} />}
+      header={<DialogHeader title={tr("Session exported")} onClose={close} />}
       footer={{
         actions: {
           primary: [

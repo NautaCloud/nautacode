@@ -3,6 +3,7 @@ import { type DialogContext, useDialog } from "../ui/dialog"
 import { useClient } from "../context/client"
 import { useToast } from "../ui/toast"
 import { errorMessage } from "../util/error"
+import { tr } from "../util/phrases"
 
 export function DialogSessionRename(props: { sessionID: string; currentTitle?: string }) {
   const dialog = useDialog()
@@ -11,8 +12,8 @@ export function DialogSessionRename(props: { sessionID: string; currentTitle?: s
 
   return (
     <DialogPrompt
-      title="Rename session"
-      placeholder="Session title"
+      title={tr("Rename session")}
+      placeholder={tr("Session title")}
       value={props.currentTitle}
       onConfirm={(value) => {
         const title = value.trim()

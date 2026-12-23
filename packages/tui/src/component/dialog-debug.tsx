@@ -9,6 +9,7 @@ import { useToast } from "../ui/toast"
 import { describeOS, describeTerminal } from "../util/system"
 import { useTuiApp } from "../context/runtime"
 import { useNewDesigns } from "../config"
+import { tr } from "../util/phrases"
 
 export function DialogDebug() {
   const theme = useTheme()
@@ -30,7 +31,7 @@ export function DialogDebug() {
       { label: "Date", value: new Date().toISOString() },
       { label: "OS", value: describeOS() },
       { label: "Terminal", value: describeTerminal() },
-      { label: "Session ID", value: route.data.type === "session" ? route.data.sessionID : "n/a" },
+      { label: tr("Session ID"), value: route.data.type === "session" ? route.data.sessionID : "n/a" },
       { label: "Model", value: model ? `${model.providerID}/${model.modelID}` : "n/a" },
     ]
   })
@@ -43,14 +44,14 @@ export function DialogDebug() {
       .write(text)
       .then(() => {
         setCopied(true)
-        toast.show({ message: "Debug info copied to clipboard", variant: "info" })
+        toast.show({ message: tr("Debug info copied to clipboard"), variant: "info" })
       })
       .catch(toast.error)
   }
 
   Keymap.createLayer(() => ({
     mode: "modal",
-    commands: [{ bind: newDesigns() ? "c" : "return", title: "Copy debug info", group: "Dialog", run: copy }],
+    commands: [{ bind: newDesigns() ? "c" : "return", title: tr("Copy debug info"), group: "Dialog", run: copy }],
   }))
 
   const copyAction = () => ({
@@ -62,12 +63,12 @@ export function DialogDebug() {
 
   return (
     <DialogLayout
-      header={<DialogHeader title="Debug" description="Share this when reporting an issue" />}
+      header={<DialogHeader title="Debug" description={tr("Share this when reporting an issue")} />}
       footer={{
         actions: { primary: [copyAction()] },
         get children() {
           if (newDesigns()) return undefined
-          return <text fg={theme.text.muted}>Share this when reporting an issue.</text>
+          return <text fg={theme.text.muted}>{tr("Share this when reporting an issue.")}</text>
         },
       }}
     >

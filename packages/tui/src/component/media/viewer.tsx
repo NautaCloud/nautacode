@@ -24,12 +24,13 @@ import { Control, createTransport, TransportControls } from "./seek-bar"
 import { createImageSource, createVideoFile } from "./source"
 import { createMediaClick, formatDuration, TileImage } from "./tile"
 import { actualZoom, fillZoom, initialView, layoutView, panBy, zoomAt, type Size, type ZoomView } from "./zoom"
+import { tr } from "../../util/phrases"
 
 const CARD_HEIGHT = 4
 const CARD_GAP = 2
 /** How long a message such as "Volume 80%" stays on the picture. */
 const OSD_MS = 1_200
-const PLAYABLE_HINT = "The viewer plays MP4, MOV and M4V files with H.264 video and AAC audio."
+const PLAYABLE_HINT = tr("The viewer plays MP4, MOV and M4V files with H.264 video and AAC audio.")
 const KEYS = [
   {
     title: "Playback",
@@ -253,10 +254,10 @@ export function MediaViewer(props: { request: MediaViewerRequest }) {
         if (keys() || info()) return batch(() => (setKeys(false), setInfo(false)))
         media.closeViewer()
       }),
-      command("[,pageup", "Previous item", () => go(index() - 1)),
-      command("],pagedown", "Next item", () => go(index() + 1)),
-      command("left", "Previous item", () => go(index() - 1)),
-      command("right", "Next item", () => go(index() + 1)),
+      command("[,pageup", tr("Previous item"), () => go(index() - 1)),
+      command("],pagedown", tr("Next item"), () => go(index() + 1)),
+      command("left", tr("Previous item"), () => go(index() - 1)),
+      command("right", tr("Next item"), () => go(index() + 1)),
       command("up", "Pan up or volume up", () => arrow(0, -1)),
       command("down", "Pan down or volume down", () => arrow(0, 1)),
       command("shift+left", "Pan left or seek back", () => arrow(-1, 0)),
@@ -282,7 +283,7 @@ export function MediaViewer(props: { request: MediaViewerRequest }) {
         zoom((_, view) => ({ ...view, zoom: target }), target === 1 ? "Fit" : target === fill ? "Fill" : "Actual size")
       }),
       command("i", "Media details", () => setInfo((value) => !value)),
-      command("c", "Copy path", () => (mediaPath(current()) ? fileActions.copy() : flash("No file to copy"))),
+      command("c", tr("Copy path"), () => (mediaPath(current()) ? fileActions.copy() : flash(tr("No file to copy")))),
       command("?,shift+?,shift+/", "Keys", () => {
         setKeyScroll(0)
         setKeys((value) => !value)
@@ -385,7 +386,7 @@ export function MediaViewer(props: { request: MediaViewerRequest }) {
             width="100%"
             height="100%"
             {...transport().events}
-            onError={(cause) => setError(["Can't play this video", cause.message, PLAYABLE_HINT])}
+            onError={(cause) => setError([tr("Can't play this video"), cause.message, PLAYABLE_HINT])}
           />
         )}
       </Show>
@@ -720,7 +721,7 @@ function Card(props: { item: MediaItem; width: number; current: boolean; onOpen:
 }
 
 function unsupported(item: MediaItem) {
-  if (item.kind === "other") return ["No preview for this file", item.mime]
+  if (item.kind === "other") return [tr("No preview for this file"), item.mime]
   if (item.kind === "video" && !isPlayableVideo(item)) return [`Can't play ${item.mime || "this video"}`, PLAYABLE_HINT]
   return undefined
 }

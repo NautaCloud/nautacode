@@ -9,6 +9,7 @@ import { mediaName } from "./model"
 import { Control, createTransport, TransportControls } from "./seek-bar"
 import { createVideoFile } from "./source"
 import { createMediaClick } from "./tile"
+import { tr } from "../../util/phrases"
 
 /** The floating mini player, shown while `useMedia().pip()` is set. It never takes keyboard focus. */
 export function MediaPip(props: { pip: MediaPipRequest }) {
@@ -79,9 +80,9 @@ export function MediaPip(props: { pip: MediaPipRequest }) {
   )
 
   const commands = [
-    { id: "media.pip.toggle", title: "Picture-in-picture: play or pause", run: transport.toggle },
-    { id: "media.pip.expand", title: "Picture-in-picture: open in viewer", run: expand },
-    { id: "media.pip.close", title: "Picture-in-picture: close", run: media.closePip },
+    { id: "media.pip.toggle", title: tr("Picture-in-picture: play or pause"), run: transport.toggle },
+    { id: "media.pip.expand", title: tr("Picture-in-picture: open in viewer"), run: expand },
+    { id: "media.pip.close", title: tr("Picture-in-picture: close"), run: media.closePip },
   ]
   Keymap.createLayer(() => ({
     mode: "global",
@@ -142,7 +143,7 @@ export function MediaPip(props: { pip: MediaPipRequest }) {
         <Switch>
           <Match when={failed() || file().failed}>
             <box width="100%" height="100%" alignItems="center" justifyContent="center">
-              <text fg={theme.text.feedback.error.base}>Can't play this video</text>
+              <text fg={theme.text.feedback.error.base}>{tr("Can't play this video")}</text>
             </box>
           </Match>
           <Match when={file().path}>

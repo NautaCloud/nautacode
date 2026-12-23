@@ -8,6 +8,7 @@ import { usePlugin } from "../../plugin/context"
 import { DialogSelect, type DialogSelectOption } from "../../ui/dialog-select"
 import { useDialog } from "../../ui/dialog"
 import { errorMessage } from "../../util/error"
+import { tr } from "../../util/phrases"
 
 const id = "opencode.plugins"
 
@@ -192,7 +193,7 @@ export function PluginsDialog(props: { context: Plugin.Context; plugins: ReturnT
             bindings={[
               {
                 bind: "ctrl+a",
-                title: "Toggle internal plugins",
+                title: tr("Toggle internal plugins"),
                 group: "Plugins",
                 run: () => {
                   setShowInternal((value) => !value)
@@ -258,7 +259,7 @@ export function PluginsDialog(props: { context: Plugin.Context; plugins: ReturnT
           <DialogErrorDetails
             title={`${entry().runtime === "tui" ? "TUI" : "Server"} plugin error`}
             source={pluginSource(entry(), props.context)}
-            error={pluginError(entry()) ?? "Unknown plugin error"}
+            error={pluginError(entry()) ?? tr("Unknown plugin error")}
             diagnosticRef={pluginErrorRef(entry())}
             context={`Plugin: ${label(entry(), props.context)}\nStatus: failed\nRuntime: ${entry().runtime}\nSource: ${pluginSource(entry(), props.context)}`}
             onBack={() => {

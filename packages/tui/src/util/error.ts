@@ -1,4 +1,5 @@
 import { isRecord } from "./record"
+import { tr } from "./phrases"
 
 type ConfigIssue = { message: string; path: string[] }
 
@@ -23,8 +24,8 @@ export function cliErrorMessage(input: unknown): string | undefined {
       : []
     return [
       `Model not found: ${field(model, "providerID")}/${field(model, "modelID")}`,
-      ...(suggestions.length ? ["Did you mean: " + suggestions.join(", ")] : []),
-      "Try: `nautacode models` to list available models",
+      ...(suggestions.length ? [tr("Did you mean: ") + suggestions.join(", ")] : []),
+      tr("Try: `nautacode models` to list available models"),
       "Or check your config (opencode.json) provider/model names",
     ].join("\n")
   }
@@ -111,7 +112,7 @@ export function errorFormat(error: unknown): string {
       }
       return json
     } catch {
-      return "Unexpected error (unserializable)"
+      return tr("Unexpected error (unserializable)")
     }
   }
 

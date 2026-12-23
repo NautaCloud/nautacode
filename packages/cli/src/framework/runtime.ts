@@ -1,5 +1,6 @@
 import { Effect, FileSystem, Scope } from "effect"
-import { Command } from "effect/cli"
+import { CliOutput, Command } from "effect/cli"
+import * as HelpLanguage from "../util/help-language"
 import { PrintLogs } from "../commands/commands"
 import { Spec } from "./spec"
 import { Global } from "@opencode/util/global"
@@ -82,11 +83,14 @@ export function handlers<const Root extends Spec.Any>(root: Root, handlers: Hand
 }
 
 export function run(commands: Spec.Any, handlers: ReadonlyArray<LazyHandler>, options: { readonly version: string }) {
-  return Command.run(provide(commands, handlers).pipe(Command.withGlobalFlags([PrintLogs])), options) as Effect.Effect<
+  const program = Command.run(provide(commands, handlers).pipe(Command.withGlobalFlags([PrintLogs])), options) as Effect.Effect<
     void,
     unknown,
     Command.Environment
   >
+  // Spanish help when the language is Spanish; in English nothing is added.
+  const spanish = HelpLanguage.formatter(Boolean(process.stdout.isTTY) && !process.env.NO_COLOR)
+  return spanish ? program.pipe(Effect.provide(CliOutput.layer(spanish))) : program
 }
 
 function provide(node: Spec.Any, handlers: ReadonlyArray<LazyHandler>): ProvidedCommand {

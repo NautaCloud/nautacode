@@ -5,6 +5,7 @@ import type { UpdateState } from "../context/update-notification"
 import { DialogButtons, DialogHeader, DialogLayout, useDialog } from "../ui/dialog"
 import { errorMessage } from "../util/error"
 import { Spinner } from "./spinner"
+import { tr } from "../util/phrases"
 
 export function DialogUpdate(props: {
   check?: (signal: AbortSignal) => Promise<string | undefined>
@@ -71,11 +72,11 @@ export function DialogUpdate(props: {
   Keymap.createLayer(() => ({
     mode: "modal",
     commands: [
-      { bind: "return", title: "Confirm update action", group: "Dialog", run: () => void buttons()[active()]?.run() },
-      { bind: "left", title: "Previous update action", group: "Dialog", run: () => move(-1) },
-      { bind: "shift+tab", title: "Previous update action", group: "Dialog", run: () => move(-1) },
-      { bind: "right", title: "Next update action", group: "Dialog", run: () => move(1) },
-      { bind: "tab", title: "Next update action", group: "Dialog", run: () => move(1) },
+      { bind: "return", title: tr("Confirm update action"), group: "Dialog", run: () => void buttons()[active()]?.run() },
+      { bind: "left", title: tr("Previous update action"), group: "Dialog", run: () => move(-1) },
+      { bind: "shift+tab", title: tr("Previous update action"), group: "Dialog", run: () => move(-1) },
+      { bind: "right", title: tr("Next update action"), group: "Dialog", run: () => move(1) },
+      { bind: "tab", title: tr("Next update action"), group: "Dialog", run: () => move(1) },
     ],
   }))
 
@@ -85,9 +86,9 @@ export function DialogUpdate(props: {
         <DialogHeader
           title={
             state().type === "installing"
-              ? "Updating OpenCode"
+              ? tr("Updating OpenCode")
               : state().type === "available" || state().type === "failed"
-                ? "Update available"
+                ? tr("Update available")
                 : "Update"
           }
         />
@@ -106,7 +107,7 @@ export function DialogUpdate(props: {
         {(current) => (
           <Switch>
             <Match when={current.type === "checking"}>
-              <Spinner shimmer={theme.text.base}>Checking for updates…</Spinner>
+              <Spinner shimmer={theme.text.base}>{tr("Checking for updates…")}</Spinner>
             </Match>
             <Match when={current.type === "available"}>
               <text fg={theme.text.muted}>
@@ -124,7 +125,7 @@ export function DialogUpdate(props: {
               </text>
             </Match>
             <Match when={current.type === "current"}>
-              <text fg={theme.text.muted}>OpenCode is already up to date.</text>
+              <text fg={theme.text.muted}>{tr("OpenCode is already up to date.")}</text>
             </Match>
             <Match when={current.type === "unavailable"}>
               <text fg={theme.text.muted} wrapMode="word">

@@ -13,6 +13,7 @@ import { useTheme } from "../context/theme"
 import { Locale } from "../util/locale"
 import { projectName } from "../util/project"
 import { DialogConfig, settingID, settings } from "./dialog-config"
+import { tr } from "../util/phrases"
 
 function isSuggestedPaletteCommand(command: KeymapCommand) {
   const suggested = command.suggested
@@ -70,7 +71,7 @@ export function CommandPaletteDialog() {
         ? `${name} · ${basename}`
         : name || basename
     const searchFooter = [
-      session.time.archived !== undefined ? "Archived session" : "Session",
+      session.time.archived !== undefined ? tr("Archived session") : "Session",
       label ? Locale.truncate(label, 30) : undefined,
     ]
       .filter(Boolean)
@@ -100,7 +101,7 @@ export function CommandPaletteDialog() {
         description: command.description,
         category: command.group,
         searchText: [command.id, command.description].filter(Boolean).join(" "),
-        searchFooter: [command.group, footer].filter(Boolean).join(" · "),
+        searchFooter: [command.group === undefined ? undefined : tr(command.group), footer].filter(Boolean).join(" · "),
         footer,
         value: command.id,
         suggested: isSuggestedPaletteCommand(command),
@@ -115,7 +116,7 @@ export function CommandPaletteDialog() {
     title: setting.title,
     category: setting.category,
     searchText: setting.keywords?.join(" "),
-    searchFooter: `Settings · ${setting.category}`,
+    searchFooter: `${tr("Settings")} · ${tr(setting.category)}`,
     value: `setting:${settingID(setting)}`,
     onSelect: (dialog: DialogContext) => {
       dialog.replace(() => <DialogConfig current={settingID(setting)} />)
@@ -142,13 +143,13 @@ export function CommandPaletteDialog() {
       ref={(value) => (ref = value)}
       title="Commands"
       searchInTitle
-      titlePlaceholder="Search commands"
+      titlePlaceholder={tr("Search commands")}
       options={list()}
       onFilter={setFilter}
       noMatchView={
         sessionID() && matched.loading ? (
           <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
-            <text fg={theme.text.muted}>Searching session…</text>
+            <text fg={theme.text.muted}>{tr("Searching session…")}</text>
           </box>
         ) : undefined
       }

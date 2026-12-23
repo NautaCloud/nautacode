@@ -3,6 +3,7 @@ import { useLocal } from "../context/local"
 import { DialogSelect } from "../ui/dialog-select"
 import { useDialog } from "../ui/dialog"
 import { useNewDesigns } from "../config"
+import { tr } from "../util/phrases"
 
 export function DialogVariant() {
   const local = useLocal()
@@ -34,7 +35,7 @@ export function DialogVariant() {
   return (
     <DialogSelect<string>
       options={options()}
-      title={"Select variant"}
+      title={tr("Select variant")}
       renderFilter={!newDesigns()}
       current={local.model.variant.current() ?? "default"}
       flat={true}

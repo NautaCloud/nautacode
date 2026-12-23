@@ -44,6 +44,7 @@ import { stringWidth } from "../../util/string-width"
 import { parseFileLineRange, stripFileLineRange } from "../../prompt/parse"
 import { moveSelection, reconcileSelectionWindow, revealSelectionOffset } from "../../ui/select-controller"
 import { directoryAutocomplete, slashArgumentAutocomplete } from "../../prompt/directory-completion"
+import { tr } from "../../util/phrases"
 
 export type AutocompleteRef = {
   onInput: (value: string) => void
@@ -690,7 +691,7 @@ export function Autocomplete(props: {
     commands: [
       {
         id: "prompt.autocomplete.prev",
-        title: "Previous autocomplete item",
+        title: tr("Previous autocomplete item"),
         group: "Autocomplete",
         run() {
           move(-1)
@@ -698,7 +699,7 @@ export function Autocomplete(props: {
       },
       {
         id: "prompt.autocomplete.next",
-        title: "Next autocomplete item",
+        title: tr("Next autocomplete item"),
         group: "Autocomplete",
         run() {
           move(1)
@@ -706,7 +707,7 @@ export function Autocomplete(props: {
       },
       {
         id: "prompt.autocomplete.hide",
-        title: "Hide autocomplete",
+        title: tr("Hide autocomplete"),
         group: "Autocomplete",
         run() {
           hide()
@@ -714,7 +715,7 @@ export function Autocomplete(props: {
       },
       {
         id: "prompt.clear",
-        title: "Dismiss autocomplete",
+        title: tr("Dismiss autocomplete"),
         group: "Autocomplete",
         run() {
           hide(true)
@@ -722,7 +723,7 @@ export function Autocomplete(props: {
       },
       {
         id: "prompt.autocomplete.select",
-        title: "Select autocomplete item",
+        title: tr("Select autocomplete item"),
         group: "Autocomplete",
         run() {
           select()
@@ -730,7 +731,7 @@ export function Autocomplete(props: {
       },
       {
         id: "prompt.autocomplete.complete",
-        title: "Complete autocomplete item",
+        title: tr("Complete autocomplete item"),
         group: "Autocomplete",
         run() {
           const selected = options()[store.selected]
@@ -744,7 +745,7 @@ export function Autocomplete(props: {
       },
       {
         id: "prompt.autocomplete.destructive",
-        title: "Confirm autocomplete action",
+        title: tr("Confirm autocomplete action"),
         group: "Autocomplete",
         bind: "ctrl+d",
         run: triggerDestructive,
@@ -851,15 +852,15 @@ export function Autocomplete(props: {
   const scrollAcceleration = createMemo(() => getScrollAcceleration(config))
   const emptyMessage = createMemo(() => {
     const fileSearch = visibleFiles()
-    if (store.visible === "command") return "No matching commands"
+    if (store.visible === "command") return tr("No matching commands")
     if (store.visible === "directory") {
       if (files.loading) return "Searching…"
-      if (fileSearch.failed) return "Could not search directories. Keep typing to try again."
-      return "No matching directories"
+      if (fileSearch.failed) return tr("Could not search directories. Keep typing to try again.")
+      return tr("No matching directories")
     }
     if (files.loading) return "Searching…"
-    if (fileSearch.failed) return "Could not search files. Keep typing to try again."
-    return "No matching files, agents, or references"
+    if (fileSearch.failed) return tr("Could not search files. Keep typing to try again.")
+    return tr("No matching files, agents, or references")
   })
   const emptyError = createMemo(() => store.visible === "reference" && !files.loading && visibleFiles().failed)
   // The scrollbox paints this under the classic design; new designs paint it per row.
