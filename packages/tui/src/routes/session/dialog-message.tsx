@@ -9,6 +9,7 @@ import { errorMessage } from "../../util/error"
 import { DialogFork } from "./dialog-fork"
 import { usePromptRestore } from "../../prompt/restore"
 import { appendToSessionPrompt } from "../../component/prompt/draft-stash"
+import { tr } from "../../util/phrases"
 
 export function DialogMessage(props: { messageID: string; sessionID: string }) {
   const data = useData()
@@ -21,12 +22,12 @@ export function DialogMessage(props: { messageID: string; sessionID: string }) {
 
   return (
     <DialogSelect
-      title="Message Actions"
+      title={tr("Message Actions")}
       searchInTitle
-      titlePlaceholder="Search actions"
+      titlePlaceholder={tr("Search actions")}
       options={[
         {
-          title: "Jump to",
+          title: tr("Jump to"),
           value: "message.jump",
           description: "view message in session",
           onSelect: (dialog) => dialog.clear(),

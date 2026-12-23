@@ -117,6 +117,7 @@ import { PanelProvider, usePanel } from "./context/panel"
 import { MediaHost, MediaProvider, useMedia } from "./context/media"
 import { SessionFrame } from "./component/session-frame"
 import { createTuiClipboard } from "./clipboard"
+import { tr, trp } from "./util/phrases"
 
 // Stopped while the media viewer is open: it shows one session's media, over that session.
 const appGlobalBindingCommands = ["session.list", "session.new", "open.menu"] as const
@@ -597,16 +598,16 @@ function App() {
       if (status.status === "needs_auth")
         toast.show({
           variant: "warning",
-          title: "MCP server needs authentication",
+          title: tr("MCP server needs authentication"),
           message: `Connect "${server.name}" to use its tools.`,
-          action: { label: "Open MCP servers", run: () => keymap.dispatch("mcp.list") },
+          action: { label: tr("Open MCP servers"), run: () => keymap.dispatch("mcp.list") },
         })
       else
         toast.show({
           variant: "error",
           title: `MCP server failed: ${server.name}`,
-          message: "Run /mcps to view details.",
-          action: { label: "Open MCP servers", run: () => keymap.dispatch("mcp.list") },
+          message: tr("Run /mcps to view details."),
+          action: { label: tr("Open MCP servers"), run: () => keymap.dispatch("mcp.list") },
         })
     }
   })
@@ -632,7 +633,7 @@ function App() {
 
     await clipboard
       .write(text)
-      .then(() => toast.show({ message: "Copied to clipboard", variant: "info" }))
+      .then(() => toast.show({ message: tr("Copied to clipboard"), variant: "info" }))
       .catch(toast.error)
 
     renderer.clearSelection()
@@ -783,7 +784,7 @@ function App() {
     [
       {
         name: COMMAND_PALETTE_COMMAND,
-        title: "Show command palette",
+        title: tr("Show command palette"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -792,7 +793,7 @@ function App() {
       },
       {
         name: "session.list",
-        title: "Switch session",
+        title: tr("Switch session"),
         category: "Session",
         suggested: data.session.list().length > 0,
         slash: { name: "sessions", aliases: ["resume", "continue"] },
@@ -802,7 +803,7 @@ function App() {
       },
       {
         name: "session.new",
-        title: "New session",
+        title: tr("New session"),
         suggested: route.data.type === "session",
         category: "Session",
         slash: { name: "new" },
@@ -829,7 +830,7 @@ function App() {
       },
       {
         name: "session.clear",
-        title: "Clear session",
+        title: tr("Clear session"),
         category: "Session",
         slash: { name: "clear" },
         run: () => {
@@ -856,7 +857,7 @@ function App() {
       },
       {
         name: "open.menu",
-        title: "Open session or project",
+        title: tr("Open session or project"),
         category: "Session",
         slash: { name: "open", aliases: ["projects", "project"] },
         run: () => {
@@ -869,7 +870,7 @@ function App() {
       },
       ...Array.from({ length: 9 }, (_, i) => ({
         name: `session.quick_switch.${i + 1}`,
-        title: `Switch to session in quick slot ${i + 1}`,
+        title: trp(`Switch to session in quick slot ${i + 1}`),
         category: "Session",
         palette: undefined,
         enabled: () => !sessionTabs.enabled(),
@@ -877,7 +878,7 @@ function App() {
       })),
       {
         name: "session.tab.next",
-        title: "Next tab",
+        title: tr("Next tab"),
         category: "Session",
         palette: undefined,
         enabled: sessionTabs.enabled,
@@ -885,7 +886,7 @@ function App() {
       },
       {
         name: "session.tab.previous",
-        title: "Previous tab",
+        title: tr("Previous tab"),
         category: "Session",
         palette: undefined,
         enabled: sessionTabs.enabled,
@@ -893,7 +894,7 @@ function App() {
       },
       {
         name: "session.tab.next_unread",
-        title: "Next unread tab",
+        title: tr("Next unread tab"),
         category: "Session",
         palette: undefined,
         enabled: sessionTabs.enabled,
@@ -901,7 +902,7 @@ function App() {
       },
       {
         name: "session.tab.previous_unread",
-        title: "Previous unread tab",
+        title: tr("Previous unread tab"),
         category: "Session",
         palette: undefined,
         enabled: sessionTabs.enabled,
@@ -909,21 +910,21 @@ function App() {
       },
       {
         name: "session.tab.close",
-        title: "Close tab",
+        title: tr("Close tab"),
         category: "Session",
         enabled: sessionTabs.enabled,
         run: () => sessionTabs.close(),
       },
       {
         name: "session.tab.reopen",
-        title: "Reopen closed tab",
+        title: tr("Reopen closed tab"),
         category: "Session",
         enabled: sessionTabs.enabled,
         run: () => sessionTabs.reopen(),
       },
       ...Array.from({ length: 10 }, (_, i) => ({
         name: `session.tab.select.${i + 1}`,
-        title: `Switch to tab ${i + 1}`,
+        title: trp(`Switch to tab ${i + 1}`),
         category: "Session",
         palette: undefined,
         enabled: sessionTabs.enabled,
@@ -931,7 +932,7 @@ function App() {
       })),
       {
         name: "model.list",
-        title: "Switch model",
+        title: tr("Switch model"),
         suggested: true,
         category: "Agent",
         slash: { name: "models" },
@@ -941,7 +942,7 @@ function App() {
       },
       {
         name: "model.cycle_recent",
-        title: "Model cycle",
+        title: tr("Model cycle"),
         category: "Agent",
         palette: undefined,
         run: () => {
@@ -950,7 +951,7 @@ function App() {
       },
       {
         name: "model.cycle_recent_reverse",
-        title: "Model cycle reverse",
+        title: tr("Model cycle reverse"),
         category: "Agent",
         palette: undefined,
         run: () => {
@@ -959,7 +960,7 @@ function App() {
       },
       {
         name: "model.cycle_favorite",
-        title: "Favorite cycle",
+        title: tr("Favorite cycle"),
         category: "Agent",
         palette: undefined,
         run: () => {
@@ -968,7 +969,7 @@ function App() {
       },
       {
         name: "model.cycle_favorite_reverse",
-        title: "Favorite cycle reverse",
+        title: tr("Favorite cycle reverse"),
         category: "Agent",
         palette: undefined,
         run: () => {
@@ -977,7 +978,7 @@ function App() {
       },
       {
         name: "agent.list",
-        title: "Switch agent",
+        title: tr("Switch agent"),
         category: "Agent",
         slash: { name: "agents" },
         run: () => {
@@ -986,7 +987,7 @@ function App() {
       },
       {
         name: "usage.show",
-        title: "View usage",
+        title: tr("View usage"),
         category: "Agent",
         slash: { name: "usage" },
         run: () => {
@@ -995,7 +996,7 @@ function App() {
       },
       {
         name: "mcp.list",
-        title: "MCP servers",
+        title: tr("MCP servers"),
         category: "Agent",
         slash: { name: "mcps" },
         run: () => {
@@ -1004,7 +1005,7 @@ function App() {
       },
       {
         name: "agent.cycle",
-        title: "Agent cycle",
+        title: tr("Agent cycle"),
         category: "Agent",
         palette: undefined,
         run: () => {
@@ -1013,7 +1014,7 @@ function App() {
       },
       {
         name: "variant.cycle",
-        title: "Variant cycle",
+        title: tr("Variant cycle"),
         category: "Agent",
         run: () => {
           local.model.variant.cycle()
@@ -1021,15 +1022,15 @@ function App() {
       },
       {
         name: "variant.list",
-        title: "Switch model variant",
+        title: tr("Switch model variant"),
         category: "Agent",
         palette: local.model.variant.list().length === 0 ? undefined : (true as const),
         slash: { name: "variants", aliases: ["thinking", "effort"] },
         run: () => {
           if (local.model.variant.list().length === 0) {
             return toast.show({
-              title: "No variants available",
-              message: "The current model does not support any variants.",
+              title: tr("No variants available"),
+              message: tr("The current model does not support any variants."),
               variant: "info",
             })
           }
@@ -1038,7 +1039,7 @@ function App() {
       },
       {
         name: "agent.cycle.reverse",
-        title: "Agent cycle reverse",
+        title: tr("Agent cycle reverse"),
         category: "Agent",
         palette: undefined,
         run: () => {
@@ -1047,7 +1048,7 @@ function App() {
       },
       {
         name: "provider.connect",
-        title: "Connect an integration",
+        title: tr("Connect an integration"),
         suggested: !connected(),
         slash: { name: "connect", aliases: ["login", "auth"] },
         run: () => {
@@ -1061,7 +1062,7 @@ function App() {
         ? [
             {
               name: "opencode.highlights",
-              title: "Show release highlights",
+              title: tr("Show release highlights"),
               slash: { name: "highlights" },
               run: () => dialog.replace(() => <DialogHighlights version={app.version} items={app.highlights ?? []} />),
               category: "System",
@@ -1070,7 +1071,7 @@ function App() {
         : []),
       {
         name: "opencode.settings",
-        title: "Open settings",
+        title: tr("Open settings"),
         suggested: true,
         slash: { name: "settings" },
         run: () => {
@@ -1080,7 +1081,7 @@ function App() {
       },
       {
         name: "opencode.status",
-        title: "View status",
+        title: tr("View status"),
         slash: { name: "status" },
         run: () => {
           dialog.replace(() => <DialogStatus />)
@@ -1091,7 +1092,7 @@ function App() {
         ? [
             {
               name: "opencode.update",
-              title: "Update NautaCode",
+              title: tr("Update NautaCode"),
               slash: { name: "update" },
               run: () => updater.open?.("manual"),
               category: "System",
@@ -1100,7 +1101,7 @@ function App() {
         : []),
       {
         name: "server.pair",
-        title: "Pair device",
+        title: tr("Pair device"),
         slash: { name: "pair", aliases: ["web"] },
         run: () => {
           dialog.replace(() => <DialogPair />)
@@ -1111,17 +1112,17 @@ function App() {
         ? [
             {
               name: "service.restart",
-              title: "Restart service",
+              title: tr("Restart service"),
               slash: { name: "restart" },
               run: async () => {
                 const restart = client.restart
                 if (!restart) return
                 dialog.clear()
-                toast.show({ variant: "info", message: "Restarting service…", duration: 30000 })
+                toast.show({ variant: "info", message: tr("Restarting service…"), duration: 30000 })
                 // restart resolves once the replacement service is healthy; the
                 // event stream reattaches through the reconnect loop.
                 await restart()
-                  .then(() => toast.show({ variant: "success", message: "Service restarted" }))
+                  .then(() => toast.show({ variant: "success", message: tr("Service restarted") }))
                   .catch(toast.error)
               },
               category: "System",
@@ -1130,15 +1131,15 @@ function App() {
         : []),
       {
         name: "location.reload",
-        title: "Reload configuration",
+        title: tr("Reload configuration"),
         slash: { name: "reload" },
         run: async () => {
           dialog.clear()
-          toast.show({ variant: "info", message: "Reloading configuration…", duration: 30000 })
+          toast.show({ variant: "info", message: tr("Reloading configuration…"), duration: 30000 })
           await client.api.location
             .reload()
             .then(() => {
-              toast.show({ variant: "success", message: "Configuration reloaded" })
+              toast.show({ variant: "success", message: tr("Configuration reloaded") })
             })
             .catch(toast.error)
         },
@@ -1146,7 +1147,7 @@ function App() {
       },
       {
         name: "opencode.debug",
-        title: "View debug info",
+        title: tr("View debug info"),
         slash: { name: "debug" },
         run: () => {
           dialog.replace(() => <DialogDebug />)
@@ -1155,7 +1156,7 @@ function App() {
       },
       {
         name: "theme.switch",
-        title: "Switch theme",
+        title: tr("Switch theme"),
         slash: { name: "themes" },
         run: () => {
           dialog.replace(() => <DialogThemeList />)
@@ -1164,7 +1165,7 @@ function App() {
       },
       {
         name: "theme.switch_mode",
-        title: mode() === "dark" ? "Switch to light mode" : "Switch to dark mode",
+        title: mode() === "dark" ? tr("Switch to light mode") : tr("Switch to dark mode"),
         palette: undefined,
         enabled: () => supports(mode() === "dark" ? "light" : "dark"),
         run: () => {
@@ -1175,7 +1176,7 @@ function App() {
       },
       {
         name: "theme.mode.lock",
-        title: locked() ? "Unlock theme mode" : "Lock theme mode",
+        title: locked() ? tr("Unlock theme mode") : tr("Lock theme mode"),
         palette: undefined,
         run: () => {
           if (locked()) unlock()
@@ -1195,7 +1196,7 @@ function App() {
       },
       {
         name: "docs.open",
-        title: "Open docs",
+        title: tr("Open docs"),
         run: () => {
           openUrl("https://github.com/NautaCloud/nautacode#readme").catch(() => {})
           dialog.clear()
@@ -1204,14 +1205,14 @@ function App() {
       },
       {
         name: "app.exit",
-        title: "Exit the app",
+        title: tr("Exit the app"),
         slash: { name: "exit", aliases: ["quit", "q"] },
         run: () => exit(),
         category: "System",
       },
       {
         name: "app.debug",
-        title: "Toggle debug panel",
+        title: tr("Toggle debug panel"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1221,7 +1222,7 @@ function App() {
       },
       {
         name: "app.console",
-        title: "Toggle console",
+        title: tr("Toggle console"),
         category: "System",
         run: () => {
           renderer.console.toggle()
@@ -1230,7 +1231,7 @@ function App() {
       },
       {
         name: "terminal.suspend",
-        title: "Suspend terminal",
+        title: tr("Suspend terminal"),
         category: "System",
         palette: undefined,
         enabled: process.platform !== "win32",
@@ -1242,7 +1243,7 @@ function App() {
       },
       {
         name: "terminal.title.toggle",
-        title: terminalTitleEnabled() ? "Disable terminal title" : "Enable terminal title",
+        title: terminalTitleEnabled() ? tr("Disable terminal title") : tr("Enable terminal title"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1258,7 +1259,7 @@ function App() {
       },
       {
         name: "app.toggle.animations",
-        title: (config.data.animations ?? true) ? "Disable animations" : "Enable animations",
+        title: (config.data.animations ?? true) ? tr("Disable animations") : tr("Enable animations"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1272,7 +1273,7 @@ function App() {
       },
       {
         name: "app.toggle.file_context",
-        title: (config.data.prompt?.editor ?? true) ? "Disable file context" : "Enable file context",
+        title: (config.data.prompt?.editor ?? true) ? tr("Disable file context") : tr("Enable file context"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1286,7 +1287,7 @@ function App() {
       },
       {
         name: "app.toggle.diffwrap",
-        title: (config.data.diffs?.wrap ?? "word") === "word" ? "Disable diff wrapping" : "Enable diff wrapping",
+        title: (config.data.diffs?.wrap ?? "word") === "word" ? tr("Disable diff wrapping") : tr("Enable diff wrapping"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1303,7 +1304,7 @@ function App() {
       },
       {
         name: "app.toggle.paste_summary",
-        title: pasteSummaryEnabled() ? "Disable paste summary" : "Enable paste summary",
+        title: pasteSummaryEnabled() ? tr("Disable paste summary") : tr("Enable paste summary"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1413,7 +1414,7 @@ function App() {
       route.navigate({ type: "home" })
       toast.show({
         variant: "info",
-        message: title ? `Session "${title}" was deleted` : "The current session was deleted",
+        message: title ? `Session "${title}" was deleted` : tr("The current session was deleted"),
       })
     }
   })

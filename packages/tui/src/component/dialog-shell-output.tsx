@@ -11,6 +11,7 @@ import { Keymap } from "../context/keymap"
 import { useTheme } from "../context/theme"
 import { DialogFooter, DialogHeader, DialogLayout, useDialog } from "../ui/dialog"
 import { useToast } from "../ui/toast"
+import { tr } from "../util/phrases"
 
 const PAGE_BYTES = 64 * 1024
 
@@ -77,7 +78,7 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
         .catch((cause: unknown) => {
           if (disposed) return
           missing = isShellNotFoundError(cause)
-          setError(missing ? "Shell output is no longer available." : "Unable to read shell output. Retrying…")
+          setError(missing ? tr("Shell output is no longer available.") : tr("Unable to read shell output. Retrying…"))
         })
         .then((more) => {
           // Poll only while the viewer is open, including after exit so the final
@@ -118,16 +119,16 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
     commands: [
       ...(newDesigns()
         ? [
-            { bind: "c", title: "Copy command", group: "Shell", run: () => copy("command") },
-            { bind: "o", title: "Copy output", group: "Shell", run: () => copy("output") },
+            { bind: "c", title: tr("Copy command"), group: "Shell", run: () => copy("command") },
+            { bind: "o", title: tr("Copy output"), group: "Shell", run: () => copy("output") },
           ]
         : []),
-      { bind: "up", title: "Scroll output up", group: "Shell", run: () => scroll?.scrollBy(-1) },
-      { bind: "down", title: "Scroll output down", group: "Shell", run: () => scroll?.scrollBy(1) },
-      { bind: "pageup", title: "Previous output page", group: "Shell", run: () => scroll?.scrollBy(-height()) },
-      { bind: "pagedown", title: "Next output page", group: "Shell", run: () => scroll?.scrollBy(height()) },
-      { bind: "home", title: "First loaded output", group: "Shell", run: () => scroll?.scrollTo(0) },
-      { bind: "end", title: "Follow shell output", group: "Shell", run: () => scroll?.scrollTo(Infinity) },
+      { bind: "up", title: tr("Scroll output up"), group: "Shell", run: () => scroll?.scrollBy(-1) },
+      { bind: "down", title: tr("Scroll output down"), group: "Shell", run: () => scroll?.scrollBy(1) },
+      { bind: "pageup", title: tr("Previous output page"), group: "Shell", run: () => scroll?.scrollBy(-height()) },
+      { bind: "pagedown", title: tr("Next output page"), group: "Shell", run: () => scroll?.scrollBy(height()) },
+      { bind: "home", title: tr("First loaded output"), group: "Shell", run: () => scroll?.scrollTo(0) },
+      { bind: "end", title: tr("Follow shell output"), group: "Shell", run: () => scroll?.scrollTo(Infinity) },
     ],
   }))
 
@@ -171,7 +172,7 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
           {props.shell.command}
         </text>
         <Show when={omitted()}>
-          <text fg={theme.text.muted}>Earlier output omitted · showing recent output</text>
+          <text fg={theme.text.muted}>{tr("Earlier output omitted · showing recent output")}</text>
         </Show>
         <scrollbox
           id="shell-output-scroll"
@@ -184,8 +185,8 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
           <text fg={theme.text.base} wrapMode="word">
             {text() ||
               (output() === undefined
-                ? "Loading output…"
-                : "No captured output. Output redirected to files is not shown here.")}
+                ? tr("Loading output…")
+                : tr("No captured output. Output redirected to files is not shown here."))}
           </text>
         </scrollbox>
         <Show when={error()}>

@@ -8,6 +8,7 @@ import { stringWidth } from "../../util/string-width"
 import { createGoal, GoalStatus } from "./goal"
 import { busyCounts, busyTab } from "../../routes/session/composer/tabs"
 import { useConfig } from "../../config"
+import { tr } from "../../util/phrases"
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -109,7 +110,7 @@ export function PromptFooter(props: {
               flexShrink={0}
             >
               {shortcut("agent.cycle")}{" "}
-              <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>agents</span>
+              <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>{tr("agents")}</span>
             </text>
           </Match>
         </Switch>
@@ -121,7 +122,7 @@ export function PromptFooter(props: {
             flexShrink={0}
           >
             {shortcut("command.palette.show")}{" "}
-            <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>commands</span>
+            <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>{tr("commands")}</span>
           </text>
         </Show>
       </Match>

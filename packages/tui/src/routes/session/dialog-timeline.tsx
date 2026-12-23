@@ -4,6 +4,7 @@ import { DialogSelect, type DialogSelectOption } from "../../ui/dialog-select"
 import { Locale } from "../../util/locale"
 import { DialogMessage } from "./dialog-message"
 import { useDialog } from "../../ui/dialog"
+import { tr } from "../../util/phrases"
 
 export function DialogTimeline(props: { sessionID: string; onMove: (messageID: string) => void }) {
   const data = useData()
@@ -36,7 +37,7 @@ export function DialogTimeline(props: { sessionID: string; onMove: (messageID: s
       onMove={(option) => props.onMove(option.value)}
       title="Timeline"
       searchInTitle
-      titlePlaceholder="Search timeline"
+      titlePlaceholder={tr("Search timeline")}
       options={options()}
     />
   )

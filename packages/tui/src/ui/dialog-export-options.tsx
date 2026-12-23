@@ -5,6 +5,7 @@ import { DialogHeader, DialogLayout, type DialogContext } from "./dialog"
 import { DialogSelect, DialogSelectChoice } from "./dialog-select"
 import { createStore } from "solid-js/store"
 import { createMemo, createSignal, For, Show } from "solid-js"
+import { tr } from "../util/phrases"
 
 export type ExportFormat = "markdown" | "json"
 export type ExportLocation = "project" | "temp"
@@ -111,7 +112,7 @@ function DialogExportOptionsList(props: DialogExportOptionsProps) {
 
   return (
     <DialogSelect
-      title="Export session"
+      title={tr("Export session")}
       renderFilter={false}
       options={options()}
       onMove={(option) => setSelected(option.value)}
@@ -127,10 +128,10 @@ function DialogExportOptionsList(props: DialogExportOptionsProps) {
       ]}
       footerHints={[{ title: "save to file", label: "enter", group: "primary" }]}
       bindings={[
-        { bind: "left", title: "Previous value", group: "Dialog", run: () => change(selected()) },
-        { bind: "right", title: "Next value", group: "Dialog", run: () => change(selected()) },
-        { bind: "space", title: "Change export option", group: "Dialog", run: () => change(selected()) },
-        { bind: "return", title: "Save to file", group: "Dialog", run: () => confirm("export") },
+        { bind: "left", title: tr("Previous value"), group: "Dialog", run: () => change(selected()) },
+        { bind: "right", title: tr("Next value"), group: "Dialog", run: () => change(selected()) },
+        { bind: "space", title: tr("Change export option"), group: "Dialog", run: () => change(selected()) },
+        { bind: "return", title: tr("Save to file"), group: "Dialog", run: () => confirm("export") },
       ]}
     />
   )
@@ -181,11 +182,11 @@ function LegacyDialogExportOptions(props: DialogExportOptionsProps) {
   Keymap.createLayer(() => ({
     mode: "modal",
     commands: [
-      { bind: "tab", title: "Next export option", group: "Dialog", run: () => move(1) },
-      { bind: "shift+tab", title: "Previous export option", group: "Dialog", run: () => move(-1) },
+      { bind: "tab", title: tr("Next export option"), group: "Dialog", run: () => move(1) },
+      { bind: "shift+tab", title: tr("Previous export option"), group: "Dialog", run: () => move(-1) },
       {
         bind: "return",
-        title: "Select export option",
+        title: tr("Select export option"),
         group: "Dialog",
         run: activate,
       },
@@ -199,7 +200,7 @@ function LegacyDialogExportOptions(props: DialogExportOptionsProps) {
 
   return (
     <DialogLayout
-      header={<DialogHeader title="Export session" />}
+      header={<DialogHeader title={tr("Export session")} />}
       legacyFooter={
         <box flexDirection="row" justifyContent="flex-end" gap={1}>
           <box
@@ -223,7 +224,7 @@ function LegacyDialogExportOptions(props: DialogExportOptionsProps) {
             onMouseUp={() => confirm("export")}
           >
             <text fg={store.active === "export" ? theme.text.action.primary.focused : theme.text.action.primary.base}>
-              Export
+              {tr("Export")}
             </text>
           </box>
         </box>
@@ -231,7 +232,7 @@ function LegacyDialogExportOptions(props: DialogExportOptionsProps) {
     >
       <box gap={1}>
         <box flexDirection="row" gap={1}>
-          <text fg={theme.text.base}>Export as:</text>
+          <text fg={theme.text.base}>{tr("Export as:")}</text>
           <box flexDirection="row" gap={1}>
             <For each={["markdown", "json"] as const}>
               {(format) => (
@@ -261,7 +262,7 @@ function LegacyDialogExportOptions(props: DialogExportOptionsProps) {
             }}
           >
             <text fg={markColor(store.active === "thinking", store.thinking)}>{store.thinking ? "[x]" : "[ ]"}</text>
-            <text fg={labelColor(store.active === "thinking")}>Include thinking</text>
+            <text fg={labelColor(store.active === "thinking")}>{tr("Include thinking")}</text>
           </box>
           <box
             flexDirection="row"
@@ -272,7 +273,7 @@ function LegacyDialogExportOptions(props: DialogExportOptionsProps) {
             }}
           >
             <text fg={markColor(store.active === "tools", store.tools)}>{store.tools ? "[x]" : "[ ]"}</text>
-            <text fg={labelColor(store.active === "tools")}>Include tools</text>
+            <text fg={labelColor(store.active === "tools")}>{tr("Include tools")}</text>
           </box>
         </Show>
         <Show when={store.format === "json"}>
@@ -285,7 +286,7 @@ function LegacyDialogExportOptions(props: DialogExportOptionsProps) {
             }}
           >
             <text fg={markColor(store.active === "sanitize", store.sanitize)}>{store.sanitize ? "[x]" : "[ ]"}</text>
-            <text fg={labelColor(store.active === "sanitize")}>Sanitize sensitive data</text>
+            <text fg={labelColor(store.active === "sanitize")}>{tr("Sanitize sensitive data")}</text>
           </box>
         </Show>
       </box>

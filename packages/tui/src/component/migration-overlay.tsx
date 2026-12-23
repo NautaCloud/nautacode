@@ -7,6 +7,7 @@ import { useToast } from "../ui/toast"
 import { errorMessage } from "../util/error"
 import { isRecord } from "../util/record"
 import { Spinner } from "./spinner"
+import { tr } from "../util/phrases"
 
 type Progress = { label: string; numerator?: number; denominator?: number }
 
@@ -43,7 +44,7 @@ export function MigrationOverlay(props: { interval?: number }) {
       setProgress(undefined)
       toast.show({
         variant: "error",
-        title: "Data migration failed",
+        title: tr("Data migration failed"),
         message: errorMessage(error),
         duration: 10_000,
       })

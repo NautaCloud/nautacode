@@ -6,6 +6,7 @@ import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { SplitBorder } from "./border"
 import { TextAttributes } from "@opentui/core"
 import { errorMessage } from "../util/error"
+import { trp } from "../util/phrases"
 export type ToastOptions = {
   title?: string
   message: string
@@ -85,7 +86,7 @@ function ToastSurface(props: {
           fallback={
             <box flexDirection="row" width="100%">
               <text fg={theme.text.base} wrapMode="word" flexGrow={1}>
-                {props.toast.message}
+                {trp(props.toast.message)}
               </text>
               {affordance()}
             </box>
@@ -93,13 +94,13 @@ function ToastSurface(props: {
         >
           <box flexDirection="row" width="100%" marginBottom={1}>
             <text attributes={TextAttributes.BOLD} fg={theme.text.base}>
-              {props.toast.title}
+              {trp(props.toast.title ?? "")}
             </text>
             <box flexGrow={1} />
             {affordance()}
           </box>
           <text fg={theme.text.base} wrapMode="word" width="100%">
-            {props.toast.message}
+            {trp(props.toast.message)}
           </text>
         </Show>
         <Show when={props.pending}>

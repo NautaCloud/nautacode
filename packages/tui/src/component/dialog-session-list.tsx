@@ -24,6 +24,7 @@ import { parseSessionID } from "@opencode/util/session-mention"
 import { withTimestampedFallback } from "@opencode/util/session-title-fallback"
 import { projectName } from "../util/project"
 import { useLocation } from "../context/location"
+import { tr } from "../util/phrases"
 
 export function DialogSessionList() {
   const dialog = useDialog()
@@ -60,7 +61,7 @@ export function DialogSessionList() {
       try {
         if (!data.location.info(location)) await data.location.sync(location)
         const current = data.location.info(location)
-        if (!current) throw new Error("Location unavailable")
+        if (!current) throw new Error(tr("Location unavailable"))
         const exactID = parseSessionID(query)
         const [listed, exact] = await Promise.all([
           client.api.session.list({
@@ -132,14 +133,14 @@ export function DialogSessionList() {
   const searchState = createMemo(() => {
     const query = filter().trim()
     if (query !== search().trim() || searchResults.loading)
-      return { message: query ? "Searching sessions…" : "Loading sessions…", error: false }
+      return { message: query ? tr("Searching sessions…") : tr("Loading sessions…"), error: false }
     const result = searchResults()
     if (result?.query === query && result.error)
       return {
-        message: query ? "Could not search sessions. Change the search to try again." : "Could not load sessions.",
+        message: query ? tr("Could not search sessions. Change the search to try again.") : tr("Could not load sessions."),
         error: true,
       }
-    return { message: query ? "No sessions found" : "No sessions available", error: false }
+    return { message: query ? tr("No sessions found") : tr("No sessions available"), error: false }
   })
 
   const quickSwitchHint = createMemo(() => {
@@ -232,7 +233,7 @@ export function DialogSessionList() {
       }
       searchInTitle
       titlePlaceholder={
-        !allProjects() && currentProjectName() ? `Search sessions in ${currentProjectName()}` : "Search sessions"
+        !allProjects() && currentProjectName() ? `Search sessions in ${currentProjectName()}` : tr("Search sessions")
       }
       options={options()}
       skipFilter={true}
@@ -246,7 +247,7 @@ export function DialogSessionList() {
       bindings={[
         {
           bind: "ctrl+a",
-          title: allProjects() ? "Show current directory sessions" : "Show all project sessions",
+          title: allProjects() ? tr("Show current directory sessions") : tr("Show all project sessions"),
           group: "Dialog",
           run: () => {
             void updatePrefs((draft) => {

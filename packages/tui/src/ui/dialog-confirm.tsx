@@ -4,6 +4,7 @@ import { useNewDesigns } from "../config"
 import { DialogButtons, DialogHeader, DialogLayout, useDialog } from "./dialog"
 import { createStore } from "solid-js/store"
 import { Locale } from "../util/locale"
+import { tr } from "../util/phrases"
 
 export type DialogConfirmProps = {
   title: string
@@ -37,11 +38,11 @@ export function DialogConfirm(props: DialogConfirmProps) {
   Keymap.createLayer(() => ({
     mode: "modal",
     commands: [
-      { bind: "return", title: "Confirm dialog selection", group: "Dialog", run: () => choose(store.active) },
-      { bind: "left", title: "Previous dialog option", group: "Dialog", run: toggle },
-      { bind: "right", title: "Next dialog option", group: "Dialog", run: toggle },
-      { bind: "tab", title: "Next dialog option", group: "Dialog", run: toggle },
-      { bind: "shift+tab", title: "Previous dialog option", group: "Dialog", run: toggle },
+      { bind: "return", title: tr("Confirm dialog selection"), group: "Dialog", run: () => choose(store.active) },
+      { bind: "left", title: tr("Previous dialog option"), group: "Dialog", run: toggle },
+      { bind: "right", title: tr("Next dialog option"), group: "Dialog", run: toggle },
+      { bind: "tab", title: tr("Next dialog option"), group: "Dialog", run: toggle },
+      { bind: "shift+tab", title: tr("Previous dialog option"), group: "Dialog", run: toggle },
       ...(newDesigns() ? [{ bind: "escape", title: "Cancel", group: "Dialog", run: () => choose("cancel") }] : []),
     ],
   }))
@@ -56,7 +57,7 @@ export function DialogConfirm(props: DialogConfirmProps) {
         />
       }
     >
-      <text fg={theme.text.muted}>{props.message}</text>
+      <text fg={theme.text.muted}>{tr(props.message)}</text>
     </DialogLayout>
   )
 }

@@ -738,3 +738,25 @@ test("keeps the first row selected when current is only a marker", async () => {
     select.app.renderer.destroy()
   }
 })
+
+test("option titles, descriptions and category headings are shown in Spanish, and names that are not phrases are untouched", async () => {
+  const saved = process.env.NAUTACODE_LANG
+  process.env.NAUTACODE_LANG = "es"
+  await using tmp = await tmpdir()
+  const select = await mountSelect(tmp.path, [
+    { title: "New session", category: "Session", description: "Open settings", value: "new" },
+    { title: "Edit config", category: "Session", value: "mine" },
+  ])
+  try {
+    await select.app.waitForFrame((frame) => frame.includes("Nueva sesión"))
+    const frame = select.app.captureCharFrame()
+    expect(frame).toContain("Sesión")
+    expect(frame).toContain("Abrir los ajustes")
+    // A title that is not a known phrase (a session name, a file) is shown exactly as it is.
+    expect(frame).toContain("Edit config")
+  } finally {
+    select.app.renderer.destroy()
+    if (saved === undefined) delete process.env.NAUTACODE_LANG
+    else process.env.NAUTACODE_LANG = saved
+  }
+})

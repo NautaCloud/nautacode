@@ -4,6 +4,7 @@ import { BoxRenderable, MouseButton } from "@opentui/core"
 import { Portal } from "@opentui/solid"
 import { useTerminalDimensions } from "../../util/terminal-dimensions"
 import { createSignal, onCleanup } from "solid-js"
+import { tr } from "../../util/phrases"
 
 export function DiffFileMenu(props: {
   context: Plugin.Context
@@ -15,7 +16,7 @@ export function DiffFileMenu(props: {
   const dimensions = useTerminalDimensions()
   const theme = props.context.theme
   const [hovered, setHovered] = createSignal(false)
-  const label = () => (props.reviewed ? "Mark incomplete" : "Mark complete")
+  const label = () => (props.reviewed ? tr("Mark incomplete") : "Mark complete")
   const width = () => Math.min(19, dimensions().width)
   const run = () => {
     props.onClose()
@@ -25,7 +26,7 @@ export function DiffFileMenu(props: {
   props.context.keymap.layer(() => ({
     mode: "menu",
     commands: [
-      { bind: "escape,ctrl+c", title: "Close file menu", group: "Diff", run: props.onClose },
+      { bind: "escape,ctrl+c", title: tr("Close file menu"), group: "Diff", run: props.onClose },
       { bind: "return", title: label(), group: "Diff", run },
     ],
   }))

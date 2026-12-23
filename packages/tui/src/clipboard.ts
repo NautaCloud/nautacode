@@ -7,6 +7,7 @@ import {
   type RendererClipboardBoundary,
 } from "@opentui/core"
 import type { ClipboardContent, ClipboardService } from "./context/clipboard"
+import { tr } from "./util/phrases"
 
 export type OwnedClipboardService = Required<ClipboardService> & Readonly<{ dispose(): Promise<void> }>
 
@@ -28,10 +29,10 @@ export function createClipboardAdapter(clipboard: CoreClipboardService): OwnedCl
       })
       if (result.status !== "read") {
         if (result.status === "failed") throw result.error
-        if (result.status === "timed-out") throw new Error("Clipboard read timed out")
-        if (result.status === "unsupported") throw new Error("Clipboard read is not supported on this system")
+        if (result.status === "timed-out") throw new Error(tr("Clipboard read timed out"))
+        if (result.status === "unsupported") throw new Error(tr("Clipboard read is not supported on this system"))
         if (result.status === "limit-exceeded") {
-          throw new RangeError("Clipboard content exceeded configured read or image conversion limits")
+          throw new RangeError(tr("Clipboard content exceeded configured read or image conversion limits"))
         }
         return undefined
       }

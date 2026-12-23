@@ -11,6 +11,7 @@ import { useToast } from "../ui/toast"
 import { DialogErrorDetails } from "./dialog-error-details"
 import { DialogIntegration } from "./dialog-integration"
 import { useLocation } from "../context/location"
+import { tr } from "../util/phrases"
 
 function statusError(status: McpServer["status"]) {
   if (status.status === "failed" || status.status === "needs_auth") return status.error
@@ -19,18 +20,18 @@ function statusError(status: McpServer["status"]) {
 
 function Status(props: { status: McpServer["status"]; loading: boolean }) {
   if (props.loading || props.status.status === "pending") {
-    return <>Connecting …</>
+    return <>{tr("Connecting …")}</>
   }
   if (props.status.status === "connected") {
-    return <span style={{ attributes: TextAttributes.BOLD }}>Connected ✓</span>
+    return <span style={{ attributes: TextAttributes.BOLD }}>{tr("Connected ✓")}</span>
   }
   if (props.status.status === "failed") {
-    return <>Failed !</>
+    return <>{tr("Failed !")}</>
   }
   if (props.status.status === "needs_auth") {
-    return <>Sign in required →</>
+    return <>{tr("Sign in required →")}</>
   }
-  return <>Disabled ○</>
+  return <>{tr("Disabled ○")}</>
 }
 
 export function DialogMcp(props: { initialServer?: string; details?: boolean } = {}) {
@@ -143,9 +144,9 @@ export function DialogMcp(props: { initialServer?: string; details?: boolean } =
         when={detail()}
         fallback={
           <DialogSelect
-            title="MCP servers"
+            title={tr("MCP servers")}
             searchInTitle
-            titlePlaceholder="Search MCP servers"
+            titlePlaceholder={tr("Search MCP servers")}
             options={options()}
             preserveSelection
             focusTarget={props.initialServer}
@@ -168,7 +169,7 @@ export function DialogMcp(props: { initialServer?: string; details?: boolean } =
         {(server) => (
           <DialogErrorDetails
             title={`MCP server: ${server().name}`}
-            error={statusError(server().status) ?? "Unknown MCP connection error"}
+            error={statusError(server().status) ?? tr("Unknown MCP connection error")}
             context={`Status: ${server().status.status}\nConfiguration: mcp.servers.${server().name}${
               server().integrationID ? `\nIntegration: ${server().integrationID}` : ""
             }`}

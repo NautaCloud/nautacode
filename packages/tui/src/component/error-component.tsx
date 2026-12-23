@@ -7,6 +7,7 @@ import { useClipboard } from "../context/clipboard"
 import { useExit } from "../context/exit"
 import { useTuiApp } from "../context/runtime"
 import { describeOS, describeTerminal } from "../util/system"
+import { tr } from "../util/phrases"
 
 export function ErrorComponent(props: { error: Error; reset: () => void; mode?: "dark" | "light" }) {
   const term = useTerminalDimensions()
@@ -42,8 +43,8 @@ export function ErrorComponent(props: { error: Error; reset: () => void; mode?: 
         success: "#7fd88f",
       }
 
-  const message = props.error.message || "An unknown error occurred."
-  const stack = props.error.stack || "No stack trace available."
+  const message = props.error.message || tr("An unknown error occurred.")
+  const stack = props.error.stack || tr("No stack trace available.")
   const issueURL = buildIssueURL(message, stack, app.version)
 
   const copyReport = () => {
@@ -121,7 +122,7 @@ export function ErrorComponent(props: { error: Error; reset: () => void; mode?: 
             NautaCode crashed
           </text>
           <Show when={showSubtext()}>
-            <text fg={colors.muted}>An unexpected error stopped the session.</text>
+            <text fg={colors.muted}>{tr("An unexpected error stopped the session.")}</text>
           </Show>
         </box>
 
@@ -206,10 +207,10 @@ export function ErrorComponent(props: { error: Error; reset: () => void; mode?: 
           <box flexDirection="column" alignItems="center" flexShrink={0}>
             <text fg={colors.muted}>
               {copyState() === "copied"
-                ? "Report copied — paste it into a new GitHub issue."
+                ? tr("Report copied — paste it into a new GitHub issue.")
                 : copyState() === "failed"
-                  ? "Clipboard write failed. Try again or report the crash manually."
-                  : "Copy the report and open a GitHub issue to help us fix this."}
+                  ? tr("Clipboard write failed. Try again or report the crash manually.")
+                  : tr("Copy the report and open a GitHub issue to help us fix this.")}
             </text>
             <text fg={colors.muted}>NautaCode {app.version}</text>
           </box>
@@ -230,7 +231,7 @@ function buildIssueURL(message: string, stack: string, version: string) {
   url.searchParams.set("terminal", describeTerminal())
   url.searchParams.set(
     "reproduce",
-    "Reported automatically from the NautaCode crash screen. If you can, describe what you were doing when it crashed.",
+    tr("Reported automatically from the NautaCode crash screen. If you can, describe what you were doing when it crashed."),
   )
 
   // Budget the stack against the fully URL-encoded length (not the raw length) so

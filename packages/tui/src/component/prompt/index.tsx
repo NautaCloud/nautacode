@@ -100,6 +100,7 @@ import { useWorkingDirectoryActions } from "../../ui/working-directory-actions"
 import { truncateFilePath } from "../../ui/file-path"
 import { PromptMetadataRow } from "./metadata"
 import { limitLabel, useUsageLimits } from "../usage"
+import { tr } from "../../util/phrases"
 
 export type PromptProps = {
   sessionID?: string
@@ -168,7 +169,7 @@ export function PromptInterruptStatus(props: {
     <text fg={props.armed ? armedColor() : props.text} wrapMode="none" truncate flexShrink={1}>
       esc{" "}
       <span style={{ fg: props.armed ? armedColor() : props.subdued }}>
-        {props.armed ? "again to interrupt" : "interrupt"}
+        {props.armed ? tr("again to interrupt") : tr("interrupt")}
       </span>
     </text>
   )
@@ -299,11 +300,11 @@ export function Prompt(props: PromptProps) {
     commands: [
       {
         id: "session.cd",
-        title: "Change working directory",
+        title: tr("Change working directory"),
         slash: { name: "cd", arguments: true },
         run: async (input) => {
           if (!input?.trim()) {
-            toast.show({ message: "Directory is required", variant: "error" })
+            toast.show({ message: tr("Directory is required"), variant: "error" })
             return
           }
           const sessionID = props.sessionID
@@ -319,7 +320,7 @@ export function Prompt(props: PromptProps) {
           if (!sessionID) {
             setPendingDirectory(directory)
             const location = await client.api.location.get({ location: { directory } }).catch((error) => {
-              toast.show({ title: "Failed to change directory", message: errorMessage(error), variant: "error" })
+              toast.show({ title: tr("Failed to change directory"), message: errorMessage(error), variant: "error" })
               return undefined
             })
             if (!location) {
@@ -336,7 +337,7 @@ export function Prompt(props: PromptProps) {
             (error) => error,
           )
           if (error) {
-            toast.show({ title: "Failed to change directory", message: errorMessage(error), variant: "error" })
+            toast.show({ title: tr("Failed to change directory"), message: errorMessage(error), variant: "error" })
             return
           }
           if (sourceProjectID) directoryRecents.touch(sourceProjectID, directory)
@@ -350,7 +351,7 @@ export function Prompt(props: PromptProps) {
   function promptModelWarning() {
     toast.show({
       variant: "warning",
-      message: "Connect an integration to send prompts",
+      message: tr("Connect an integration to send prompts"),
       duration: 3000,
     })
     if (!connected()) {
@@ -509,7 +510,7 @@ export function Prompt(props: PromptProps) {
   const promptCommands = createMemo(() =>
     [
       {
-        title: "Clear prompt",
+        title: tr("Clear prompt"),
         name: "prompt.clear",
         category: "Prompt",
         palette: undefined,
@@ -519,7 +520,7 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Submit prompt",
+        title: tr("Submit prompt"),
         name: "prompt.submit",
         category: "Prompt",
         palette: undefined,
@@ -534,7 +535,7 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Queue prompt",
+        title: tr("Queue prompt"),
         name: "prompt.queue",
         category: "Prompt",
         run: async (_input: string | undefined, event?: KeyEvent) => {
@@ -548,7 +549,7 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Remove editor context",
+        title: tr("Remove editor context"),
         name: "prompt.editor_context.clear",
         category: "Prompt",
         enabled: Boolean(editorContext()),
@@ -582,7 +583,7 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: richMedia() ? "View media attachments" : "View image attachments",
+        title: richMedia() ? tr("View media attachments") : "View image attachments",
         name: "prompt.images.view",
         category: "Prompt",
         enabled: richMedia() ? draftMedia().length > 0 : imageAttachments().length > 0,
@@ -593,7 +594,7 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Interrupt session",
+        title: tr("Interrupt session"),
         name: "session.interrupt",
         category: "Session",
         palette: undefined,
@@ -624,7 +625,7 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Background blocking tools",
+        title: tr("Background blocking tools"),
         name: "session.background",
         category: "Session",
         palette: undefined,
@@ -641,7 +642,7 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Open editor",
+        title: tr("Open editor"),
         category: "Session",
         name: "prompt.editor",
         slash: { name: "editor" },
@@ -658,7 +659,7 @@ export function Prompt(props: PromptProps) {
               data.location.default().directory ||
               paths.cwd,
           }).catch((error) => {
-            toast.show({ title: "Failed to open editor", message: errorMessage(error), variant: "error" })
+            toast.show({ title: tr("Failed to open editor"), message: errorMessage(error), variant: "error" })
           })
           if (!content) return
           const normalized = normalizePromptContent(content)
@@ -712,8 +713,8 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Manage workspaces",
-        desc: "Manage workspaces",
+        title: tr("Manage workspaces"),
+        desc: tr("Manage workspaces"),
         name: "session.move",
         category: "Session",
         slash: { name: "worktrees" },
@@ -1043,7 +1044,7 @@ export function Prompt(props: PromptProps) {
   const stashCommands = createMemo(() =>
     [
       {
-        title: "Stash prompt",
+        title: tr("Stash prompt"),
         name: "prompt.stash",
         category: "Prompt",
         enabled: !!store.prompt.text,
@@ -1056,7 +1057,7 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Stash pop",
+        title: tr("Stash pop"),
         name: "prompt.stash.pop",
         category: "Prompt",
         enabled: stash.list().length > 0,
@@ -1067,7 +1068,7 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Stash list",
+        title: tr("Stash list"),
         name: "prompt.stash.list",
         category: "Prompt",
         enabled: stash.list().length > 0,
@@ -1125,7 +1126,7 @@ export function Prompt(props: PromptProps) {
       commands: [
         {
           bind: "!",
-          title: "Shell mode",
+          title: tr("Shell mode"),
           group: "Prompt",
           run: () => {
             setStore("placeholder", randomIndex(shell().length))
@@ -1142,10 +1143,10 @@ export function Prompt(props: PromptProps) {
       target: inputTarget,
       enabled: inputTarget() !== undefined && !disabled() && store.mode === "shell",
       commands: [
-        { bind: "escape", title: "Exit shell mode", group: "Prompt", run: () => setStore("mode", "normal") },
+        { bind: "escape", title: tr("Exit shell mode"), group: "Prompt", run: () => setStore("mode", "normal") },
         {
           bind: "ctrl+c",
-          title: "Exit shell mode",
+          title: tr("Exit shell mode"),
           group: "Prompt",
           enabled: () => store.prompt.text === "",
           run: () => setStore("mode", "normal"),
@@ -1162,7 +1163,7 @@ export function Prompt(props: PromptProps) {
         return inputTarget() !== undefined && !disabled() && store.mode === "shell" && input?.visualCursor.offset === 0
       })(),
       commands: [
-        { bind: "backspace", title: "Exit shell mode", group: "Prompt", run: () => setStore("mode", "normal") },
+        { bind: "backspace", title: tr("Exit shell mode"), group: "Prompt", run: () => setStore("mode", "normal") },
       ],
     }
   })
@@ -1178,7 +1179,7 @@ export function Prompt(props: PromptProps) {
       commands: [
         {
           id: "prompt.history.previous",
-          title: "Previous prompt history",
+          title: tr("Previous prompt history"),
           group: "Prompt",
           run() {
             if (input.cursorOffset !== 0) {
@@ -1214,7 +1215,7 @@ export function Prompt(props: PromptProps) {
       commands: [
         {
           id: "prompt.history.next",
-          title: "Next prompt history",
+          title: tr("Next prompt history"),
           group: "Prompt",
           run() {
             const end = measure(input.plainText)
@@ -1301,7 +1302,7 @@ export function Prompt(props: PromptProps) {
     )
     const slash = argumentSlash(inputText, keymapCommands())
     if (delivery === "queue" && (store.mode === "shell" || exitWord || slash)) {
-      toast.show({ message: "This prompt cannot be queued", variant: "warning" })
+      toast.show({ message: tr("This prompt cannot be queued"), variant: "warning" })
       return false
     }
     if (exitWord) {
@@ -1320,7 +1321,7 @@ export function Prompt(props: PromptProps) {
     const editorSelection = editorContext()
     const pendingEditorSelection = editorSelection && editor.labelState() === "pending" ? editorSelection : undefined
     if (delivery === "queue" && pendingEditorSelection) {
-      toast.show({ message: "Editor context cannot be queued", variant: "warning" })
+      toast.show({ message: tr("Editor context cannot be queued"), variant: "warning" })
       return false
     }
     const agent = local.agent.current()
@@ -1337,7 +1338,7 @@ export function Prompt(props: PromptProps) {
     )?.experimental?.identity
     if (usesModel && !identity && !local.model.available(selection)) {
       toast.show({
-        title: "Model unavailable",
+        title: tr("Model unavailable"),
         message: `${selection.providerID}/${selection.modelID} is not available in this session's location`,
         variant: "warning",
       })
@@ -1422,7 +1423,7 @@ export function Prompt(props: PromptProps) {
         }),
         recover: (error) => {
           toast.show({
-            title: data.session.get(created.id) ? "Failed to set up session" : "Creating a session failed",
+            title: data.session.get(created.id) ? tr("Failed to set up session") : tr("Creating a session failed"),
             message: errorMessage(error),
             variant: "error",
           })
@@ -1468,7 +1469,7 @@ export function Prompt(props: PromptProps) {
     if (!trimmed) {
       // Blank Enter in an existing session commits the composer's agent and
       // model selection, then hands off to the route (queued prompt promotion).
-      await attempt("Failed to prepare session", async () => {
+      await attempt(tr("Failed to prepare session"), async () => {
         await commitSelection()
         await props.onEmptySubmit?.()
       })
@@ -1490,7 +1491,7 @@ export function Prompt(props: PromptProps) {
       move.startSubmit()
       const send = () => client.api.session.shell({ sessionID: target, command: inputText })
       void (newSession ? newSession.gate.then(send) : send()).catch((error) =>
-        newSession ? newSession.recover(error) : fail("Failed to run shell command", error),
+        newSession ? newSession.recover(error) : fail(tr("Failed to run shell command"), error),
       )
       setStore("mode", "normal")
     } else if (slashHead && isCommand) {
@@ -1509,17 +1510,17 @@ export function Prompt(props: PromptProps) {
         })
       }
       void (newSession ? newSession.gate.then(send) : send()).catch((error) =>
-        newSession ? newSession.recover(error) : fail("Failed to run command", error),
+        newSession ? newSession.recover(error) : fail(tr("Failed to run command"), error),
       )
     } else {
       move.startSubmit()
-      if (!(await attempt("Failed to prepare session", prepareAgent))) return true
+      if (!(await attempt(tr("Failed to prepare session"), prepareAgent))) return true
       // Revert must settle before optimistic admission: its committed echo
       // splices every local row at or after the boundary, which would include
       // a freshly admitted prompt.
       if (
         session?.revert &&
-        !(await attempt("Failed to commit revert", () => client.api.session.revert.commit({ sessionID: target })))
+        !(await attempt(tr("Failed to commit revert"), () => client.api.session.revert.commit({ sessionID: target })))
       )
         return false
       if (pendingEditorSelection) {
@@ -1533,7 +1534,7 @@ export function Prompt(props: PromptProps) {
         // Fold into the setup gate so the context still admits before the
         // user prompt once the session exists.
         if (newSession) newSession.gate = newSession.gate.then(send)
-        else if (!(await attempt("Failed to send editor context", send))) return false
+        else if (!(await attempt(tr("Failed to send editor context"), send))) return false
       }
       // The data layer admits optimistically: the prompt renders immediately
       // and rolls back if the server rejects it, so submission does not wait
@@ -1553,7 +1554,7 @@ export function Prompt(props: PromptProps) {
           // the server makes an unchanged selection a no-op.
           prepare: commitModel,
         })
-        .catch((error) => (newSession ? newSession.recover(error) : fail("Failed to send prompt", error)))
+        .catch((error) => (newSession ? newSession.recover(error) : fail(tr("Failed to send prompt"), error)))
       if (pendingEditorSelection) editor.markSelectionSent()
     }
 
@@ -1924,7 +1925,7 @@ export function Prompt(props: PromptProps) {
                           when={!failed()}
                           fallback={
                             <box width="100%" height="100%" alignItems="center" justifyContent="center">
-                              <text fg={theme.text.muted}>No preview</text>
+                              <text fg={theme.text.muted}>{tr("No preview")}</text>
                             </box>
                           }
                         >
@@ -2206,7 +2207,7 @@ export function Prompt(props: PromptProps) {
               absolute: item.directory,
               destructive: {
                 id: item.directory,
-                confirm: "Press ctrl+d to confirm",
+                confirm: tr("Press ctrl+d to confirm"),
                 run: () => directoryRecents.remove(projectID, item.directory),
               },
             }

@@ -1,6 +1,7 @@
 import { Keymap } from "../context/keymap"
 import { useTheme } from "../context/theme"
 import { DialogHeader, DialogLayout, useDialog } from "./dialog"
+import { tr } from "../util/phrases"
 
 export function DialogHelp() {
   const dialog = useDialog()
@@ -10,8 +11,8 @@ export function DialogHelp() {
   Keymap.createLayer(() => ({
     mode: "modal",
     commands: [
-      { bind: "return", title: "Close help", group: "Dialog", run: () => dialog.clear() },
-      { bind: "escape", title: "Close help", group: "Dialog", run: () => dialog.clear() },
+      { bind: "return", title: tr("Close help"), group: "Dialog", run: () => dialog.clear() },
+      { bind: "escape", title: tr("Close help"), group: "Dialog", run: () => dialog.clear() },
     ],
   }))
 

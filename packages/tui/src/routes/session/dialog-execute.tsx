@@ -20,6 +20,7 @@ import { useToast } from "../../ui/toast"
 import { Locale } from "../../util/locale"
 import { getScrollAcceleration } from "../../util/scroll"
 import { formatExecuteOutput } from "@opencode/util/execute-output"
+import { tr } from "../../util/phrases"
 
 // The part is the live store object, so the dialog follows the tool while child
 // calls stream and the output arrives.
@@ -65,7 +66,7 @@ export function DialogExecute(props: { part: SessionMessageAssistantTool }) {
   })
   const status = createMemo(() => {
     const state = props.part.state
-    if (state.status === "streaming") return "Receiving code…"
+    if (state.status === "streaming") return tr("Receiving code…")
     if (state.status === "running") return "Running"
     const duration = props.part.time.completed
       ? ` · ${Locale.duration(props.part.time.completed - (props.part.time.ran ?? props.part.time.created))}`
@@ -86,14 +87,14 @@ export function DialogExecute(props: { part: SessionMessageAssistantTool }) {
   Keymap.createLayer(() => ({
     mode: "modal",
     commands: [
-      { bind: "up", title: "Scroll up", group: "Execute", run: () => scroll?.scrollBy(-1) },
-      { bind: "down", title: "Scroll down", group: "Execute", run: () => scroll?.scrollBy(1) },
-      { bind: "pageup", title: "Previous page", group: "Execute", run: () => scroll?.scrollBy(-maxHeight()) },
-      { bind: "pagedown", title: "Next page", group: "Execute", run: () => scroll?.scrollBy(maxHeight()) },
-      { bind: "home", title: "Scroll to code", group: "Execute", run: () => scroll?.scrollTo(0) },
-      { bind: "end", title: "Scroll to output", group: "Execute", run: () => scroll?.scrollTo(Infinity) },
-      { bind: "c", title: "Copy code", group: "Execute", run: () => copy("code") },
-      { bind: "o", title: "Copy output", group: "Execute", run: () => copy("output") },
+      { bind: "up", title: tr("Scroll up"), group: "Execute", run: () => scroll?.scrollBy(-1) },
+      { bind: "down", title: tr("Scroll down"), group: "Execute", run: () => scroll?.scrollBy(1) },
+      { bind: "pageup", title: tr("Previous page"), group: "Execute", run: () => scroll?.scrollBy(-maxHeight()) },
+      { bind: "pagedown", title: tr("Next page"), group: "Execute", run: () => scroll?.scrollBy(maxHeight()) },
+      { bind: "home", title: tr("Scroll to code"), group: "Execute", run: () => scroll?.scrollTo(0) },
+      { bind: "end", title: tr("Scroll to output"), group: "Execute", run: () => scroll?.scrollTo(Infinity) },
+      { bind: "c", title: tr("Copy code"), group: "Execute", run: () => copy("code") },
+      { bind: "o", title: tr("Copy output"), group: "Execute", run: () => copy("output") },
     ],
   }))
 
@@ -113,7 +114,7 @@ export function DialogExecute(props: { part: SessionMessageAssistantTool }) {
           gap={2}
           titleView={
             <text fg={theme.text.base} attributes={TextAttributes.BOLD} flexGrow={1}>
-              execute
+              {tr("execute")}
             </text>
           }
         >
@@ -147,15 +148,15 @@ export function DialogExecute(props: { part: SessionMessageAssistantTool }) {
           <box gap={1} paddingLeft={DIALOG_INSET} paddingRight={DIALOG_INSET} paddingTop={1} paddingBottom={1}>
             <box>
               <text fg={contentTheme.text.muted} attributes={TextAttributes.BOLD}>
-                Code
+                {tr("Code")}
               </text>
-              <Show when={code()} fallback={<text fg={contentTheme.text.muted}>Waiting for code…</text>}>
+              <Show when={code()} fallback={<text fg={contentTheme.text.muted}>{tr("Waiting for code…")}</text>}>
                 {(value) => <GutteredCode content={value()} filetype="typescript" digits={digits()} />}
               </Show>
             </box>
             <box>
               <text fg={contentTheme.text.muted} attributes={TextAttributes.BOLD}>
-                Output
+                {tr("Output")}
               </text>
               <Show
                 when={highlighted()}
@@ -170,7 +171,7 @@ export function DialogExecute(props: { part: SessionMessageAssistantTool }) {
                     }
                     wrapMode="word"
                   >
-                    {text() ?? (props.part.state.status === "completed" ? "No output" : "Waiting for output…")}
+                    {text() ?? (props.part.state.status === "completed" ? "No output" : tr("Waiting for output…"))}
                   </text>
                 }
               >

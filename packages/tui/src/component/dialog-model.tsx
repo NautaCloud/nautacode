@@ -15,6 +15,7 @@ import { useNewDesigns } from "../config"
 import { DialogFreeModels } from "./dialog-model-free"
 import { FavoriteMarker, isFreeModel, prioritizeFavorites, sortModelOptions } from "./model-options"
 import { Spinner } from "./spinner"
+import { tr } from "../util/phrases"
 
 const signInDefaults = new Map([["google-ai-plan", { modelID: "gemini-4-hydrogen", variant: "high" }]])
 
@@ -225,13 +226,13 @@ function DialogConnectedModels(props: {
     () =>
       (props.integrationID &&
         data.location.integration.list(location.ref)?.find((item) => item.id === props.integrationID)?.name) ||
-      "Select model",
+      tr("Select model"),
   )
 
   return (
     <DialogSelect<ReturnType<typeof options>[number]["value"]>
       searchInTitle
-      titlePlaceholder="Search models"
+      titlePlaceholder={tr("Search models")}
       options={options()}
       actions={[
         {
@@ -241,8 +242,8 @@ function DialogConnectedModels(props: {
               ? "connect integration"
               : "view all integrations"
             : connected()
-              ? "Connect an integration"
-              : "View all integrations",
+              ? tr("Connect an integration")
+              : tr("View all integrations"),
           selection: "none",
           onTrigger: props.onConnect,
         },
@@ -258,7 +259,7 @@ function DialogConnectedModels(props: {
       emptyView={
         discovering() ? (
           <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
-            <Spinner>Loading models…</Spinner>
+            <Spinner>{tr("Loading models…")}</Spinner>
           </box>
         ) : undefined
       }

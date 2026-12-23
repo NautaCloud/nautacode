@@ -1,6 +1,6 @@
-// A small message catalog for the terminal UI (NC-017). It covers the connectivity and recovery messages only; the rest
-// of the interface is still English (NC-029). English is the source and the fallback: a missing Spanish key shows the
-// English text, never a blank or a key name.
+// A message catalog for the terminal UI (NC-017): the connectivity and recovery messages, which carry values. The rest of the
+// interface text is translated by `phrases.ts` (NC-029). English is the source and the fallback: a missing Spanish key shows
+// the English text, never a blank or a key name.
 
 export type Lang = "en" | "es"
 

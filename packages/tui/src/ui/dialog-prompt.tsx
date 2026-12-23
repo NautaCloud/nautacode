@@ -6,6 +6,7 @@ import { Show, createEffect, createSignal, onMount, type JSX } from "solid-js"
 import { Spinner } from "../component/spinner"
 import { useCursorStyle, useNewDesigns } from "../config"
 import { useRenderer } from "@opentui/solid"
+import { tr } from "../util/phrases"
 
 export type DialogPromptAction = {
   title: string
@@ -69,7 +70,7 @@ export function DialogPrompt(props: DialogPromptProps) {
     commands: [
       {
         id: "dialog.prompt.submit",
-        title: "Submit dialog prompt",
+        title: tr("Submit dialog prompt"),
         group: "Dialog",
         run: confirm,
       },
@@ -145,7 +146,7 @@ export function DialogPrompt(props: DialogPromptProps) {
         ) : undefined
       }
       legacyFooter={
-        <Show when={!props.busy} fallback={<text fg={theme.text.muted}>processing…</text>}>
+        <Show when={!props.busy} fallback={<text fg={theme.text.muted}>{tr("processing…")}</text>}>
           <DialogFooter
             actions={{
               secondary: [{ title: "submit", command: "dialog.prompt.submit", onTrigger: confirm }, ...extraActions()],

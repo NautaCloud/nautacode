@@ -1,8 +1,8 @@
 # Interface language / Idioma de la interfaz
 
-Status (2026-12-19): **only the connectivity and recovery messages, the data and secret-hiding lines, the first-run guide, the prompt examples and the no-model labels of the terminal UI are translated. `nautacode doctor` is bilingual too.** The rest of the interface, the command help and the server's own messages are still English (NC-029). Nothing else in NautaCode is available in Spanish yet.
+Status (2026-12-22): **the terminal UI and the command help are available in Spanish.** Choose it with `NAUTACODE_LANG=es` (or a Spanish `LANG`). The command palette, dialogs, settings, toasts, permission questions, session screens, error screens and the `--help` text of every command are translated, as are the connectivity, data, secret-hiding and first-run messages and `nautacode doctor`. What is **not** translated is listed under "Not translated" below. Anything not listed in the catalogs is shown in English, never blank.
 
-Estado: **solo se traducen los mensajes de conectividad y recuperacion de la TUI.** El resto de la interfaz, la ayuda de los comandos y los mensajes propios del servidor siguen en ingles (NC-029).
+Estado: **la interfaz de terminal y la ayuda de los comandos están disponibles en español.** Actívala con `NAUTACODE_LANG=es` (o un `LANG` en español). Lo que no está traducido aparece en "Not translated".
 
 ## Choosing the language / Elegir el idioma
 
@@ -31,6 +31,17 @@ NAUTACODE_LANG=en nautacode      # English, even on a Spanish system
 
 The server's own message (for example "Can't reach api.example.com") is shown as the server sends it, in English; the Spanish hint line explains what to do. Every state is shown with a glyph **and** words, not color alone.
 
+## Not translated / Lo que no esta traducido
+
+- Text that comes from outside the interface: model answers, tool output, file names, session titles, provider and server error messages (the Spanish hint line under an error says what to do), and the names of providers and models.
+- The `mini` interface (`nautacode mini`) and the developer screens (storybook, debug bar).
+- The usage-limit and plan screens of OpenCode Console, which only appear if you sign in to that provider.
+- Descriptions of key bindings in the configuration schema, internal error messages meant for developers, and flag, command and option names (they stay as typed).
+- Messages from the command parser (for example "unknown flag"); only the help text is translated.
+- Text built from several parts that the catalogs do not list. A phrase that is not found is shown in English.
+
+How it is done: interface text is written in English in the code and `packages/tui/src/util/phrases.ts` maps each English phrase to its Spanish text (`tr()` for fixed text, `trp()` for toasts with a value). Only an exact phrase is translated, so a session title or a file name is never rewritten. The command help works the same way in `packages/cli/src/util/help-language.ts`.
+
 ## Adding or fixing a translation / Agregar o corregir una traduccion
 
-The catalogs are in `packages/tui/src/util/i18n.ts`: English is the source and the fallback. A test checks that Spanish has exactly the same keys and placeholders as English (`packages/tui/test/util/i18n.test.ts`). The Spanish text was reviewed by a native speaker (reported by the maintainer, #91); corrections are welcome as issues or PRs.
+The connectivity and recovery messages are in the catalog `packages/tui/src/util/i18n.ts` and the rest of the interface in `packages/tui/src/util/phrases.ts` (see above): English is the source and the fallback. A test checks that the catalog has the same keys and placeholders in both languages (`packages/tui/test/util/i18n.test.ts`), and another that every phrase of the table still exists in the source (`packages/tui/test/util/phrases.test.ts`, `packages/cli/test/help-language.test.ts`), so renaming an English text without its Spanish one fails. The Spanish text was reviewed by a native speaker (reported by the maintainer, #91); corrections are welcome as issues or PRs.

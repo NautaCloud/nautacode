@@ -1,6 +1,7 @@
 import { Plugin } from "@opencode/plugin/tui"
 import { createMemo, For, Match, Show, Switch } from "solid-js"
 import { DialogMcp } from "../../component/dialog-mcp"
+import { tr } from "../../util/phrases"
 
 export function SidebarMcp(props: { context: Plugin.Context; sessionID: string }) {
   const [view, updateView] = props.context.storage.store("view", { initial: { open: true } })
@@ -80,7 +81,7 @@ export function SidebarMcp(props: { context: Plugin.Context; sessionID: string }
                     <Match when={item.status.status === "pending"}>Connecting</Match>
                     <Match when={item.status.status === "failed"}>Error</Match>
                     <Match when={item.status.status === "disabled"}>Disabled</Match>
-                    <Match when={item.status.status === "needs_auth"}>Sign in</Match>
+                    <Match when={item.status.status === "needs_auth"}>{tr("Sign in")}</Match>
                   </Switch>
                 </text>
               </box>

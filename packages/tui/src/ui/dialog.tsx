@@ -21,6 +21,7 @@ import { useToast } from "./toast"
 import { useClipboard } from "../context/clipboard"
 import { useConfig, useNewDesigns } from "../config"
 import { copy, copyOnSelectRelease } from "../util/selection"
+import { tr } from "../util/phrases"
 
 export type DialogSize = "medium" | "large" | "xlarge"
 
@@ -139,7 +140,7 @@ export function DialogHeader(
     <box flexDirection="row" justifyContent="space-between" gap={props.gap}>
       {props.titleView ?? (
         <text attributes={newDesigns() ? undefined : TextAttributes.BOLD} fg={theme.text.base}>
-          {props.title}
+          {typeof props.title === "string" ? tr(props.title) : props.title}
         </text>
       )}
       {props.children}
@@ -153,7 +154,7 @@ export function DialogHeader(
       <box>
         {row()}
         <text fg={theme.text.muted} wrapMode="word">
-          {props.description}
+          {tr(props.description ?? "")}
         </text>
       </box>
     </Show>
@@ -263,7 +264,7 @@ export function DialogButtons(props: {
               onMouseUp={() => button.run()}
             >
               <text fg={props.active === index() ? theme.text.action.primary.focused : theme.text.muted}>
-                {button.label}
+                {tr(button.label)}
               </text>
             </box>
           )}
@@ -378,7 +379,7 @@ function DialogFooterItem(props: { action: DialogFooterAction; variant: "primary
           fg: props.action.disabled ? theme.text.action.primary.disabled : (props.action.color ?? theme.text.base),
         }}
       >
-        {props.action.title}
+        {tr(props.action.title)}
       </span>
       <Show when={props.action.key}>
         <span style={{ fg: props.action.disabled ? theme.text.action.primary.disabled : (props.action.color ?? key) }}>
@@ -453,7 +454,7 @@ function init() {
     commands: [
       {
         bind: "escape",
-        title: "Close dialog",
+        title: tr("Close dialog"),
         group: "Dialog",
         run: () => {
           if (renderer.getSelection()) {
@@ -468,7 +469,7 @@ function init() {
       },
       {
         bind: "ctrl+c",
-        title: "Close dialog",
+        title: tr("Close dialog"),
         group: "Dialog",
         run: () => {
           if (renderer.getSelection()) {
