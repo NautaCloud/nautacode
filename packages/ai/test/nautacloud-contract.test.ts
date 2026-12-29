@@ -4,7 +4,7 @@ import { OpenAICompatible } from "../src/providers/openai-compatible.js"
 import { DONE, frame, startFaultServer, type FaultServer } from "./lib/fault-server.js"
 
 // NC-001: NautaCloud AI is reached as an OpenAI-compatible provider with a configurable base URL and key. Its real API
-// contract is not confirmed, so nothing here names a NautaCloud host, model or rate: a local fake plays the endpoint
+// has not been verified, so nothing here calls a NautaCloud host: a local fake plays the endpoint
 // and these tests pin how a provider of that shape behaves for success, streaming, tools, and failures.
 
 const KEY = "fixture-nautacloud-key-do-not-use"

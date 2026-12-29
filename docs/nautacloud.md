@@ -1,37 +1,60 @@
 # NautaCloud AI as a provider / NautaCloud AI como proveedor
 
-Status (2026-12-19): **not available.** NautaCloud's API contract (endpoints, authentication, models, usage and credits) is still in development, so NautaCode has no NautaCloud-specific code, no NautaCloud host, no model list and no rates. Nothing in this repository claims that NautaCloud AI works today.
+Status (2026-12-29): **experimental, not verified against the real service.** NautaCode includes the provider, but `ai.nautacloud.net` did not resolve in DNS when it was added, so every check ran against a local fake. Do not treat it as available until that changes.
 
-Estado: **no disponible.** El contrato de la API de NautaCloud (endpoints, autenticacion, modelos, uso y creditos) sigue en desarrollo, asi que NautaCode no tiene codigo especifico de NautaCloud, ni un host, ni una lista de modelos, ni tarifas.
+Estado: **experimental, sin verificar contra el servicio real.** NautaCode incluye el proveedor, pero `ai.nautacloud.net` no resolvia en DNS cuando se agrego, asi que todo se probo contra un servidor falso local. No lo des por disponible hasta que eso cambie.
 
-What exists is the part that does not depend on that contract: NautaCloud AI is expected to speak an OpenAI-compatible protocol, and NautaCode can already talk to any provider of that shape through configuration. That path is tested against a local fake.
+NautaCloud AI is optional. NautaCode is free and works with other providers without it.
 
-## Configuration shape / Forma de la configuracion
+## Connect / Conectar
 
-This is the shape NautaCode accepts for an OpenAI-compatible provider (verified by `packages/core/test/config/nautacloud-provider.test.ts`). The id, name, URL and model below are **placeholders**; replace them with real values only once NautaCloud publishes them.
+```bash
+export NAUTACLOUD_AI_KEY=...          # or / o: nautacode auth login nautacloud
+nautacode run -m nautacloud/ergo "hola"
+```
+
+In the terminal UI you can also use `/connect`. Until a key is connected or `NAUTACLOUD_AI_KEY` is set, no NautaCloud model is listed and nothing is sent to it. NautaCode keeps a background server, so the variable must be set for the process that runs it.
+
+En la TUI tambien puedes usar `/connect`. Mientras no haya una clave conectada ni `NAUTACLOUD_AI_KEY`, no se lista ningun modelo de NautaCloud y no se le envia nada.
+
+A key saved with `auth login` is kept in NautaCode's local database, **not encrypted**, in a file only your user can read. Remove it with `nautacode auth logout nautacloud` (outside an interactive terminal, add the account name shown by `nautacode auth list`).
+
+La clave guardada con `auth login` queda en la base de datos local de NautaCode, **sin cifrar**, en un archivo que solo tu usuario puede leer. Se borra con `nautacode auth logout nautacloud`.
+
+## Built-in values / Valores incluidos
+
+| | |
+|---|---|
+| Provider | `nautacloud` |
+| Base URL | `https://ai.nautacloud.net/v1` (OpenAI-compatible) |
+| Model | `ergo` (Ergo): text in and out, tools, 128,000 context, 32,000 output |
+| Prices | none / ninguno |
+
+With no prices, a cost budget cannot see this spend; use a token budget (`docs/budgets.md`). Sin precios, un presupuesto en dolares no ve este gasto; usa uno en tokens.
+
+## Override / Cambiar valores
+
+Configuration wins over the built-in values, for example to point at another URL:
 
 ```jsonc
 {
   "providers": {
     "nautacloud": {
-      "name": "NautaCloud AI",
-      "package": "@opencode/ai/providers/openai-compatible",
-      "options": { "baseURL": "https://<host-published-by-nautacloud>/v1" },
-      "models": { "<model-id-published-by-nautacloud>": { "name": "<display name>" } }
+      "settings": { "baseURL": "https://<another-host>/v1" }
     }
   }
 }
 ```
 
-Only the models you list exist; NautaCode does not guess model ids or prices.
+## What is tested / Lo que se prueba
 
-## What is tested without the real service / Lo que se prueba sin el servicio real
-
-`packages/ai/test/nautacloud-contract.test.ts` runs a local fake endpoint (the harness from `docs/testing-faults.md`) and checks how an OpenAI-compatible provider behaves for:
+- `packages/core/test/plugin/provider-nautacloud.test.ts`: the built-in values, that the provider appears only with a key, and a chat request that carries `NAUTACLOUD_AI_KEY` as the bearer token.
+- `packages/core/test/config/nautacloud-provider.test.ts`: configuration overrides.
+- `packages/ai/test/nautacloud-contract.test.ts`: how an OpenAI-compatible provider behaves against a local fake endpoint:
 
 | Case | Behavior verified |
 |---|---|
-| Complete answer | Text returned; the configured key is sent as `Authorization: Bearer ...` |
+| Complete answer | Text returned; the key is sent as `Authorization: Bearer ...` |
 | Streaming | Text deltas arrive in order |
 | Tool call in pieces | Assembled into one call with its JSON input |
 | Rejected key (401) | Authentication failure; the key never appears in the error message |
@@ -42,6 +65,6 @@ Only the models you list exist; NautaCode does not guess model ids or prices.
 
 ## Not done / Pendiente
 
-- Sign-in and credential storage for NautaCloud (NC-002), plan, models and credits display (NC-003), and task budgets (NC-004) all need the real contract.
-- How the key is supplied in the configuration above is not documented here, because it was not verified for this provider.
-- A real-endpoint run: none was made. When the API exists, run these cases against it before announcing anything, and add its documented limits and errors.
+- A run against the real endpoint. Hazlo antes de anunciarlo.
+- Browser or device sign-in (NC-002): only an API key.
+- Plan, model catalog and remaining credits (NC-003): they need a usage API that is not defined here.

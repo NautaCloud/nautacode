@@ -8,8 +8,9 @@ Todo el backlog que no depende de la API de NautaCloud está hecho y `0.1.0-rc.1
 
 | Issue | Estado | Qué falta |
 |---|---|---|
-| NC-001 provider NautaCloud (#1) | Abierta | La API de NautaCloud AI se pospone. Hay pruebas de contrato contra un servidor falso (#67); falta el contrato real |
-| NC-002 inicio de sesión (#2), NC-003 plan y créditos (#3) | Abierta, bloqueada | Dependen del contrato de la API de NautaCloud |
+| NC-001 provider NautaCloud (#1) | Abierta | Proveedor integrado y marcado experimental, probado contra un servidor falso; falta verificarlo contra la API real |
+| NC-002 inicio de sesión (#2) | Abierta | Hay clave API (`auth login`, `/connect`, `NAUTACLOUD_AI_KEY`); falta decidir si habrá inicio por navegador |
+| NC-003 plan y créditos (#3) | Abierta, bloqueada | Depende de una API de uso y créditos de NautaCloud |
 | NC-029 español completo (#32) | Abierta | La interfaz se traduce solo en parte (`docs/language.md`); quedan unas 900 cadenas de la TUI y la ayuda de la CLI. No bloquea la v1 |
 
 Cerradas desde el 2026-12-21, con su evidencia: #19 #25 #32 #4 #5 #6 #7 #8 #9 #10 #13 #14 #15 #16 #17 #18 #27 #28 #29 #30 #31 #33 #34 #35 #36 #38 #40 #42 #70 #90 #91 #92 #93 #94 (y #11 y #26 como decisiones de producto). Los PRs están en el historial de `dev` (#80 a #119).
