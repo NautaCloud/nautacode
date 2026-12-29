@@ -50,7 +50,7 @@ Cada función, con sus variables de ajuste, está en [docs/](docs/).
 2. `/connect` para elegir el proveedor y `/models` para el modelo.
 3. Describe la tarea y revisa los permisos antes de aprobar.
 
-Funciona con proveedores remotos compatibles. NautaCloud AI todavía no está disponible.
+Funciona con proveedores remotos compatibles. El soporte de NautaCloud AI está incluido pero es experimental: el servicio aún no se ha verificado ([detalles](docs/nautacloud.md)).
 
 ## Configuración para una mala conexión
 
@@ -81,7 +81,7 @@ NAUTACODE_LOW_POWER=1            # menos animación y refresco
 
 **¿Cuánto cuesta?** NautaCode es gratuito y no pide suscripción. Tu proveedor de modelos puede cobrar por las solicitudes, reintentos incluidos.
 
-**¿Qué proveedores funcionan?** Los remotos compatibles que admite la capa de proveedores heredada de OpenCode. NautaCloud AI llegará cuando su API esté lista.
+**¿Qué proveedores funcionan?** Los remotos compatibles que admite la capa de proveedores heredada de OpenCode. NautaCloud AI es experimental hasta verificarlo contra el servicio real.
 
 **¿Funciona sin internet?** El agente necesita el modelo para decidir cada paso, así que no. Lo que hace NautaCode es esperar, reintentar y retomar la sesión cuando vuelve la conexión, sin perder lo que llevabas.
 
@@ -97,7 +97,7 @@ NAUTACODE_LOW_POWER=1            # menos animación y refresco
 
 ## Pendiente
 
-- NautaCloud AI como proveedor, cuando su API esté lista ([docs/nautacloud.md](docs/nautacloud.md)).
+- NautaCloud AI verificado contra el servicio real, más plan y créditos ([docs/nautacloud.md](docs/nautacloud.md)).
 - Traducción completa al español: hoy faltan la salida del modelo, los mensajes de los proveedores y la interfaz `mini` ([docs/language.md](docs/language.md)).
 - Ejecutar y corregir las plataformas que están publicadas sin ejecutar.
 

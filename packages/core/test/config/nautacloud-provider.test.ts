@@ -10,9 +10,8 @@ import { Provider } from "@opencode/core/provider"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "../plugin/fixture"
 
-// NC-001: until NautaCloud's API contract exists, NautaCloud AI is configured like any OpenAI-compatible provider.
-// This pins the configuration documented in docs/nautacloud.md. Ids and URLs below are placeholders for the shape,
-// not real NautaCloud values.
+// NC-001: the built-in NautaCloud AI provider (plugin/provider/nautacloud.ts) is overridden by configuration. This pins
+// the configuration documented in docs/nautacloud.md. The URL below is a placeholder.
 
 const it = testEffect(PluginTestLayer)
 const decode = Schema.decodeUnknownSync(Info)
@@ -24,7 +23,7 @@ const load = Effect.fn(function* (entries: Entry[]) {
 })
 
 describe("NautaCloud AI as an OpenAI-compatible provider", () => {
-  it.effect("is available from configuration with a base URL and no built-in model list", () =>
+  it.effect("takes the base URL, key and model from configuration", () =>
     Effect.gen(function* () {
       const models = yield* Model.Service
       const providers = yield* Provider.Service
@@ -36,19 +35,27 @@ describe("NautaCloud AI as an OpenAI-compatible provider", () => {
               nautacloud: {
                 name: "NautaCloud AI",
                 package: "@opencode/ai/providers/openai-compatible",
-                options: { baseURL: "https://api.nautacloud.example/v1" },
-                models: { "placeholder-model": { name: "Placeholder model" } },
+                settings: { baseURL: "https://api.nautacloud.example/v1", apiKey: "fixture-key" },
+                models: {
+                  ergo: {
+                    name: "Ergo",
+                    capabilities: { tools: true, input: ["text"], output: ["text"] },
+                    limit: { context: 128000, output: 32000 },
+                  },
+                },
               },
             },
           }),
         }),
       ])
-      const model = yield* models.get(Provider.ID.make("nautacloud"), Model.ID.make("placeholder-model"))
+      const model = yield* models.get(Provider.ID.make("nautacloud"), Model.ID.make("ergo"))
       expect(model).toBeDefined()
       expect(model?.providerID).toBe(Provider.ID.make("nautacloud"))
       const provider = yield* providers.get(Provider.ID.make("nautacloud"))
       expect(provider?.name).toBe("NautaCloud AI")
-      // Nothing is invented: only the model the user configured exists.
+      expect(provider?.settings?.baseURL).toBe("https://api.nautacloud.example/v1")
+      expect(model?.limit).toEqual({ context: 128000, output: 32000 })
+      // Only the listed model exists.
       expect(yield* models.get(Provider.ID.make("nautacloud"), Model.ID.make("not-configured"))).toBeUndefined()
     }),
   )
