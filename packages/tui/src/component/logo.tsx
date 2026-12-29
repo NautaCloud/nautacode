@@ -4,6 +4,7 @@ import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { useTheme } from "../context/theme"
 import { tint } from "../theme/color"
 import { go, logo } from "../logo"
+import { wordmark, wordmarkWidth, type WordmarkColor } from "../wordmark"
 
 // Brand red from docs/BRAND.md: the drop in the logo, used here for the cursor.
 const BRAND_RED = RGBA.fromHex("#FF442B")
@@ -67,9 +68,38 @@ export function Logo() {
     })
   }
 
+  const big = wordmark()
+  const paint = (color: WordmarkColor | undefined) =>
+    color === "blue"
+      ? theme.text.action.primary.selected
+      : color === "red"
+        ? BRAND_RED
+        : color
+          ? theme.text.base
+          : undefined
+
   return (
     <box>
-      {dimensions().height < 12 ? null : dimensions().width < 22 ? (
+      {dimensions().height >= 28 && dimensions().width >= wordmarkWidth + 4 ? (
+        <>
+          <For each={big}>
+            {(row) => (
+              <box flexDirection="row">
+                <For each={row}>
+                  {(cell) => (
+                    <text fg={paint(cell.fg)} bg={paint(cell.bg)} selectable={false}>
+                      {cell.char}
+                    </text>
+                  )}
+                </For>
+              </box>
+            )}
+          </For>
+          <text fg={theme.text.muted} selectable={false}>
+            Built to keep going.
+          </text>
+        </>
+      ) : dimensions().height < 12 ? null : dimensions().width < 22 ? (
         <For each={go.right.slice(1)}>
           {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
         </For>

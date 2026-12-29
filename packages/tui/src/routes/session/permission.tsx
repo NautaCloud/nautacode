@@ -327,7 +327,7 @@ function RejectPrompt(props: {
           <text fg={theme.text.base}>{tr("Reject permission")}</text>
         </box>
         <box paddingLeft={1}>
-          <text fg={theme.text.muted}>{tr("Tell OpenCode what to do differently")}</text>
+          <text fg={theme.text.muted}>{tr("Tell NautaCode what to do differently")}</text>
         </box>
       </box>
       <box

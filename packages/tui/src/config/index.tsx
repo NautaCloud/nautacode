@@ -257,7 +257,7 @@ export const Info = Schema.Struct({
   }),
   animations: Schema.optional(Schema.Boolean).annotate({ description: tr("Enable interface animations") }),
   highlights: Schema.optional(Schema.Boolean).annotate({
-    description: tr("Show the release highlights once after OpenCode updates"),
+    description: tr("Show the release highlights once after NautaCode updates"),
   }),
   mouse: Schema.optional(Schema.Boolean).annotate({ description: tr("Enable terminal mouse capture") }),
   cursor: Schema.optional(Cursor),

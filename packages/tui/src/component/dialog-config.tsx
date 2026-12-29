@@ -34,7 +34,7 @@ export const settings: Setting[] = [
     category: "Appearance",
     path: ["theme", "name"],
     description: tr("Color theme used across the interface"),
-    default: "opencode",
+    default: "nautacode",
     keywords: ["color scheme", "colors"],
     open: (dialog) =>
       dialog.replace(() => (
