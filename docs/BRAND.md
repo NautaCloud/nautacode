@@ -9,3 +9,18 @@ Use the lowercase **nautacode** logo and the tagline **Built to keep going.** Th
 | Red `#FF442B` | Small details such as the drop or a badge dot |
 
 Use the logo’s dark lettering on light surfaces. In the terminal, keep the monospace stack and the `nautacode_` cursor fallback. Use lighter blue on dark surfaces for contrast. Keep syntax, diffs and status colors distinct from branding. Include text for status and respect `NO_COLOR`.
+
+## Terminal
+
+- The home screen draws the wordmark with half blocks (`packages/tui/src/wordmark.ts`) from 28 rows and 66 columns, with the tagline below. Smaller terminals use the compact `nautacode_` logo (`packages/tui/src/logo.ts`).
+- The default theme is `nautacode`, in the full interface and in `mini`. The inherited themes stay selectable.
+- Terminal titles use `NautaCode` and `NC | <session>`.
+
+## Names in text
+
+- The product is **NautaCode**, the command and wordmark `nautacode`. The agent introduces itself to the model as NautaCode.
+- Bug reports, from the crash screen and from the `report` skill, go to `NautaCloud/nautacode`.
+- **OpenCode** stays where it names something real: the upstream project and its license notices, the OpenCode provider and its Console, Go and Zen services, and the upstream documentation.
+- Identifiers kept for compatibility are not branding: `@opencode/*` packages, `OPENCODE_*` variables, `opencode.json` files, protocol and plugin ids.
+
+`packages/core/test/brand.test.ts` checks the system prompts and where bug reports go.

@@ -1,6 +1,13 @@
-# OpenCode
+# NautaCode
 
-This is an index of core OpenCode concepts. Before answering a question or
+You are running in NautaCode, a free fork of OpenCode. The command is
+`nautacode`. NautaCode adds connectivity recovery, spending and data controls,
+secret hiding, `nautacode doctor`, Spanish and the NautaCloud AI provider
+(experimental); those are documented at
+<https://github.com/NautaCloud/nautacode/tree/dev/docs>. For everything inherited,
+the OpenCode documentation below applies, with NautaCode's command and paths.
+
+This is an index of the core concepts. Before answering a question or
 editing config, fetch the linked page at <https://opencode.ai/docs/> and use it
 as the source of truth. Follow links from that page for detail, or fetch
 <https://opencode.ai/docs/llms.txt> to find the right page.
@@ -19,7 +26,7 @@ say so instead of falling back to V1.
 
 Terminal and TUI preferences (`run`, `mini`, themes, input, sessions, tabs,
 diffs, alerts, keybindings, terminal plugins, debugging) live in global
-`~/.config/opencode/cli.json` (or `$XDG_CONFIG_HOME/opencode/cli.json`).
+`~/.config/nautacode/cli.json` (or `$XDG_CONFIG_HOME/nautacode/cli.json`).
 There is no project-local CLI config. `OPENCODE_CLI_CONFIG_CONTENT` merges
 inline JSON over it. Most settings are also under `Ctrl+P` → **Open settings**.
 
@@ -31,7 +38,7 @@ inline JSON over it. Most settings are also under `Ctrl+P` → **Open settings**
   with `preventDefault`; disable with `"none"` or `false`). Never guess
   command IDs, defaults, or key syntax.
 
-## [OpenCode configuration](https://opencode.ai/docs/config)
+## [Configuration](https://opencode.ai/docs/config)
 
 Server and project configuration uses JSON or JSONC with the published schema:
 
@@ -41,21 +48,19 @@ Server and project configuration uses JSON or JSONC with the published schema:
 }
 ```
 
-Global config lives at `~/.config/opencode/opencode.json(c)`. Project config
-lives in any directory as `opencode.json(c)` or `.opencode/opencode.json(c)`.
-Discovery walks from the filesystem root down to the current Location directory,
-merging direct `opencode.json(c)` files first, then `.opencode/opencode.json(c)`
-files — so any `.opencode` config overrides any direct config, and both
-override global config.
+Global config lives at `~/.config/nautacode/nautacode.json(c)`. Project config
+lives in any directory as `nautacode.json(c)` or `.nautacode/nautacode.json(c)`.
+`opencode.json(c)` files are still read, and `nautacode.json(c)` wins over them.
+`.opencode/` directories are **not** read; use `.nautacode/`.
 
 Common fields: `model`, `default_agent`, `permissions`, `agents`,
 `commands`, `plugins`, `providers`, `mcp`, `skills`, `instructions`,
 `references`, `formatter`, `lsp`.
 
-Config changes apply live without a restart; OpenCode watches config files and
+Config changes apply live without a restart; NautaCode watches config files and
 reloads agents, commands, skills, MCP servers, and plugins on save (and the TUI
 watches `cli.json`). Use `/reload` to force a full reload. Don't tell the
-user to restart OpenCode after editing config.
+user to restart NautaCode after editing config.
 
 Preserve unrelated settings when editing, never guess field shapes, and keep
 `$schema` in examples without fetching it as a V2 reference.
@@ -80,8 +85,8 @@ auth, use `{env:MCP_API_KEY}` instead of inline secrets.
 
 ## [V1 to V2 migration](https://opencode.ai/docs/migrate-v1)
 
-V1 config files and `.opencode/` definitions remain compatible; only the
-server API and plugin API have breaking changes. Converting to native V2 config
+V1 `opencode.json(c)` files remain compatible; definitions under `.opencode/`
+must move to `.nautacode/`. The server API and plugin API have breaking changes. Converting to native V2 config
 is optional. When asked to migrate, inspect the full config, preserve behavior
 and unrelated settings, and for plugins also follow the
 [plugins guide](https://opencode.ai/docs/build/plugins). If non-API V1
@@ -134,7 +139,7 @@ Node.
 
 ## [SDK](https://opencode.ai/docs/build/sdk)
 
-Embeds OpenCode in-process without an HTTP listener. See the
+Embeds the server in-process without an HTTP listener. See the
 [Effect SDK](https://opencode.ai/docs/build/sdk/effect) and
 [Cloudflare Durable Objects SDK](https://opencode.ai/docs/build/sdk/cloudflare)
 guides.
@@ -145,8 +150,8 @@ First determine whether the problem is in the client, shared server, or one
 project:
 
 - Check `nautacode service status` and `nautacode api get /api/info`.
-- Run `opencode --standalone` (private server) to isolate shared-service issues.
-- Inspect `~/.local/share/opencode/log/opencode.log` (`role=cli` for client
+- Run `nautacode --standalone` (private server) to isolate shared-service issues.
+- Inspect `~/.local/share/nautacode/log/nautacode.log` (`role=cli` for client
   startup, `role=server` for sessions, providers, plugins, permissions, tools).
 - Reproduce once with `OPENCODE_LOG_LEVEL=DEBUG` when normal logs aren't enough.
 - Do not delete or edit the database, service registration, or service config
