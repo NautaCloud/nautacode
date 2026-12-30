@@ -109,7 +109,9 @@ export function PromptFooter(props: {
               attributes={interactive() ? 0 : TextAttributes.DIM}
               flexShrink={0}
             >
-              {shortcut("agent.cycle")}{" "}
+              <span style={interactive() ? { fg: props.context.theme.text.action.primary.selected } : {}}>
+              {shortcut("agent.cycle")}
+            </span>{" "}
               <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>{tr("agents")}</span>
             </text>
           </Match>
@@ -121,7 +123,9 @@ export function PromptFooter(props: {
             wrapMode="none"
             flexShrink={0}
           >
-            {shortcut("command.palette.show")}{" "}
+            <span style={interactive() ? { fg: props.context.theme.text.action.primary.selected } : {}}>
+              {shortcut("command.palette.show")}
+            </span>{" "}
             <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>{tr("commands")}</span>
           </text>
         </Show>

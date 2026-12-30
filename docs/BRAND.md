@@ -12,8 +12,8 @@ Use the logo’s dark lettering on light surfaces. In the terminal, keep the mon
 
 ## Terminal
 
-- The home screen draws the wordmark with half blocks (`packages/tui/src/wordmark.ts`) from 28 rows and 66 columns, with the tagline below. Smaller terminals use the compact `nautacode_` logo (`packages/tui/src/logo.ts`).
-- The default theme is `nautacode`, in the full interface and in `mini`. The inherited themes stay selectable.
+- The home screen draws the wordmark with half blocks (`packages/tui/src/wordmark.ts`) from 28 rows and 66 columns, with the tagline centered below. It is upright, unlike the image logo: an italic at this size breaks the letters. Smaller terminals use the compact `nautacode_` logo (`packages/tui/src/logo.ts`).
+- The default theme is `nautacode`, in the full interface and in `mini`. Its surfaces are shades of navy, and text, secondary text and syntax keep at least 4.5:1 contrast on them (`packages/tui/test/theme/nautacode-contrast.test.ts`). Brand blue marks keys, headings and list bullets. The inherited themes stay selectable.
 - Terminal titles use `NautaCode` and `NC | <session>`.
 
 ## Names in text

@@ -95,9 +95,17 @@ export function Logo() {
               </box>
             )}
           </For>
-          <text fg={theme.text.muted} selectable={false}>
-            Built to keep going.
-          </text>
+          <box width={wordmarkWidth} flexDirection="row" justifyContent="center" gap={1} paddingTop={1}>
+            <text fg={theme.text.action.primary.selected} selectable={false}>
+              ──
+            </text>
+            <text fg={theme.text.muted} selectable={false}>
+              Built to keep going.
+            </text>
+            <text fg={theme.text.action.primary.selected} selectable={false}>
+              ──
+            </text>
+          </box>
         </>
       ) : dimensions().height < 12 ? null : dimensions().width < 22 ? (
         <For each={go.right.slice(1)}>

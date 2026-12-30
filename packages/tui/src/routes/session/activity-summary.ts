@@ -4,6 +4,7 @@ import type {
   SessionMessageAssistantTool,
   SessionMessageInfo,
 } from "@opencode/client"
+import { detect, type Lang } from "../../util/i18n"
 import { canonicalToolName, executeCalls } from "../../util/tool-display"
 import { visitEntries } from "./anchor-view"
 import { instructionPaths, type PartRef, type SessionEntry, type SessionNode } from "./grouping/session"
@@ -44,12 +45,35 @@ export function summarizeActivity(
 }
 
 /** Status for a running item, independent of its details, so it doesn't flicker as they arrive. */
-export function busyLabel(part: Item["part"]) {
-  if (part.type === "reasoning") return "Thinking…"
+export function busyLabel(part: Item["part"], lang: Lang = detect()) {
+  if (part.type === "reasoning") return lang === "es" ? "Pensando…" : "Thinking…"
   const name = canonicalToolName(part.name)
   const noun = name === "shell" ? "command" : name === "execute" ? "code" : name
-  return `${part.state.status === "streaming" ? "Preparing" : "Running"} ${noun}…`
+  const preparing = part.state.status === "streaming"
+  if (lang !== "es") return `${preparing ? "Preparing" : "Running"} ${noun}…`
+  const spanish = noun === "command" ? "comando" : noun === "code" ? "código" : noun
+  return `${preparing ? "Preparando" : "Ejecutando"} ${spanish}…`
 }
+
+// Singular and plural of each counted thing.
+const NOUNS = {
+  en: {
+    command: ["command", "commands"],
+    edit: ["edit", "edits"],
+    thought: ["thought", "thoughts"],
+    read: ["read", "reads"],
+    tool: ["tool", "tools"],
+    instruction: ["instruction", "instructions"],
+  },
+  es: {
+    command: ["comando", "comandos"],
+    edit: ["edición", "ediciones"],
+    thought: ["razonamiento", "razonamientos"],
+    read: ["lectura", "lecturas"],
+    tool: ["herramienta", "herramientas"],
+    instruction: ["instrucción", "instrucciones"],
+  },
+} as const
 
 /**
  * Low verbosity's activity summary, e.g. "3 commands, 1 edit, 2 thoughts, 4 reads".
@@ -58,7 +82,12 @@ export function busyLabel(part: Item["part"]) {
  * Instructions count distinct loaded files, matching the instruction subgroup.
  * Once a later row closes the group, its thoughts count as finished, as in Medium.
  */
-export function activitySummary(items: readonly Item[], instructions: number, closed = false) {
+export function activitySummary(
+  items: readonly Item[],
+  instructions: number,
+  closed = false,
+  lang: Lang = detect(),
+) {
   const counts = { command: 0, edit: 0, thought: 0, read: 0, tool: 0, instruction: instructions }
   items.forEach((item) => {
     if (item.part.type === "reasoning") {
@@ -88,7 +117,7 @@ export function activitySummary(items: readonly Item[], instructions: number, cl
   return {
     label: Object.entries(counts)
       .filter(([, count]) => count > 0)
-      .map(([name, count]) => `${count} ${name}${count === 1 ? "" : "s"}`)
+      .map(([name, count]) => `${count} ${NOUNS[lang][name as keyof typeof counts][count === 1 ? 0 : 1]}`)
       .join(", "),
     active: items.some((item) => isActive(item, closed)),
   }
