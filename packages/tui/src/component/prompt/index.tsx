@@ -9,10 +9,11 @@ import {
   stripAnsiSequences,
   type KeyEvent,
 } from "@opentui/core"
+import { hidesModelName } from "../../util/model-name"
 import { createEffect, createMemo, onMount, createSignal, onCleanup, on, Show, Switch, Match, For } from "solid-js"
 import path from "path"
 import { useLocal } from "../../context/local"
-import { useTheme, useThemes } from "../../context/theme"
+import { useBrand, useTheme, useThemes } from "../../context/theme"
 import { tint } from "../../theme/color"
 import { createAnimatable, tween } from "../../ui/animation"
 import { EmptyBorder, SplitBorder } from "../../ui/border"
@@ -1717,6 +1718,7 @@ export function Prompt(props: PromptProps) {
 
   // Keep the last resolved prompt display visible while destination catalogs load;
   // availability and submission still use the live location-scoped catalog.
+  const brand = useBrand()
   const promptDisplay = createMemo<{
     agentLabel: string | undefined
     agentColor: RGBA | undefined
@@ -1736,11 +1738,13 @@ export function Prompt(props: PromptProps) {
 
       const agent = local.agent.current()
       const model = local.model.parsed()
+      // With the model name hidden, the service's name takes its place.
+      const service = hidesModelName(local.model.current()?.providerID)
       return {
         agentLabel: agent ? Locale.titlecase(agent.id) : undefined,
         agentColor: agent ? local.agent.color(agent.id) : undefined,
-        modelLabel: model.model,
-        providerLabel: model.provider,
+        modelLabel: service ? model.provider : model.model,
+        providerLabel: service ? "" : model.provider,
         variant: local.model.variant.current(),
       }
     },
@@ -1799,10 +1803,10 @@ export function Prompt(props: PromptProps) {
     const value = (() => {
       if (store.mode === "shell") {
         if (!shell().length) return undefined
-        return `Run a command… "${shell()[store.placeholder % shell().length]}"`
+        return `${tr("Run a command")}… "${shell()[store.placeholder % shell().length]}"`
       }
       if (!list().length) return undefined
-      return `Ask anything… "${list()[store.placeholder % list().length]}"`
+      return `${tr("Ask anything")}… "${list()[store.placeholder % list().length]}"`
     })()
     if (!value) return undefined
     const width = dimensions().width < 44 ? dimensions().width - 5 : Math.min(75, dimensions().width - 4) - 5
@@ -2087,6 +2091,7 @@ export function Prompt(props: PromptProps) {
           <box
             height={1}
             border={["bottom"]}
+            marginRight={brand() && promptBg().a !== 0 ? 2 : 0}
             borderColor={promptBg()}
             customBorderChars={
               promptBg().a !== 0

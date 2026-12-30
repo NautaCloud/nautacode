@@ -387,6 +387,11 @@ const themeContext = createSimpleContext({
 export function useThemes() {
   return themeContext.use().themes
 }
+/** Whether the NautaCode theme is in use: its decorations (component/brand.tsx) stay off the other themes. */
+export function useBrand() {
+  const themes = useThemes()
+  return () => themes.selected === "nautacode"
+}
 export function useTheme(): ComponentTheme {
   return themeContext.use().current
 }

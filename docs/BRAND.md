@@ -12,8 +12,8 @@ Use the logo’s dark lettering on light surfaces. In the terminal, keep the mon
 
 ## Terminal
 
-- The home screen draws the wordmark with half blocks (`packages/tui/src/wordmark.ts`) from 28 rows and 66 columns, with the tagline below. Smaller terminals use the compact `nautacode_` logo (`packages/tui/src/logo.ts`).
-- The default theme is `nautacode`, in the full interface and in `mini`. The inherited themes stay selectable.
+- The home screen draws the wordmark with half blocks (`packages/tui/src/wordmark.ts`) from 28 rows and 66 columns, with the tagline centered below. It is upright, unlike the image logo: an italic at this size breaks the letters. Smaller terminals use the compact `nautacode_` logo (`packages/tui/src/logo.ts`).
+- The default theme is `nautacode`, in the full interface and in `mini`. Its surfaces come from the website, and text, secondary text and syntax keep at least 4.5:1 contrast on them (`packages/tui/test/theme/nautacode-contrast.test.ts`).  The inherited themes stay selectable.
 - Terminal titles use `NautaCode` and `NC | <session>`.
 
 ## Names in text
@@ -24,3 +24,7 @@ Use the logo’s dark lettering on light surfaces. In the terminal, keep the mon
 - Identifiers kept for compatibility are not branding: `@opencode/*` packages, `OPENCODE_*` variables, `opencode.json` files, protocol and plugin ids.
 
 `packages/core/test/brand.test.ts` checks the system prompts and where bug reports go.
+
+## Terminal decorations
+
+The `nautacode` theme uses only the colors of the NautaCloud website (a test enforces it). Light mode is white with brand blue `#101B9B` text and borders and `#F5F6FF` panels; dark mode is the reverse, brand blue with white. The website's form green and error red appear only for success, errors and diffs. Orange `#F0A300` is a detail: the wordmark's offset shadow and the activity marker, plus headings in dark mode, never text on white. The wordmark is one color, blue or white, with the red drop. The TUI also borrows the website's shapes: a stepped cut at the bottom right corner of panels, a red rule under the tabs and over dialogs, and small red squares. Other themes show none of this.

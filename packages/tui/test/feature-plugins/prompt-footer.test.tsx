@@ -17,6 +17,7 @@ test("prompt footer separates simultaneous subagent, shell, and usage status", a
       text: {
         base: color,
         muted: subdued,
+        action: { primary: { selected: color, disabled: subdued } },
       },
     },
     keymap: {
@@ -92,6 +93,7 @@ test("prompt footer can hide details", async () => {
       text: {
         base: color,
         muted: color,
+        action: { primary: { selected: color, disabled: color } },
       },
     },
     keymap: {
@@ -165,7 +167,7 @@ test("prompt footer can hide shortcut hints", async () => {
   const color = RGBA.fromInts(200, 200, 200)
   const context = {
     location: { directory: "/workspace" },
-    theme: { text: { base: color, muted: color } },
+    theme: { text: { base: color, muted: color, action: { primary: { selected: color, disabled: color } } } },
     keymap: {
       shortcuts: (id: string) => {
         if (id === "command.palette.show") return ["ctrl+p"]
@@ -234,6 +236,7 @@ test("prompt footer shows the session's goal without its objective and opens it 
         base: RGBA.fromInts(200, 200, 200),
         muted,
         feedback: { warning: { base: warning }, success: { base: muted } },
+        action: { primary: { selected: muted, disabled: muted } },
       },
     },
     keymap: { shortcuts: () => [] },
@@ -313,7 +316,7 @@ test("prompt footer counts scripts, subagents with jobs, and shells and opens th
   }
   const context = {
     location: { directory: "/workspace" },
-    theme: { text: { base: color, muted: color } },
+    theme: { text: { base: color, muted: color, action: { primary: { selected: color, disabled: color } } } },
     keymap: {
       shortcuts: (id: string) => (id === "session.child.first" ? ["ctrl+j"] : []),
       dispatch: (id: string, input?: string) => dispatched.push([id, input]),

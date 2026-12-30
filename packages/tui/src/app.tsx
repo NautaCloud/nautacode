@@ -1,4 +1,5 @@
 import { existsSync } from "fs"
+import { BrandRule } from "./component/brand"
 import path from "path"
 import { render, useRenderer } from "@opentui/solid"
 import { useTerminalDimensions } from "./util/terminal-dimensions"
@@ -86,7 +87,7 @@ import { createPaneResize } from "./ui/pane-resize"
 import { PaneResizeHandle } from "./ui/pane-resize-handle"
 import { clickedLink } from "./ui/link"
 import { ThemeErrorToast } from "./component/theme-error-toast"
-import { createThemeSource, ThemeProvider, useTheme, useThemes } from "./context/theme"
+import { useBrand, createThemeSource, ThemeProvider, useTheme, useThemes } from "./context/theme"
 import { Home } from "./routes/home"
 import { PromptHistoryProvider } from "./prompt/history"
 import { FrecencyProvider } from "./prompt/frecency"
@@ -513,6 +514,7 @@ function App() {
   const dialog = useDialog()
   const local = useLocal()
   const sessionTabs = useSessionTabs()
+  const brand = useBrand()
   const media = useMedia()
   const panels = usePanel()
   const keymap = Keymap.use()
@@ -1287,7 +1289,8 @@ function App() {
       },
       {
         name: "app.toggle.diffwrap",
-        title: (config.data.diffs?.wrap ?? "word") === "word" ? tr("Disable diff wrapping") : tr("Enable diff wrapping"),
+        title:
+          (config.data.diffs?.wrap ?? "word") === "word" ? tr("Disable diff wrapping") : tr("Enable diff wrapping"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1482,6 +1485,9 @@ function App() {
             <box flexGrow={1} minHeight={0} flexDirection="column">
               <Show when={tabsVisible() && !tabsVertical()}>
                 <SessionTabs />
+                <Show when={brand()}>
+                  <BrandRule />
+                </Show>
               </Show>
               <Switch>
                 <Match when={route.data.type === "home"}>

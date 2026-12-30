@@ -32,6 +32,7 @@ export const es: Readonly<Record<string, string>> = {
   "Archived session": "Sesión archivada",
   "Ask a side question": "Hacer una pregunta aparte",
   "Ask anything": "Pregunta lo que quieras",
+  "Run a command": "Ejecuta un comando",
   "Asking questions…": "Haciendo preguntas…",
   "Attachment does not exist": "El adjunto no existe",
   "Attachment exceeds the local file limit": "El adjunto supera el límite de archivos locales",
