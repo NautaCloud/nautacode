@@ -21,9 +21,9 @@ Each entry is a seed for a complete GitHub issue. Expand the implementation note
 
 #### [NC-003](https://github.com/NautaCloud/nautacode/issues/3) — Display account plan, model catalog and remaining credits
 - Labels: `area:integration`, `area:ux`, `priority:P1`; depends on NC-001 and the usage API contract.
-- Goal: present verified NautaCloud Plus/Pro entitlements, available models and credits in the TUI.
+- Goal: present the verified NautaCloud AI permission and subscription state, available models and credits in the TUI. AI is paid apart from the plans.
 - Acceptance: values come from the provider, show stale/offline state when unavailable, never fabricate balances, and refresh without excessive polling; handle no subscription and exhausted credits gracefully; no separate AI Lite/Max plans in client UI. Model IDs and rates must not be hardcoded before contract confirmation.
-- Tests: fixture responses for Plus, Pro, unavailable API, stale data and exhausted balance.
+- Tests: fixture responses for an active subscription, no subscription, no permission, unavailable API, stale data and exhausted balance.
 
 #### [NC-004](https://github.com/NautaCloud/nautacode/issues/4) — Add task-level inference budgets and spending controls
 - Labels: `area:budget`, `priority:P1`; depends on NC-003.

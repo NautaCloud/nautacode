@@ -1,8 +1,10 @@
 # NautaCloud AI as a provider / NautaCloud AI como proveedor
 
-Status (2026-12-29): **experimental, not verified against the real service.** NautaCode includes the provider, but `ai.nautacloud.net` did not resolve in DNS when it was added, so every check ran against a local fake. Do not treat it as available until that changes.
+Status (2026-12-29): **experimental, not yet run with a key against the real service.** `https://ai.nautacloud.net/v1` is online and rejects requests without a key. Everything else was checked against a local fake. Do not treat it as verified until a real run passes.
 
-Estado: **experimental, sin verificar contra el servicio real.** NautaCode incluye el proveedor, pero `ai.nautacloud.net` no resolvia en DNS cuando se agrego, asi que todo se probo contra un servidor falso local. No lo des por disponible hasta que eso cambie.
+Estado: **experimental, todavia sin probar con clave contra el servicio real.** `https://ai.nautacloud.net/v1` esta en linea y rechaza las peticiones sin clave. Todo lo demas se probo contra un servidor falso local. No lo des por verificado hasta que pase una prueba real.
+
+AI is paid apart from the NautaCloud plans and needs account approval: see <https://docs.nautacloud.net/ai>. AI se paga aparte de los planes de NautaCloud y requiere que aprueben tu cuenta.
 
 NautaCloud AI is optional. NautaCode is free and works with other providers without it.
 
@@ -32,6 +34,25 @@ La clave guardada con `auth login` queda en la base de datos local de NautaCode,
 
 With no prices, a cost budget cannot see this spend; use a token budget (`docs/budgets.md`). Sin precios, un presupuesto en dolares no ve este gasto; usa uno en tokens.
 
+The service advertises a 1,000,000-token context. NautaCode keeps 128,000, which also bounds what one call can spend. El servicio anuncia 1.000.000 tokens de contexto; NautaCode deja 128.000, lo que ademas limita lo que puede gastar una llamada.
+
+## Errors and costs / Errores y costos
+
+Read from the service's source code on 2026-12-29 and tested against a local fake. Leido del codigo del servicio y probado contra un servidor falso.
+
+| Response / Respuesta | NautaCode |
+|---|---|
+| 401 `invalid_api_key` | Stops. Check the key / Se detiene. Revisa la clave |
+| 402 `permission_required`, `subscription_required` | Stops / Se detiene |
+| 429 `credits_exhausted` | Stops, no retry / Se detiene, sin reintentar |
+| 429 `too_many_requests`, `model_busy` | Waits `retry-after` and retries / Espera y reintenta |
+| 503 `service_paused`, 502, 504 | Retries with backoff / Reintenta con espera creciente |
+| 400, 413 | Not retried as is / No se reintenta tal cual |
+
+- `credits_exhausted` can appear **with credits left**: before each call the service reserves the worst case. Puede aparecer **con saldo**: el servicio reserva el peor caso antes de cada llamada.
+- A cancelled or interrupted call may be charged. Una llamada cancelada o cortada puede cobrarse.
+- The request body is limited to 2,000,000 bytes. El cuerpo de la peticion admite 2.000.000 bytes como maximo.
+
 ## Override / Cambiar valores
 
 Configuration wins over the built-in values, for example to point at another URL:
@@ -60,11 +81,13 @@ Configuration wins over the built-in values, for example to point at another URL
 | Rejected key (401) | Authentication failure; the key never appears in the error message |
 | Throttling (429 with `Retry-After: 7`) | Rate-limit failure carrying 7000 ms |
 | Service unavailable (503) | A retryable failure, not an authentication failure |
+| The service's 400, 402, 413, 429, 502 and 503 bodies | Classified as above, keeping the service's message |
+| Error in the middle of a stream | The call fails; keep-alive comments are ignored |
 | Malformed stream | An error, not invented text |
 | Connection cut in the middle of a tool call | An error, and the half-received call is **never emitted**, so it cannot run |
 
 ## Not done / Pendiente
 
-- A run against the real endpoint. Hazlo antes de anunciarlo.
-- Browser or device sign-in (NC-002): only an API key.
-- Plan, model catalog and remaining credits (NC-003): they need a usage API that is not defined here.
+- A run with a key against the real endpoint. Hazlo antes de anunciarlo.
+- Browser or device sign-in (NC-002): only an API key. The service offers no other sign-in.
+- Plan, model catalog and remaining credits (NC-003): the service does not let an API key read them yet.

@@ -79,7 +79,7 @@ Usa `/new` para otra tarea, `/sessions` para reabrir una conversación guardada 
 
 NautaCode no requiere suscripción. Tú eliges un proveedor remoto compatible y un modelo al que tengas acceso. Tu proveedor puede cobrar por las solicitudes al modelo, incluidos los reintentos.
 
-NautaCloud AI es un proveedor opcional incluido en las suscripciones NautaCloud Plus y Pro. <<Incluir solo cuando NC-001 y NC-002 estén publicados y la disponibilidad esté verificada.>> La disponibilidad y los términos de cada proveedor dependen de tu ubicación. Revisa sus condiciones antes de usarlo. NautaCode no ayuda a eludir restricciones de proveedores.
+NautaCloud AI es un proveedor opcional, se paga aparte de los planes de NautaCloud y requiere que aprueben tu cuenta. <<Incluir solo cuando NC-001 y NC-002 estén publicados y la disponibilidad esté verificada.>> La disponibilidad y los términos de cada proveedor dependen de tu ubicación. Revisa sus condiciones antes de usarlo. NautaCode no ayuda a eludir restricciones de proveedores.
 
 ## Conectividad, privacidad y costos
 

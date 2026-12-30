@@ -79,7 +79,7 @@ Use `/new` for another task, `/sessions` to reopen a saved conversation and `/he
 
 NautaCode requires no subscription. You choose a compatible remote provider and select a model you have access to. Your provider may charge for model requests, including retries.
 
-NautaCloud AI is an optional provider available with NautaCloud Plus and Pro subscriptions. <<Include only after NC-001/NC-002 ship and availability is verified.>> Provider availability and terms depend on your location. Check your provider's terms before use. NautaCode does not help bypass provider restrictions.
+NautaCloud AI is an optional provider, paid apart from the NautaCloud plans and available after account approval. <<Include only after NC-001/NC-002 ship and availability is verified.>> Provider availability and terms depend on your location. Check your provider's terms before use. NautaCode does not help bypass provider restrictions.
 
 ## Connectivity, privacy and costs
 
