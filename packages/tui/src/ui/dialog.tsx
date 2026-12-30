@@ -98,7 +98,7 @@ export function Dialog(
         paddingTop={topGap()}
         left={0}
         top={0}
-        backgroundColor={RGBA.fromInts(0, 0, 0, 150)}
+        backgroundColor={brand() ? RGBA.fromInts(10, 18, 120, 150) : RGBA.fromInts(0, 0, 0, 150)}
       >
         <box
           ref={(value: BoxRenderable) => {

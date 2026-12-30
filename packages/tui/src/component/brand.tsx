@@ -3,9 +3,6 @@
 import { RGBA } from "@opentui/core"
 import { EmptyBorder } from "../ui/border"
 
-// The blue of "code" and the red of the drop, as in the logo files (assets/branding).
-export const BRAND_BLUE = RGBA.fromHex("#0014B0")
-export const DROP_RED = RGBA.fromHex("#FF442B")
 export const BRAND_ORANGE = RGBA.fromHex("#F0A300")
 export const BRAND_RED = RGBA.fromHex("#E8001D")
 
