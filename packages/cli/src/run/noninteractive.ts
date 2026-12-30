@@ -310,6 +310,17 @@ export async function runNonInteractivePrompt(input: Input) {
   }
 }
 
+// NautaCode's own limits (a task budget, a declined cost, data or outage question) end the turn as a success with the
+// reason only on its last assistant message. A script has to see that the model was not asked.
+const LOCAL_STOPS = new Set(["budget.exhausted", "request.declined"])
+
+function localStop(run: { messages: SessionMessageInfo[]; background: boolean }) {
+  const idle = run.messages.findIndex((message) => message.type === "idle")
+  const turn = run.background || idle < 0 ? run.messages : run.messages.slice(0, idle)
+  const error = turn.findLast((message) => message.type === "assistant")?.error
+  return error && LOCAL_STOPS.has(error.type) ? error : undefined
+}
+
 /** The run's exit code comes from here alone: the first stored idle marker after this run's prompt. */
 function finalError(
   run: { found: boolean; messages: SessionMessageInfo[]; background: boolean },
@@ -324,7 +335,7 @@ function finalError(
   const turns = run.background ? recorded : recorded.slice(0, 1)
   const final = turns.find((turn) => turn.outcome !== "succeeded") ?? turns[0]
   if (!final) return { type: "unknown", message: "Session ended without a recorded outcome" }
-  if (final.outcome === "succeeded") return
+  if (final.outcome === "succeeded") return localStop(run)
   const fallback = { type: final.outcome === "failed" ? "unknown" : "aborted", message: `Session ${final.outcome}` }
   return final.error ?? state.outcomes.find((turn) => turn.id === final.id)?.error ?? fallback
 }

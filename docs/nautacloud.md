@@ -1,8 +1,8 @@
 # NautaCloud AI as a provider / NautaCloud AI como proveedor
 
-Status (2026-12-29): **experimental, not yet run with a key against the real service.** `https://ai.nautacloud.net/v1` is online and rejects requests without a key. Everything else was checked against a local fake. Do not treat it as verified until a real run passes.
+Status (2026-12-29): **verified against the real service on macOS arm64**, with a build from `dev`. Included from `0.1.0-rc.2`. Linux and Windows have not been run against it.
 
-Estado: **experimental, todavia sin probar con clave contra el servicio real.** `https://ai.nautacloud.net/v1` esta en linea y rechaza las peticiones sin clave. Todo lo demas se probo contra un servidor falso local. No lo des por verificado hasta que pase una prueba real.
+Estado (2026-12-29): **verificado contra el servicio real en macOS arm64**, con un binario compilado desde `dev`. Incluido desde `0.1.0-rc.2`. No se ha probado en Linux ni Windows.
 
 AI is paid apart from the NautaCloud plans and needs account approval: see <https://docs.nautacloud.net/ai>. AI se paga aparte de los planes de NautaCloud y requiere que aprueben tu cuenta.
 
@@ -86,8 +86,22 @@ Configuration wins over the built-in values, for example to point at another URL
 | Malformed stream | An error, not invented text |
 | Connection cut in the middle of a tool call | An error, and the half-received call is **never emitted**, so it cannot run |
 
+## Verified against the real service / Verificado contra el servicio real
+
+2026-12-29, macOS arm64, isolated profile. En un perfil aislado.
+
+- Chat from `run` and from the terminal UI. Conversacion desde `run` y desde la TUI.
+- Agent tasks that read, edit several files and run a test. Tareas que leen, editan varios archivos y ejecutan un test.
+- A key saved with `auth login`, used without the variable, then `auth logout`. Clave guardada, usada sin la variable y cerrada.
+- Cancelling a response, continuing the session, and continuing after killing the process during a tool. Cancelar, continuar y retomar tras matar el proceso.
+- Automatic compaction, with an artificially small context. Compactacion automatica, con un contexto reducido a proposito.
+- Secret hiding, checked in the request that left the machine. Ocultar secretos, comprobado en la peticion que salio.
+- An invalid key. Una clave invalida.
+
+Rate limits, exhausted credits, a paused service and cut responses were **simulated** by a proxy in front of the real service; they were not provoked in the service. Esos fallos se **simularon** con un proxy, no se provocaron en el servicio.
+
 ## Not done / Pendiente
 
-- A run with a key against the real endpoint. Hazlo antes de anunciarlo.
+- A revoked key against the real service. Una clave revocada contra el servicio real.
 - Browser or device sign-in (NC-002): only an API key. The service offers no other sign-in.
-- Plan, model catalog and remaining credits (NC-003): the service does not let an API key read them yet.
+- Plan, model catalog and remaining credits (NC-003): the service does not let an API key read them yet. Check the balance in the dashboard.
