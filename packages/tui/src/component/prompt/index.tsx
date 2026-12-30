@@ -9,11 +9,12 @@ import {
   stripAnsiSequences,
   type KeyEvent,
 } from "@opentui/core"
+import { BRAND_ORANGE } from "../brand"
 import { hidesModelName } from "../../util/model-name"
 import { createEffect, createMemo, onMount, createSignal, onCleanup, on, Show, Switch, Match, For } from "solid-js"
 import path from "path"
 import { useLocal } from "../../context/local"
-import { useTheme, useThemes } from "../../context/theme"
+import { useBrand, useTheme, useThemes } from "../../context/theme"
 import { tint } from "../../theme/color"
 import { createAnimatable, tween } from "../../ui/animation"
 import { EmptyBorder, SplitBorder } from "../../ui/border"
@@ -1718,6 +1719,7 @@ export function Prompt(props: PromptProps) {
 
   // Keep the last resolved prompt display visible while destination catalogs load;
   // availability and submission still use the live location-scoped catalog.
+  const brand = useBrand()
   const promptDisplay = createMemo<{
     agentLabel: string | undefined
     agentColor: RGBA | undefined
@@ -2090,12 +2092,14 @@ export function Prompt(props: PromptProps) {
           <box
             height={1}
             border={["bottom"]}
-            borderColor={promptBg()}
+            backgroundColor={brand() && promptBg().a !== 0 ? promptBg() : undefined}
+            marginRight={brand() && promptBg().a !== 0 ? 2 : 0}
+            borderColor={brand() && promptBg().a !== 0 ? BRAND_ORANGE : promptBg()}
             customBorderChars={
               promptBg().a !== 0
                 ? {
                     ...EmptyBorder,
-                    horizontal: "▀",
+                    horizontal: brand() ? "▂" : "▀",
                   }
                 : {
                     ...EmptyBorder,

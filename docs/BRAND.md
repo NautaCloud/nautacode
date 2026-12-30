@@ -24,3 +24,7 @@ Use the logo’s dark lettering on light surfaces. In the terminal, keep the mon
 - Identifiers kept for compatibility are not branding: `@opencode/*` packages, `OPENCODE_*` variables, `opencode.json` files, protocol and plugin ids.
 
 `packages/core/test/brand.test.ts` checks the system prompts and where bug reports go.
+
+## Terminal decorations
+
+With the `nautacode` theme the TUI borrows the website's shapes (`packages/tui/src/component/brand.tsx`): a thin orange offset shadow under the message, prompt and dialog panels and behind the wordmark, a stepped cut at their bottom right corner, a red rule under the tabs and over dialogs, and small red squares by the tagline and each reply's footer. Orange and red are decoration only and never the sole carrier of meaning. Other themes show none of it.

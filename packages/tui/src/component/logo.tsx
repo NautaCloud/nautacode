@@ -1,16 +1,15 @@
 import { RGBA, TextAttributes } from "@opentui/core"
+import { BRAND_ORANGE, BRAND_RED } from "./brand"
 import { For, type JSX } from "solid-js"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
-import { useTheme } from "../context/theme"
+import { useBrand, useTheme } from "../context/theme"
 import { tint } from "../theme/color"
 import { go, logo } from "../logo"
 import { wordmark, wordmarkWidth, type WordmarkColor } from "../wordmark"
 
-// Brand red from docs/BRAND.md: the drop in the logo, used here for the cursor.
-const BRAND_RED = RGBA.fromHex("#FF442B")
-
 export function Logo() {
   const theme = useTheme()
+  const brand = useBrand()
   const dimensions = useTerminalDimensions()
 
   // The wordmark follows the README logo: "nauta" in the base text color, "code" in the brand blue,
@@ -74,9 +73,13 @@ export function Logo() {
       ? theme.text.action.primary.selected
       : color === "red"
         ? BRAND_RED
-        : color
-          ? theme.text.base
-          : undefined
+        : color === "shadow"
+          ? brand()
+            ? BRAND_ORANGE
+            : undefined
+          : color
+            ? theme.text.base
+            : undefined
 
   return (
     <box>
@@ -88,7 +91,7 @@ export function Logo() {
                 <For each={row}>
                   {(cell) => (
                     <text fg={paint(cell.fg)} bg={paint(cell.bg)} selectable={false}>
-                      {cell.char}
+                      {!brand() && cell.fg === "shadow" ? " " : cell.char}
                     </text>
                   )}
                 </For>
@@ -96,14 +99,14 @@ export function Logo() {
             )}
           </For>
           <box width={wordmarkWidth} flexDirection="row" justifyContent="center" gap={1} paddingTop={1}>
-            <text fg={theme.text.action.primary.selected} selectable={false}>
-              ──
+            <text fg={BRAND_RED} selectable={false}>
+              ▪
             </text>
             <text fg={theme.text.muted} selectable={false}>
               Built to keep going.
             </text>
-            <text fg={theme.text.action.primary.selected} selectable={false}>
-              ──
+            <text fg={BRAND_RED} selectable={false}>
+              ▪
             </text>
           </box>
         </>

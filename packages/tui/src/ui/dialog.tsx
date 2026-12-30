@@ -1,4 +1,5 @@
 import { useRenderer } from "@opentui/solid"
+import { BrandEdge, BrandRule } from "../component/brand"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import {
   batch,
@@ -14,7 +15,7 @@ import {
   type ParentProps,
 } from "solid-js"
 import { Keymap } from "../context/keymap"
-import { ThemeContextProvider, useTheme } from "../context/theme"
+import { useBrand, ThemeContextProvider, useTheme } from "../context/theme"
 import { BoxRenderable, InputRenderable, MouseButton, Renderable, RGBA, TextAttributes } from "@opentui/core"
 import { createStore } from "solid-js/store"
 import { useToast } from "./toast"
@@ -74,6 +75,7 @@ export function Dialog(
   })
 
   let dismiss = false
+  const brand = useBrand()
   return (
     <ThemeContextProvider context="dialog">
       <box
@@ -113,10 +115,18 @@ export function Dialog(
           width={dialogWidth(props.size ?? "medium")}
           maxWidth={dimensions().width - 2}
           backgroundColor={theme.background.base}
-          paddingTop={dialog.tight ? 0 : 1}
+          paddingTop={dialog.tight || brand() ? 0 : 1}
         >
+          <Show when={brand()}>
+            <BrandRule />
+          </Show>
           {props.children}
         </box>
+        <Show when={brand()}>
+          <box width={dialogWidth(props.size ?? "medium")} maxWidth={dimensions().width - 2} flexShrink={0}>
+            <BrandEdge fill={theme.background.base} />
+          </box>
+        </Show>
       </box>
     </ThemeContextProvider>
   )
@@ -592,12 +602,7 @@ export function DialogProvider(props: ParentProps) {
         }
       >
         <Show when={value.stack.length}>
-          <Dialog
-            onClose={() => value.clear()}
-            size={value.size}
-            centered={value.centered}
-            fit={value.fit}
-          >
+          <Dialog onClose={() => value.clear()} size={value.size} centered={value.centered} fit={value.fit}>
             {/* Render each entry once: inserting the element function directly would re-run it, remounting
                 the dialog with fresh state, whenever a signal it reads at its root (e.g. a top-level <Show>) changes. */}
             <Show when={value.stack.at(-1)} keyed>

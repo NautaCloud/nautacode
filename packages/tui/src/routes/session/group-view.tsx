@@ -1,14 +1,21 @@
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js"
+import { BRAND_ORANGE } from "../../component/brand"
 import { RGBA, type Renderable } from "@opentui/core"
 import { useRenderer, type JSX } from "@opentui/solid"
 import type { SessionMessageAssistantTool, SessionMessageInfo } from "@opencode/client"
-import { useTheme } from "../../context/theme"
+import { useBrand, useTheme } from "../../context/theme"
 import { reasoningSummary } from "../../context/thinking"
 import { SplitBorder } from "../../ui/border"
 import { Locale } from "../../util/locale"
 import { EntryAnchor, GroupAnchor, visitEntries } from "./anchor-view"
 import { groupID } from "./anchors"
-import { instructionPaths, type PartRef, type SessionEntry, type SessionGroup, type SessionNode } from "./grouping/session"
+import {
+  instructionPaths,
+  type PartRef,
+  type SessionEntry,
+  type SessionGroup,
+  type SessionNode,
+} from "./grouping/session"
 import { summarizeActivity } from "./activity-summary"
 import { InlineToolRow, ReasoningBody, reasoningContent, toolDisplay } from "./message-parts"
 import { use } from "./render-context"
@@ -195,6 +202,7 @@ function GroupContent(props: GroupProps) {
 /** Low verbosity: one summary for a run of tools, thoughts and instruction loads. */
 function ActivityGroup(props: GroupProps) {
   const theme = useTheme()
+  const brand = useBrand()
   const disclosure = useDisclosure(props)
   const [hover, setHover] = createSignal(false)
   const entries = createMemo(() => descendants(props.node))
@@ -213,6 +221,7 @@ function ActivityGroup(props: GroupProps) {
         <InlineToolRow
           icon={disclosure.expanded() ? "−" : "+"}
           color={hover() ? theme.text.base : theme.text.muted}
+          iconColor={brand() ? BRAND_ORANGE : undefined}
           complete={true}
           pending={summary().label}
           spinner={!disclosure.expanded() && summary().active}
