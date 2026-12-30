@@ -9,7 +9,6 @@ import {
   stripAnsiSequences,
   type KeyEvent,
 } from "@opentui/core"
-import { BRAND_ORANGE } from "../brand"
 import { hidesModelName } from "../../util/model-name"
 import { createEffect, createMemo, onMount, createSignal, onCleanup, on, Show, Switch, Match, For } from "solid-js"
 import path from "path"
@@ -2092,14 +2091,13 @@ export function Prompt(props: PromptProps) {
           <box
             height={1}
             border={["bottom"]}
-            backgroundColor={brand() && promptBg().a !== 0 ? promptBg() : undefined}
             marginRight={brand() && promptBg().a !== 0 ? 2 : 0}
-            borderColor={brand() && promptBg().a !== 0 ? BRAND_ORANGE : promptBg()}
+            borderColor={promptBg()}
             customBorderChars={
               promptBg().a !== 0
                 ? {
                     ...EmptyBorder,
-                    horizontal: brand() ? "▂" : "▀",
+                    horizontal: "▀",
                   }
                 : {
                     ...EmptyBorder,

@@ -133,7 +133,7 @@
     },
     "markdown": {
       "text": "#EEF0FA",
-      "heading": "#92AAFF",
+      "heading": "#F0A300",
       "link": "#92AAFF",
       "linkText": "#8FD3FF",
       "code": "#7fd88f",
@@ -288,7 +288,7 @@
     },
     "markdown": {
       "text": "#090D21",
-      "heading": "$hue.blue.400",
+      "heading": "#8A5D00",
       "link": "#0014B0",
       "linkText": "#1C6470",
       "code": "#1F6B36",

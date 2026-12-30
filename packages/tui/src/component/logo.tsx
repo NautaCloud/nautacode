@@ -1,5 +1,5 @@
 import { RGBA, TextAttributes } from "@opentui/core"
-import { BRAND_ORANGE, BRAND_RED } from "./brand"
+import { BRAND_BLUE, BRAND_ORANGE, DROP_RED } from "./brand"
 import { For, type JSX } from "solid-js"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { useBrand, useTheme } from "../context/theme"
@@ -18,8 +18,9 @@ export function Logo() {
     const start = line.indexOf("nautacode")
     if (start < 0) return undefined
     return (index: number) => {
-      if (index >= start + 5 && index < start + 9) return { fg: theme.text.action.primary.selected }
-      if (index === start + 9) return { fg: BRAND_RED, bg: BRAND_RED }
+      if (index >= start + 5 && index < start + 9)
+        return { fg: brand() ? BRAND_BLUE : theme.text.action.primary.selected }
+      if (index === start + 9) return { fg: DROP_RED, bg: DROP_RED }
       return undefined
     }
   }
@@ -70,9 +71,11 @@ export function Logo() {
   const big = wordmark()
   const paint = (color: WordmarkColor | undefined) =>
     color === "blue"
-      ? theme.text.action.primary.selected
+      ? brand()
+        ? BRAND_BLUE
+        : theme.text.action.primary.selected
       : color === "red"
-        ? BRAND_RED
+        ? DROP_RED
         : color === "shadow"
           ? brand()
             ? BRAND_ORANGE
@@ -99,13 +102,13 @@ export function Logo() {
             )}
           </For>
           <box width={wordmarkWidth} flexDirection="row" justifyContent="center" gap={1} paddingTop={1}>
-            <text fg={BRAND_RED} selectable={false}>
+            <text fg={DROP_RED} selectable={false}>
               ▪
             </text>
             <text fg={theme.text.muted} selectable={false}>
               Built to keep going.
             </text>
-            <text fg={BRAND_RED} selectable={false}>
+            <text fg={DROP_RED} selectable={false}>
               ▪
             </text>
           </box>

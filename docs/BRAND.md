@@ -13,7 +13,7 @@ Use the logo’s dark lettering on light surfaces. In the terminal, keep the mon
 ## Terminal
 
 - The home screen draws the wordmark with half blocks (`packages/tui/src/wordmark.ts`) from 28 rows and 66 columns, with the tagline centered below. It is upright, unlike the image logo: an italic at this size breaks the letters. Smaller terminals use the compact `nautacode_` logo (`packages/tui/src/logo.ts`).
-- The default theme is `nautacode`, in the full interface and in `mini`. Its surfaces are shades of navy, and text, secondary text and syntax keep at least 4.5:1 contrast on them (`packages/tui/test/theme/nautacode-contrast.test.ts`). Brand blue marks keys, headings and list bullets. The inherited themes stay selectable.
+- The default theme is `nautacode`, in the full interface and in `mini`. Its surfaces are shades of navy, and text, secondary text and syntax keep at least 4.5:1 contrast on them (`packages/tui/test/theme/nautacode-contrast.test.ts`). Brand blue marks keys and list bullets; headings are orange. The inherited themes stay selectable.
 - Terminal titles use `NautaCode` and `NC | <session>`.
 
 ## Names in text
@@ -27,4 +27,4 @@ Use the logo’s dark lettering on light surfaces. In the terminal, keep the mon
 
 ## Terminal decorations
 
-With the `nautacode` theme the TUI borrows the website's shapes (`packages/tui/src/component/brand.tsx`): a thin orange offset shadow under the message, prompt and dialog panels and behind the wordmark, a stepped cut at their bottom right corner, a red rule under the tabs and over dialogs, and small red squares by the tagline and each reply's footer. Orange and red are decoration only and never the sole carrier of meaning. Other themes show none of it.
+With the `nautacode` theme the TUI borrows the website's shapes (`packages/tui/src/component/brand.tsx`): a stepped cut at the bottom right corner of message, prompt and dialog panels, a red rule under the tabs and over dialogs, and small red squares by the tagline and each reply's footer. Orange appears only in small details: headings, the activity marker and the wordmark's offset shadow. Panels cast no shadow. "code" uses the logo's `#0014B0`, which is faint on the dark surface by choice. Other themes show none of this.
