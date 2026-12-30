@@ -19,7 +19,7 @@ const en = {
   "hint.transport": "Check your network. NautaCode retries on its own.",
   "hint.rateLimit": "The provider is limiting requests. Wait a moment.",
   "hint.auth": "The provider rejected the credential. Reconnect with /connect.",
-  "hint.quota": "The provider reports no quota or credit left.",
+  "hint.quota": "The provider refused over quota, credit or subscription.",
   "hint.charge": "Retrying may be charged again by the provider.",
   "hint.budget": "The task budget is used up. Send a new message to start another task.",
   "outage.long": "You were offline for {minutes} minutes. Files may have changed since your last message; check before the agent continues.",
@@ -60,7 +60,7 @@ const es: Record<Key, string> = {
   "hint.transport": "Revisa tu red. NautaCode reintenta por su cuenta.",
   "hint.rateLimit": "El proveedor está limitando las solicitudes. Espera un momento.",
   "hint.auth": "El proveedor rechazó la credencial. Vuelve a conectar con /connect.",
-  "hint.quota": "El proveedor indica que no queda cuota o crédito.",
+  "hint.quota": "El proveedor lo rechazó por cuota, crédito o suscripción.",
   "hint.charge": "Reintentar puede volver a cobrarse en el proveedor.",
   "hint.budget": "Se agotó el presupuesto de la tarea. Envía un mensaje nuevo para empezar otra tarea.",
   "outage.long":

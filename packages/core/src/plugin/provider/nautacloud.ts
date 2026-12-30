@@ -4,7 +4,7 @@ import { Model } from "@opencode/schema/model"
 import { Provider } from "@opencode/schema/provider"
 import { Effect } from "effect"
 
-// NautaCloud AI, the optional remote provider of NautaCloud subscriptions. It is an OpenAI-compatible endpoint. It sets
+// NautaCloud AI, an optional remote provider, paid apart from the NautaCloud plans. It is an OpenAI-compatible endpoint. It sets
 // no activation, so its models are listed only once a key is connected or NAUTACLOUD_AI_KEY is set. Configuration
 // overrides every value here. No prices: NautaCloud publishes none that NautaCode could report.
 const providerID = Provider.ID.make("nautacloud")

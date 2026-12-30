@@ -3,9 +3,10 @@ import { AIError, ai, Message, ToolDefinition } from "../src/index.js"
 import { OpenAICompatible } from "../src/providers/openai-compatible.js"
 import { DONE, frame, startFaultServer, type FaultServer } from "./lib/fault-server.js"
 
-// NC-001: NautaCloud AI is reached as an OpenAI-compatible provider with a configurable base URL and key. Its real API
-// has not been verified, so nothing here calls a NautaCloud host: a local fake plays the endpoint
-// and these tests pin how a provider of that shape behaves for success, streaming, tools, and failures.
+// NC-001: NautaCloud AI is reached as an OpenAI-compatible provider with a configurable base URL and key. Nothing here
+// calls a NautaCloud host: a local fake plays the endpoint and these tests pin how a provider of that shape behaves for
+// success, streaming, tools, and failures. The error bodies are the ones the service's source code sends, read on
+// 2026-12-29; they have not been observed from the deployed service, except the 401.
 
 const KEY = "fixture-nautacloud-key-do-not-use"
 
@@ -141,5 +142,97 @@ describe("NautaCloud-shaped OpenAI-compatible endpoint", () => {
     expect(error).toBeInstanceOf(AIError)
     // The half-received command was never emitted as a call, so nothing could run it.
     expect(calls).toEqual([])
+  })
+
+  const rejection = (status: number, type: string, code: string, message: string, retryAfter?: string) => ({
+    type: "status" as const,
+    status,
+    ...(retryAfter === undefined ? {} : { headers: { "retry-after": retryAfter } }),
+    body: JSON.stringify({ error: { message, type, code } }),
+  })
+
+  test.each([
+    {
+      name: "no permission",
+      reply: rejection(402, "invalid_request_error", "permission_required", "This account has no permission."),
+      tag: "QuotaExceeded",
+      retryable: false,
+    },
+    {
+      name: "no subscription",
+      reply: rejection(402, "invalid_request_error", "subscription_required", "The AI subscription is not active."),
+      tag: "QuotaExceeded",
+      retryable: false,
+    },
+    {
+      name: "used up credits",
+      reply: rejection(429, "insufficient_quota", "credits_exhausted", "The credits of this subscription are used up."),
+      tag: "QuotaExceeded",
+      retryable: false,
+    },
+    {
+      name: "too many requests",
+      reply: rejection(429, "rate_limit_error", "too_many_requests", "Too many requests.", "1"),
+      tag: "RateLimit",
+      retryable: true,
+    },
+    {
+      name: "a busy model",
+      reply: rejection(429, "rate_limit_error", "model_busy", "The model is busy.", "5"),
+      tag: "RateLimit",
+      retryable: true,
+    },
+    {
+      name: "a paused service",
+      reply: rejection(503, "api_error", "service_paused", "The AI service is paused."),
+      tag: "Provider",
+      retryable: true,
+    },
+    {
+      name: "an unavailable model",
+      reply: rejection(502, "api_error", "model_unavailable", "The model is unavailable."),
+      tag: "Provider",
+      retryable: true,
+    },
+    {
+      name: "a model the service does not have",
+      reply: rejection(400, "invalid_request_error", "invalid_request", 'The model is "ergo"'),
+      tag: "InvalidRequest",
+      retryable: false,
+    },
+    {
+      name: "a body over the size limit",
+      reply: rejection(413, "invalid_request_error", "request_too_large", "The request is too large."),
+      tag: "PayloadTooLarge",
+      retryable: false,
+    },
+  ])("classifies $name and keeps the service's message", async ({ reply, tag, retryable }) => {
+    server = startFaultServer([reply])
+    const error = (await failure(() => ai.generate({ model: model(), prompt: "hi" }))) as AIError
+    expect(error.reason._tag).toBe(tag as AIError["reason"]["_tag"])
+    expect(error.isRetryable).toBe(retryable)
+    expect(error.reason.message).toBe(JSON.parse(reply.body).error.message)
+  })
+
+  // The service answers 200, sends the error as one more line and closes without `[DONE]`.
+  test("an error in the middle of a stream fails the call, and keep-alive comments are ignored", async () => {
+    server = startFaultServer([
+      {
+        type: "sse",
+        chunks: [
+          ": keep-alive\n\n",
+          text("medio "),
+          frame({ error: { message: "The model took too long.", type: "api_error", code: "model_timeout" } }),
+        ],
+      },
+    ])
+    const deltas: string[] = []
+    const error = (await failure(async () => {
+      for await (const event of ai.stream({ model: model(), prompt: "hi" })) {
+        if (event.type === "text-delta") deltas.push(event.text)
+      }
+    })) as AIError
+    expect(deltas).toEqual(["medio "])
+    expect(error.reason.message).toBe("The model took too long.")
   })
 })

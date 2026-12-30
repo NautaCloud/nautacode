@@ -7,7 +7,7 @@ NautaCode is a free MIT-licensed AI coding agent forked from [OpenCode](https://
 - Product name: **NautaCode**; CLI: `nautacode`; wordmark: `nautacode`; terminal fallback: `nautacode_`.
 - Tagline: **Built to keep going.**
 - NautaCode has its own identity and release lifecycle, while retaining upstream attribution and license notices.
-- NautaCloud AI is an optional remote inference provider integrated into NautaCloud's Plus and Pro subscriptions. Other compatible remote providers remain supported. NautaCode itself is free and does not require a subscription.
+- NautaCloud AI is an optional remote inference provider. It is a NautaCloud service paid apart from the Free, Plus and Pro plans, and it needs account approval. Other compatible remote providers remain supported. NautaCode itself is free and does not require a subscription.
 
 ## Maintainer references
 
