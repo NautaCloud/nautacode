@@ -12,6 +12,7 @@ import {
   Switch,
   type Accessor,
 } from "solid-js"
+import { hidesModelName } from "../../util/model-name"
 import path from "node:path"
 import { EOL, tmpdir } from "node:os"
 import { mkdir, writeFile } from "node:fs/promises"
@@ -2246,13 +2247,15 @@ function AssistantFooter(props: { message: SessionMessageAssistant }) {
   const data = useData()
   const local = useLocal()
   const theme = useTheme()
-  const model = createMemo(
-    () =>
+  const model = createMemo(() => {
+    if (hidesModelName(props.message.model.providerID)) return "NautaCloud AI"
+    return (
       ctx
         .models()
         .find((model) => model.providerID === props.message.model.providerID && model.id === props.message.model.id)
-        ?.name ?? `${props.message.model.providerID}/${props.message.model.id}`,
-  )
+        ?.name ?? `${props.message.model.providerID}/${props.message.model.id}`
+    )
+  })
   const messages = createMemo(() => data.session.message.list(ctx.sessionID))
   const turn = () => ({ index: ctx.messageIndex(props.message.id), legacy: ctx.legacyTurns() })
   const duration = createMemo(() => SessionTurn.duration(messages(), props.message, turn()))
@@ -2283,7 +2286,10 @@ function AssistantFooter(props: { message: SessionMessageAssistant }) {
             {Locale.titlecase(props.message.agent)}
           </span>
           <Show when={ctx.terminal.width >= 28}>
-            <span style={{ fg: theme.text.muted }}> · {model()}</span>
+            <span style={{ fg: theme.text.muted }}>
+              {" · "}
+              {model()}
+            </span>
           </Show>
           <Show when={duration() && (ctx.terminal.width < 28 || ctx.terminal.width >= 36)}>
             <span style={{ fg: theme.text.muted }}> · {Locale.duration(duration())}</span>

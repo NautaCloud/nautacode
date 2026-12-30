@@ -9,6 +9,7 @@ import {
   stripAnsiSequences,
   type KeyEvent,
 } from "@opentui/core"
+import { hidesModelName } from "../../util/model-name"
 import { createEffect, createMemo, onMount, createSignal, onCleanup, on, Show, Switch, Match, For } from "solid-js"
 import path from "path"
 import { useLocal } from "../../context/local"
@@ -1736,11 +1737,13 @@ export function Prompt(props: PromptProps) {
 
       const agent = local.agent.current()
       const model = local.model.parsed()
+      // With the model name hidden, the service's name takes its place.
+      const service = hidesModelName(local.model.current()?.providerID)
       return {
         agentLabel: agent ? Locale.titlecase(agent.id) : undefined,
         agentColor: agent ? local.agent.color(agent.id) : undefined,
-        modelLabel: model.model,
-        providerLabel: model.provider,
+        modelLabel: service ? model.provider : model.model,
+        providerLabel: service ? "" : model.provider,
         variant: local.model.variant.current(),
       }
     },
