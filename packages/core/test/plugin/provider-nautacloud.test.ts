@@ -37,7 +37,7 @@ it.effect("describes NautaCloud AI and its Ergo model without inventing prices",
     const { providers, models, integrations } = yield* load
     yield* integrations.connection.key({ integrationID, key: "fixture-nautacloud-key" })
     const provider = yield* providers.get(providerID)
-    expect(provider?.name).toBe("NautaCloud AI (experimental)")
+    expect(provider?.name).toBe("NautaCloud AI")
     expect(provider?.package).toBe("@opencode/ai/providers/openai-compatible")
     expect(provider?.settings?.baseURL).toBe("https://ai.nautacloud.net/v1")
     const model = yield* models.get(providerID, modelID)

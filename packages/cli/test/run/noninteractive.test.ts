@@ -772,6 +772,37 @@ describe("runNonInteractivePrompt", () => {
     })
   }
 
+  // NautaCode's own limits end the turn as a success, with the reason only on the last assistant message.
+  for (const [type, exitCode] of [
+    ["budget.exhausted", 1],
+    ["request.declined", 1],
+    ["provider.transport", 0],
+  ] as const) {
+    test(`a succeeded turn whose last step says ${type} exits ${exitCode}`, async () => {
+      const output = await capture({
+        format: "json",
+        turn: (id) => [prompted(id)],
+        wait: () => Promise.resolve(),
+        messages: (messageID) => [
+          idleMessage("succeeded"),
+          {
+            id: "msg_stopped",
+            type: "assistant",
+            agent: "build",
+            model: { providerID: "test", id: "test-model" },
+            content: [],
+            finish: "error",
+            error: { type, message: "stopped here" },
+            time: { created: 2, completed: 3 },
+          },
+          { id: messageID, type: "user", text: "hello", time: { created: 1 } },
+        ],
+      })
+      expect(output.exitCode).toBe(exitCode)
+      expect(jsonLines(output.stdout).filter((event) => event.type === "error")).toHaveLength(exitCode)
+    })
+  }
+
   test("only the first idle marker after the prompt decides the outcome", async () => {
     const output = await capture({
       format: "json",

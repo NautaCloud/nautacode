@@ -8,7 +8,7 @@ Todo el backlog que no depende de la API de NautaCloud está hecho y `0.1.0-rc.1
 
 | Issue | Estado | Qué falta |
 |---|---|---|
-| NC-001 provider NautaCloud (#1) | Abierta | Proveedor integrado y marcado experimental; errores del servicio probados contra un servidor falso. Falta una ejecución con clave contra la API real |
+| NC-001 provider NautaCloud (#1) | Abierta | Verificado contra la API real en macOS arm64 (2026-12-29); se cierra con la publicación de rc.2 |
 | NC-002 inicio de sesión (#2) | Abierta | Hay clave API (`auth login`, `/connect`, `NAUTACLOUD_AI_KEY`); falta decidir si habrá inicio por navegador |
 | NC-003 plan y créditos (#3) | Abierta, bloqueada | Depende de una API de uso y créditos de NautaCloud |
 | NC-029 español completo (#32) | Abierta | La interfaz se traduce solo en parte (`docs/language.md`); quedan unas 900 cadenas de la TUI y la ayuda de la CLI. No bloquea la v1 |

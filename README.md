@@ -50,7 +50,7 @@ Each feature, with its settings, is in [docs/](docs/).
 2. `/connect` to choose the provider and `/models` for the model.
 3. Describe the task and review permission requests before approving.
 
-It works with compatible remote providers. NautaCloud AI support is included but experimental: the service has not been verified yet ([details](docs/nautacloud.md)).
+It works with compatible remote providers. NautaCloud AI is one of them, from version `0.1.0-rc.2`: it is paid apart from the NautaCloud plans and needs account approval ([details](docs/nautacloud.md)).
 
 ## Setup for a bad connection
 
@@ -81,7 +81,7 @@ NAUTACODE_LOW_POWER=1            # less animation and refresh
 
 **How much does it cost?** NautaCode is free and needs no subscription. Your model provider may charge for requests, retries included.
 
-**Which providers work?** The compatible remote ones supported by the provider layer inherited from OpenCode. NautaCloud AI is experimental until it is verified against the real service.
+**Which providers work?** The compatible remote ones supported by the provider layer inherited from OpenCode. NautaCloud AI is built in from `0.1.0-rc.2`.
 
 **Does it work offline?** The agent needs the model to decide each step, so no. What NautaCode does is wait, retry and resume the session when the connection returns, without losing what you had.
 
@@ -97,7 +97,7 @@ NAUTACODE_LOW_POWER=1            # less animation and refresh
 
 ## Still to do
 
-- NautaCloud AI verified against the real service, plus plan and credits ([docs/nautacloud.md](docs/nautacloud.md)).
+- NautaCloud AI: showing the subscription and remaining credits ([docs/nautacloud.md](docs/nautacloud.md)).
 - A complete Spanish translation: model output, provider messages and the `mini` interface are still missing ([docs/language.md](docs/language.md)).
 - Running and fixing the platforms that are published but were not run.
 

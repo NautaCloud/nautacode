@@ -10,8 +10,7 @@ import { Effect } from "effect"
 const providerID = Provider.ID.make("nautacloud")
 const integrationID = Integration.ID.make("nautacloud")
 const modelID = Model.ID.make("ergo")
-// "experimental" until the adapter has been run against the real service.
-const name = "NautaCloud AI (experimental)"
+const name = "NautaCloud AI"
 
 export const NautaCloudPlugin = define({
   id: "opencode.provider.nautacloud",
